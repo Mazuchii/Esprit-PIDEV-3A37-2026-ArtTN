@@ -1,0 +1,129 @@
+<style>
+    .glass-section-card {
+        background: var(--glass-white);
+        border-radius: 20px;
+        padding: 40px;
+        margin-bottom: 30px;
+        border: 1px solid rgba(255, 255, 255, 0.5);
+        box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+    }
+    .form-box-title {
+        font-family: 'Playfair Display', serif;
+        font-size: 1.5rem;
+        color: var(--marron);
+        margin-bottom: 25px;
+        border-bottom: 2px solid var(--creme);
+        display: inline-block;
+    }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    .full-width { grid-column: span 2; }
+    .field-group { display: flex; flex-direction: column; gap: 5px; margin-bottom: 15px; }
+    .field-group label { font-weight: 700; color: var(--marron); font-size: 0.8rem; text-transform: uppercase; }
+   *
+    .field-error { color: #d9534f; font-size: 0.75rem; font-weight: bold; margin-top: 2px; }
+    
+    .field-group input, .field-group select, .field-group textarea {
+        padding: 12px; border: 1px solid var(--beige); border-radius: 8px;
+        background: rgba(255,255,255,0.9);
+        width: 100%; box-sizing: border-box;
+    }
+    .form-actions-bar {
+        display: flex; justify-content: space-between;
+        background: var(--marron); padding: 20px 40px;
+        border-radius: 15px; align-items: center;
+    }
+    .btn-submit-add {
+        background: var(--creme); color: var(--marron); border: none;
+        padding: 15px 40px; font-weight: 800; text-transform: uppercase;
+        cursor: pointer; transition: 0.3s;
+    }
+    .btn-submit-add:hover { background: white; transform: scale(1.05); }
+
+    /* Style pour le bloc d'alerte d'erreur générale */
+    .alert-danger-form {
+        background: #f8d7da; color: #721c24; padding: 15px;
+        border-radius: 10px; border: 1px solid #f5c6cb; margin-bottom: 20px;
+    }
+</style>
+
+{# 1. ENCTYPE OBLIGATOIRE POUR L'IMAGE #}
+{{ form_start(form, {'attr': {'enctype': 'multipart/form-data', 'novalidate': 'novalidate'}}) }}
+
+    {# 2. BLOC D'ERREURS GLOBAL (Si l'ajout ne se fait pas, la raison s'affichera ici) #}
+    {% if not form.vars.valid %}
+        <div class="alert-danger-form">
+            <strong>Attention :</strong> Le formulaire contient des erreurs qui empêchent l'enregistrement.
+        </div>
+    {% endif %}
+
+    <div class="glass-section-card">
+        <div class="form-box-title">Informations de l'Événement</div>
+        <div class="form-grid">
+            
+            <div class="field-group full-width">
+                {{ form_label(form.titre) }}
+                {{ form_widget(form.titre) }}
+                <div class="field-error">{{ form_errors(form.titre) }}</div>
+            </div>
+            
+            <div class="field-group">
+                {{ form_label(form.image) }}
+                {{ form_widget(form.image) }}
+                <div class="field-error">{{ form_errors(form.image) }}</div>
+            </div>
+
+            <div class="field-group">
+                {{ form_label(form.categorie) }}
+                {{ form_widget(form.categorie) }}
+                <div class="field-error">{{ form_errors(form.categorie) }}</div>
+            </div>
+            
+            <div class="field-group">
+                {{ form_label(form.lieu) }}
+                {{ form_widget(form.lieu) }}
+                <div class="field-error">{{ form_errors(form.lieu) }}</div>
+            </div>
+
+            <div class="field-group">
+                {{ form_label(form.prix) }}
+                {{ form_widget(form.prix) }}
+                <div class="field-error">{{ form_errors(form.prix) }}</div>
+            </div>
+            
+            <div class="field-group">
+                {{ form_label(form.date) }}
+                {{ form_widget(form.date) }}
+                <div class="field-error">{{ form_errors(form.date) }}</div>
+            </div>
+
+            <div class="field-group">
+                {{ form_label(form.nbPlaces) }}
+                {{ form_widget(form.nbPlaces) }}
+                <div class="field-error">{{ form_errors(form.nbPlaces) }}</div>
+            </div>
+            
+            <div class="field-group full-width">
+                {{ form_label(form.description) }}
+                {{ form_widget(form.description) }}
+                <div class="field-error">{{ form_errors(form.description) }}</div>
+            </div>
+
+            <div class="field-group full-width">
+                {{ form_label(form.motsCles) }}
+                {{ form_widget(form.motsCles) }}
+                <div class="field-error">{{ form_errors(form.motsCles) }}</div>
+            </div>
+        </div>
+    </div>
+<div class="form-actions-bar">
+    <a href="{{ path('app_evenement_index') }}" style="color:white; text-decoration:none; font-weight:bold;">⬅ Retour</a>
+    
+    <button type="submit" class="btn-submit-add">
+        {# Si 'button_label' existe (page edit), on l'affiche. Sinon (page new), on met 'Ajouter' #}
+        {{ button_label|default(' Ajouter au catalogue') }}
+    </button>
+</div>
+
+    {# 3. INDISPENSABLE : Génère le jeton CSRF de sécurité #}
+    {{ form_rest(form) }}
+{{ form_end(form) }}

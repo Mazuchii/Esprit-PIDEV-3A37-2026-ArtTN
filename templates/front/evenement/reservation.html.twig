@@ -1,0 +1,108 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Art.tn | Réservation{% endblock %}
+
+{% block body %}
+<style>
+    /* Animation et style pour les champs au clic */
+    .glass-input {
+        width: 100%;
+        background: rgba(0, 0, 0, 0.3);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        color: white;
+        padding: 15px;
+        border-radius: 12px;
+        transition: all 0.3s ease;
+        outline: none;
+    }
+
+    .glass-input:focus {
+        background: rgba(0, 0, 0, 0.5);
+        border-color: #efbe54;
+        box-shadow: 0 0 15px rgba(239, 190, 84, 0.3);
+        transform: translateY(-2px);
+    }
+
+    .form-label {
+        color: #efbe54;
+        font-size: 0.75rem;
+        font-weight: bold;
+        margin-bottom: 10px; /* Espace entre le texte et le champ */
+        display: block;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+    }
+
+    .form-group {
+        margin-bottom: 25px; /* Espace vertical entre les lignes du formulaire */
+    }
+</style>
+
+<div class="container" style="padding: 60px 20px; display: flex; justify-content: center;">
+    <div style="background: rgba(255, 255, 255, 0.1); backdrop-filter: blur(20px); border: 1px solid rgba(255, 255, 255, 0.2); padding: 45px; border-radius: 30px; max-width: 650px; width: 100%; box-shadow: 0 25px 50px rgba(0,0,0,0.4);">
+        
+        <h2 style="color: #efbe54; font-family: 'Playfair Display', serif; margin-bottom: 10px; text-align: center; font-style: italic; font-size: 2rem;">Réserver votre place</h2>
+        <p style="color: white; text-align: center; margin-bottom: 45px; opacity: 0.9; text-transform: uppercase; letter-spacing: 2px; font-size: 0.9rem;">Événement : <strong style="color: #efbe54;">{{ evenement.titre }}</strong></p>
+
+        {{ form_start(form, {'attr': {'novalidate': 'novalidate'}}) }}
+
+            {% if not form.vars.valid %}
+                <div style="background: rgba(255, 0, 0, 0.2); color: #ffcccc; padding: 15px; border-radius: 10px; margin-bottom: 20px; border: 1px solid rgba(255, 0, 0, 0.3);">
+                    <strong>Attention :</strong> Le formulaire contient des erreurs qui empêchent l'enregistrement.
+                    {{ form_errors(form) }}
+                </div>
+            {% endif %}
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 30px;" class="form-group">
+                <div>
+                    <label class="form-label">Nom</label>
+                    {{ form_widget(form.name, {'attr': {'class': 'glass-input'}}) }}
+                    {% if form.name.vars.errors|length > 0 %}
+                        <div style="color: #ffcccc; font-size: 0.8rem; margin-top: 5px;">{{ form_errors(form.name) }}</div>
+                    {% endif %}
+                </div>
+                <div>
+                    <label class="form-label">Prénom</label>
+                    {{ form_widget(form.surname, {'attr': {'class': 'glass-input'}}) }}
+                    {% if form.surname.vars.errors|length > 0 %}
+                        <div style="color: #ffcccc; font-size: 0.8rem; margin-top: 5px;">{{ form_errors(form.surname) }}</div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">E-mail</label>
+                {{ form_widget(form.mail, {'attr': {'class': 'glass-input'}}) }}
+                {% if form.mail.vars.errors|length > 0 %}
+                    <div style="color: #ffcccc; font-size: 0.8rem; margin-top: 5px;">{{ form_errors(form.mail) }}</div>
+                {% endif %}
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 30px;" class="form-group">
+                <div>
+                    <label class="form-label">Téléphone</label>
+                    {{ form_widget(form.tel, {'attr': {'class': 'glass-input'}}) }}
+                    {% if form.tel.vars.errors|length > 0 %}
+                        <div style="color: #ffcccc; font-size: 0.8rem; margin-top: 5px;">{{ form_errors(form.tel) }}</div>
+                    {% endif %}
+                </div>
+                <div>
+                    <label class="form-label">Places (Disponibles: {{ evenement.nbPlaces }})</label>
+                    {{ form_widget(form.nb_places, {'attr': {'class': 'glass-input'}}) }}
+                    {% if form.nb_places.vars.errors|length > 0 %}
+                        <div style="color: #ffcccc; font-size: 0.8rem; margin-top: 5px;">{{ form_errors(form.nb_places) }}</div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <button type="submit" style="width: 100%; background: #efbe54; color: #3d2b1f; border: none; padding: 20px; border-radius: 15px; font-weight: 800; font-size: 1.1rem; cursor: pointer; transition: 0.3s; text-transform: uppercase; letter-spacing: 2px; margin-top: 10px;">
+                Confirmer la réservation
+            </button>
+        {{ form_end(form) }}
+        
+        <div style="text-align: center; margin-top: 30px;">
+            <a href="{{ path('app_evenement_front') }}" style="color: white; opacity: 0.6; text-decoration: none; font-size: 0.85rem; transition: 0.3s;" onmouseover="this.style.opacity=1" onmouseout="this.style.opacity=0.6">← Retour au catalogue</a>
+        </div>
+    </div>
+</div>
+{% endblock %}
