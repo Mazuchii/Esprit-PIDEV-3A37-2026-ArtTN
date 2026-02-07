@@ -1,0 +1,16 @@
+{% extends 'admin_base.html.twig' %}
+
+{% block title %}Modifier l'événement{% endblock %}
+
+{% block body %}
+    <h1 class="page-title-main">Modifier l'Événement</h1>
+
+    <div class="admin-content">
+        {# Ici, on passe la variable 'button_label' au formulaire #}
+        {{ include('admin/evenement/_form.html.twig', {
+            'button_label': ' Enregistrer les modifications'
+        }) }}
+    </div>
+
+    {# On ne met PAS le formulaire de suppression ici pour qu'il disparaisse #}
+{% endblock %}

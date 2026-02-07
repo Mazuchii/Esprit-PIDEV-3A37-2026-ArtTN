@@ -1,0 +1,229 @@
+{% extends 'base_evenement.html.twig' %}
+
+{% block title %}Art.tn | Catalogue{% endblock %}
+
+{% block body %}
+<style>
+    /* --- BOUTON MES RÉSERVATIONS (Style Glassmorphism) --- */
+    .history-container {
+        display: flex;
+        justify-content: flex-end;
+        padding: 0 5%;
+        margin-bottom: 20px;
+    }
+
+    .btn-my-reservations {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 12px 25px;
+        background: rgba(255, 255, 255, 0.1);
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        border-radius: 50px;
+        color: white;
+        text-decoration: none;
+        font-weight: 600;
+        font-size: 0.9rem;
+        transition: all 0.3s ease;
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+    }
+
+    .btn-my-reservations:hover {
+        background: var(--creme);
+        color: var(--marron);
+        transform: translateY(-3px);
+        border-color: var(--creme);
+    }
+
+    /* --- BARRE DE RECHERCHE ULTRA-MODERNE --- */
+    .search-container-pro {
+        position: relative;
+        max-width: 650px;
+        margin: 0 auto 30px auto;
+    }
+
+    .search-input-pro {
+        width: 100%;
+        padding: 16px 25px 16px 55px;
+        font-size: 1.1rem;
+        border-radius: 50px;
+        border: 1px solid rgba(255, 255, 255, 0.3);
+        background: rgba(255, 255, 255, 0.12);
+        backdrop-filter: blur(15px);
+        color: white;
+        transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        outline: none;
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.15);
+    }
+
+    .search-input-pro:focus {
+        background: rgba(255, 255, 255, 0.95);
+        color: var(--marron);
+        border-color: var(--creme);
+    }
+
+    .search-icon-inside {
+        position: absolute;
+        left: 20px;
+        top: 50%;
+        transform: translateY(-50%);
+        font-size: 1.3rem;
+        color: var(--creme);
+        pointer-events: none;
+    }
+
+    /* --- FILTRES DE CATÉGORIES --- */
+    .category-nav-pro {
+        display: flex;
+        justify-content: center;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin-top: 20px;
+    }
+
+    .category-pill {
+        display: inline-block;
+        padding: 10px 22px;
+        border-radius: 30px;
+        background: rgba(255, 255, 255, 0.08);
+        color: white;
+        text-decoration: none;
+        font-weight: 600;
+        font-size: 0.9rem;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        transition: all 0.3s ease;
+    }
+
+    .category-pill:hover, .category-pill.active {
+        background: var(--creme);
+        color: var(--marron) !important;
+        transform: translateY(-3px);
+    }
+
+    /* --- GRILLE D'ÉVÉNEMENTS --- */
+    .main-catalog-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+        gap: 35px;
+        padding: 40px 5%;
+    }
+
+    .event-card {
+        background: white;
+        border-radius: 25px;
+        overflow: hidden;
+        box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+        transition: all 0.4s ease;
+    }
+
+    .event-card:hover { 
+        transform: translateY(-12px);
+    }
+
+    .stock-badge {
+        font-size: 0.85rem;
+        padding: 4px 10px;
+        border-radius: 8px;
+        display: inline-block;
+        margin-top: 5px;
+    }
+
+    .stock-ok { background: #e8f5e9; color: #2e7d32; }
+    .stock-low { background: #fff3e0; color: #ef6c00; }
+    .stock-full { background: #ffebee; color: #c62828; }
+</style>
+
+<h1 class="main-page-title">Événements Culturels</h1>
+
+<div class="history-container">
+    <a href="{{ path('app_mes_reservations') }}" class="btn-my-reservations">
+        <span>📋</span> MES RÉSERVATIONS
+    </a>
+</div>
+
+<div class="filter-wrapper" style="background: transparent; border: none; backdrop-filter: none;">
+    <div class="search-container-pro">
+        <form action="{{ path('app_evenement_front') }}" method="get">
+            <input type="text" name="search" class="search-input-pro" 
+                   placeholder="Rechercher un événement..." 
+                   value="{{ searchTerm }}">
+            <span class="search-icon-inside">🔍</span>
+            <button type="submit" style="display: none;"></button>
+        </form>
+    </div>
+
+    <div class="category-nav-pro">
+        <a href="{{ path('app_evenement_front') }}" 
+           class="category-pill {{ currentCategory == 'all' ? 'active' : '' }}">Tous les événements</a>
+        
+        {% for cat in ['Chant', 'Spectacle', 'Théâtre', 'Potterie', 'Art artisanale', 'Danse'] %}
+            <a href="{{ path('app_evenement_front', {'category': cat}) }}" 
+               class="category-pill {{ currentCategory == cat ? 'active' : '' }}">
+                {{ cat }}
+            </a>
+        {% endfor %}
+    </div>
+</div>
+
+<section class="admin-content">
+    {% if evenements|length > 0 %}
+        <div class="main-catalog-grid">
+            {% for item in evenements %}
+                {% set evenement = item.evenement %}
+                {% set places_disponibles = item.places_disponibles %}
+                <article class="event-card">
+                    <div class="image-container" style="position: relative; height: 230px;">
+                        <img src="/uploads/evenements/{{ evenement.image }}"
+                             alt="{{ evenement.titre }}" style="width:100%; height:100%; object-fit: cover;">
+                        <span class="price-tag" style="position: absolute; bottom: 15px; right: 15px; background: var(--marron); color: white; padding: 6px 15px; border-radius: 12px; font-weight: bold; font-size: 0.9rem;">
+                            {{ evenement.prix }} TND
+                        </span>
+                    </div>
+
+                    <div class="event-details" style="padding: 25px;">
+                        <span style="color: var(--creme); font-weight: bold; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 1px;">{{ evenement.categorie }}</span>
+                        <h3 style="color: var(--marron); font-family: 'Playfair Display'; margin: 10px 0 10px 0; font-size: 1.5rem;">{{ evenement.titre }}</h3>
+
+                        <div style="font-size: 0.9rem; color: #777; margin-bottom: 20px; line-height: 1.6;">
+                            📅 <b>{{ evenement.date|date('d/m/Y') }}</b><br>
+                            📍 {{ evenement.lieu }}<br>
+
+                            {% if places_disponibles > 10 %}
+                                <span class="stock-badge stock-ok">🎟️ {{ places_disponibles }} places disponibles</span>
+                            {% elseif places_disponibles > 0 %}
+                                <span class="stock-badge stock-low">⚠️ Plus que {{ places_disponibles }} places !</span>
+                            {% else %}
+                                <span class="stock-badge stock-full">🚫 Complet</span>
+                            {% endif %}
+                        </div>
+
+                        <a href="{{ path('app_evenement_details', {'id': evenement.id}) }}" class="btn-discover-link" style="display: block; text-align: center; background: var(--marron); color: white; padding: 12px; border-radius: 12px; text-decoration: none; font-weight: bold; transition: 0.3s;">
+                            DÉCOUVRIR
+                        </a>
+
+                        {% if places_disponibles > 0 %}
+                            <a href="{{ path('app_reservation_new', {'id': evenement.id}) }}"
+                               class="btn-reserve-pro"
+                               style="display: block; text-align: center; background: var(--creme); color: var(--marron); padding: 12px; border-radius: 12px; font-weight: bold; margin-top: 10px; text-decoration: none; transition: 0.3s;">
+                                RÉSERVER
+                            </a>
+                        {% else %}
+                            <div style="display: block; text-align: center; background: #eee; color: #999; padding: 12px; border-radius: 12px; font-weight: bold; margin-top: 10px; cursor: not-allowed;">
+                                COMPLET
+                            </div>
+                        {% endif %}
+                    </div>
+                </article>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div style="text-align: center; color: white; padding: 80px 20px;">
+            <span style="font-size: 4rem;">🎨</span>
+            <h2 style="margin-top: 20px;">Aucun chef-d'œuvre trouvé ici...</h2>
+            <p>Essayez une autre recherche ou explorez nos catégories.</p>
+            <a href="{{ path('app_evenement_front') }}" style="color: var(--creme); text-decoration: none; font-weight: bold; border-bottom: 1px solid var(--creme);">Retour au catalogue complet</a>
+        </div>
+    {% endif %}
+</section>
+{% endblock %}

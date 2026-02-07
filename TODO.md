@@ -1,0 +1,5 @@
+- [ ] Mettre à jour les styles CSS des boutons "Accepter" et "Refuser" dans templates/admin/reservation/index.html.twig
+  - [ ] Modifier .btn-accept pour des couleurs modernes, bordures arrondies, ombres et effets de survol subtils
+  - [ ] Modifier .btn-refuse pour des couleurs modernes, bordures arrondies, ombres et effets de survol subtils
+  - [ ] Ajouter des états de focus pour l'accessibilité
+  - [ ] Assurer des transitions fluides
