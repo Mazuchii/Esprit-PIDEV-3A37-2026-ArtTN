@@ -92,27 +92,32 @@ function savePost(postId) {
 // Rejoindre une communauté
 function joinCommunity(community) {
     const joinBtn = document.querySelector(`[data-join="${community}"]`);
-    const index = userJoined.indexOf(community);
-    
-    if (index === -1) {
-        userJoined.push(community);
-        joinBtn.textContent = '✓ Suivi';
-        joinBtn.style.color = '#FF4500';
-    } else {
-        userJoined.splice(index, 1);
-        joinBtn.textContent = '+ Suivre';
-        joinBtn.style.color = '';
-    }
-    
-    localStorage.setItem('forum_joined', JSON.stringify(userJoined));
-    
-    // Envoyer au serveur
-    fetch(`/forum/join/${encodeURIComponent(community)}`)
-        .then(response => response.json())
-        .then(data => {
-            console.log(data.message);
-            alert(data.message);
-        });
+
+    fetch(`/forum/join/${encodeURIComponent(community)}`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/x-www-form-urlencoded',
+        }
+    })
+    .then(response => response.json())
+    .then(result => {
+        if (result.success) {
+            if (result.followed) {
+                joinBtn.textContent = '✓ Suivi';
+                joinBtn.style.color = '#FF4500';
+            } else {
+                joinBtn.textContent = '+ Suivre';
+                joinBtn.style.color = '';
+            }
+            alert(result.message);
+        } else {
+            alert('Erreur: ' + result.message);
+        }
+    })
+    .catch(error => {
+        console.error('Erreur:', error);
+        alert('Erreur lors de l\'adhésion à la communauté');
+    });
 }
 
 // Filtrer les posts

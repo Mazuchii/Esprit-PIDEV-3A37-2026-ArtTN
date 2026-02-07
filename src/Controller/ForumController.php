@@ -3,6 +3,7 @@
 
 namespace App\Controller;
 
+use App\Entity\FollowedCommunity;
 use App\Entity\ForumComment;
 use App\Entity\ForumCommunity;
 use App\Entity\ForumPost;
@@ -27,7 +28,7 @@ class ForumController extends AbstractController
         $filter = $request->query->get('filter', 'populaire');
 
         // Données des posts depuis la DB
-        $posts = $this->getPostsFromDB($filter);
+        $posts = $this->getPostsFromDB($filter, $request);
 
         // Récupérer les posts sauvegardés depuis la session
         $session = $request->getSession();
@@ -121,12 +122,49 @@ class ForumController extends AbstractController
     }
 
     #[Route('/forum/join/{community}', name: 'app_forum_join')]
-    public function join(string $community): Response
+    public function join(Request $request, string $community): Response
     {
-        // Simuler l'adhésion à une communauté
+        $session = $request->getSession();
+        $userIdentifier = $session->getId(); // Use session ID as user identifier for now
+
+        // Find the community
+        $communityEntity = $this->entityManager->getRepository(ForumCommunity::class)->findOneBy(['communityName' => $community]);
+        if (!$communityEntity) {
+            return $this->json([
+                'success' => false,
+                'message' => 'Communauté non trouvée',
+            ]);
+        }
+
+        // Check if already following
+        $existingFollow = $this->entityManager->getRepository(FollowedCommunity::class)->findOneBy([
+            'userIdentifier' => $userIdentifier,
+            'community' => $communityEntity
+        ]);
+
+        if ($existingFollow) {
+            // Unfollow
+            $this->entityManager->remove($existingFollow);
+            $followed = false;
+            $message = 'Vous avez quitté la communauté ' . $community;
+        } else {
+            // Follow
+            $followedCommunity = new FollowedCommunity();
+            $followedCommunity->setUserIdentifier($userIdentifier);
+            $followedCommunity->setCommunity($communityEntity);
+            $followedCommunity->setFollowedAt(new \DateTimeImmutable());
+
+            $this->entityManager->persist($followedCommunity);
+            $followed = true;
+            $message = 'Vous avez rejoint la communauté ' . $community;
+        }
+
+        $this->entityManager->flush();
+
         return $this->json([
             'success' => true,
-            'message' => 'Vous avez rejoint la communauté ' . $community,
+            'followed' => $followed,
+            'message' => $message,
             'community' => $community,
         ]);
     }
@@ -583,9 +621,24 @@ class ForumController extends AbstractController
         return $formattedComments;
     }
 
-    private function getPostsFromDB(string $filter): array
+    private function getPostsFromDB(string $filter, Request $request = null): array
     {
-        $posts = $this->entityManager->getRepository(ForumPost::class)->findAll();
+        if ($filter === 'suivi') {
+            if (!$request) {
+                return [];
+            }
+            $session = $request->getSession();
+            $userIdentifier = $session->getId();
+            $followedCommunities = $this->entityManager->getRepository(FollowedCommunity::class)->findBy(['userIdentifier' => $userIdentifier]);
+            $communityIds = array_map(fn($fc) => $fc->getCommunity()->getId(), $followedCommunities);
+            if (empty($communityIds)) {
+                return [];
+            }
+            $posts = $this->entityManager->getRepository(ForumPost::class)->findBy(['postCommunity' => $communityIds]);
+        } else {
+            $posts = $this->entityManager->getRepository(ForumPost::class)->findAll();
+        }
+
         $formattedPosts = [];
 
         foreach ($posts as $post) {
@@ -614,6 +667,9 @@ class ForumController extends AbstractController
             usort($formattedPosts, fn($a, $b) => $b['id'] <=> $a['id']);
         } elseif ($filter === 'populaire') {
             usort($formattedPosts, fn($a, $b) => $b['upvotes'] <=> $a['upvotes']);
+        } elseif ($filter === 'suivi') {
+            // Pour suivi, trier par récent
+            usort($formattedPosts, fn($a, $b) => $b['id'] <=> $a['id']);
         }
 
         return $formattedPosts;
