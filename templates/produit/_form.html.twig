@@ -1,0 +1,31 @@
+{{ form_start(form, {'attr': {'class': 'form-art'}}) }}
+    <div class="form-group">
+        <label for="{{ form.nom.vars.id }}" class="form-label">
+            <i class="fas fa-tag"></i> {{ form_label(form.nom) }}
+        </label>
+        {{ form_widget(form.nom, {'attr': {'class': 'form-control'}}) }}
+        {{ form_errors(form.nom) }}
+    </div>
+    <div class="form-group">
+        <label for="{{ form.prix.vars.id }}" class="form-label">
+            <i class="fas fa-coins"></i> {{ form_label(form.prix) }}
+        </label>
+        {{ form_widget(form.prix, {'attr': {'class': 'form-control'}}) }}
+        {{ form_errors(form.prix) }}
+    </div>
+    <div class="form-group">
+        <label for="{{ form.description.vars.id }}" class="form-label">
+            <i class="fas fa-align-left"></i> {{ form_label(form.description) }}
+        </label>
+        {{ form_widget(form.description, {'attr': {'class': 'form-control', 'rows': 3}}) }}
+        {{ form_errors(form.description) }}
+    </div>
+    <div class="form-group">
+        <label for="{{ form.image.vars.id }}" class="form-label">
+            <i class="fas fa-image"></i> {{ form_label(form.image) }}
+        </label>
+        {{ form_widget(form.image, {'attr': {'class': 'form-control'}}) }}
+        {{ form_errors(form.image) }}
+    </div>
+    <button class="btn-art">{{ button_label|default('créer une œuvre d\'art') }}</button>
+{{ form_end(form) }}

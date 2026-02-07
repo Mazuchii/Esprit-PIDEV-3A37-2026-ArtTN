@@ -1,0 +1,41 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Accueil - Art.tn | Musée{% endblock %}
+
+{% block body %}
+<div class="glass-section-card">
+    <h1 class="main-page-title">Bienvenue sur <span style="color: var(--creme);">Art.tn</span></h1>
+    
+    <div class="text-center mb-5">
+        <p style="font-size: 1.2rem; color: var(--marron); max-width: 800px; margin: 0 auto;">
+            Découvrez notre galerie d'art en ligne. Explorez des œuvres uniques, participez à des événements 
+            culturels et plongez dans l'univers artistique tunisien.
+        </p>
+    </div>
+
+    <div class="row mt-5">
+        <div class="col-md-4 text-center mb-4">
+            <div style="font-size: 3rem; color: var(--marron); margin-bottom: 15px;">🎨</div>
+            <h3 style="color: var(--marron);">Œuvres Exclusives</h3>
+            <p>Découvrez des pièces uniques d'artistes talentueux</p>
+        </div>
+        <div class="col-md-4 text-center mb-4">
+            <div style="font-size: 3rem; color: var(--marron); margin-bottom: 15px;">🖼️</div>
+            <h3 style="color: var(--marron);">Expositions Virtuelles</h3>
+            <p>Visitez nos galeries depuis chez vous</p>
+        </div>
+        <div class="col-md-4 text-center mb-4">
+            <div style="font-size: 3rem; color: var(--marron); margin-bottom: 15px;">🌟</div>
+            <h3 style="color: var(--marron);">Artistes Émergents</h3>
+            <p>Soutenez la nouvelle génération d'artistes</p>
+        </div>
+    </div>
+
+    <div class="text-center mt-5">
+        <a href="{{ path('produits_front') }}" class="btn-art" style="padding: 15px 40px; font-size: 1.1rem;">
+            <i class="fas fa-eye"></i> Explorer la Galerie
+        </a>
+        
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,39 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Modifier Produit{% endblock %}
+
+{% block stylesheets %}
+<style>
+    .title-reflection {
+        text-align: left;
+        color: var(--creme);
+        font-family: 'Playfair Display', serif;
+        font-style: italic;
+        font-weight: 700;
+        font-size: 2.5rem;
+        text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+        margin-bottom: 30px;
+        -webkit-box-reflect: below 0px linear-gradient(to bottom, rgba(255,255,255,0.4), transparent);
+        position: relative;
+    }
+    .title-reflection::before {
+        content: '\f1fc'; /* FontAwesome paint-brush icon */
+        font-family: 'FontAwesome';
+        position: absolute;
+        top: 0;
+        left: -60px;
+        font-size: 3rem;
+        color: rgba(255, 255, 255, 0.3);
+        filter: blur(2px);
+        z-index: -1;
+    }
+</style>
+{% endblock %}
+
+{% block body %}
+    <h1 class="title-reflection">Modifier Produit</h1>
+
+    {{ include('produit/_form.html.twig', {'button_label': 'Mettre à jour'}) }}
+
+    <a href="{{ path('app_produit_index') }}">Retour à la liste</a>
+{% endblock %}
