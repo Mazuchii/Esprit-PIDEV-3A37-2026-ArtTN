@@ -1,0 +1,6 @@
+<form method="post" action="{{ path('app_evenement_delete', {'id': evenement.id}) }}" onsubmit="return confirm('Êtes-vous sûr de vouloir supprimer cet art ?');">
+    <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ evenement.id) }}">
+    <button class="btn-admin" style="background: #e74c3c; color: white; border: none; margin-left: 10px;">
+        Supprimer l'événement
+    </button>
+</form>

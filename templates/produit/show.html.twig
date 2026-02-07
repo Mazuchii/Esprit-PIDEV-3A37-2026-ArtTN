@@ -1,0 +1,220 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Produit{% endblock %}
+
+{% block body %}
+
+<!-- Sidebar -->
+<div class="sidebar">
+    <ul class="sidebar-menu">
+        <li><a href="{{ path('app_dashboard', {'section': 'users'}) }}" class="{% if 'users' == 'users' %}active{% endif %}"><i class="fas fa-users"></i> Gestion des Utilisateurs</a></li>
+        <li><a href="{{ path('app_dashboard', {'section': 'events'}) }}" class="{% if 'events' == 'events' %}active{% endif %}"><i class="fas fa-calendar-alt"></i> Gestion des Événements et Réservations</a></li>
+        <li><a href="{{ path('app_dashboard', {'section': 'produit'}) }}" class="{% if 'produit' == 'produit' %}active{% endif %}"><i class="fas fa-box"></i> Gestion des Produits</a></li>
+    </ul>
+</div>
+
+<!-- Custom Navbar -->
+<nav class="dashboard-navbar">
+    <a href="/" class="nav-logo">Art<span>.tn</span></a>
+    <ul class="dashboard-nav-links">
+        {% if app.user %}
+            <li><span class="nav-link">Bienvenue, {{ app.user.prenom }}</span></li>
+            <li><a href="{{ path('app_profile') }}"><i class="fas fa-user-edit"></i></a></li>
+            <li><a href="{{ path('app_logout') }}"><i class="fas fa-sign-out-alt"></i></a></li>
+        {% endif %}
+    </ul>
+</nav>
+
+<style>
+/* Sidebar Styles */
+.sidebar {
+    position: fixed;
+    left: 0;
+    top: 80px; /* Below navbar */
+    height: calc(100vh - 80px);
+    width: 250px;
+    background: linear-gradient(135deg, var(--marron) 0%, #3D2210 100%);
+    color: white;
+    padding: 20px 0;
+    box-shadow: 2px 0 10px rgba(0,0,0,0.1);
+    z-index: 999;
+}
+
+.sidebar-menu {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.sidebar-menu li {
+    margin: 10px 0;
+}
+
+.sidebar-menu a {
+    display: block;
+    padding: 15px 25px;
+    color: white;
+    text-decoration: none;
+    font-size: 1rem;
+    font-weight: 600;
+    transition: all 0.3s ease;
+    border-left: 4px solid transparent;
+}
+
+.sidebar-menu a:hover, .sidebar-menu a.active {
+    background: rgba(255, 255, 255, 0.1);
+    border-left-color: var(--creme);
+    color: var(--creme);
+}
+
+.sidebar-menu a i {
+    margin-right: 10px;
+    font-size: 1.2rem;
+}
+
+/* Custom Navbar for Dashboard */
+.dashboard-navbar {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    height: 80px;
+    background: white;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0 5%;
+    box-shadow: 0 2px 15px rgba(0,0,0,0.1);
+    z-index: 1000;
+}
+
+.dashboard-nav-links {
+    display: flex; gap: 30px; list-style: none; margin: 0; padding: 0; align-items: center;
+}
+
+.dashboard-nav-links a {
+    text-decoration: none; color: var(--marron);
+    font-size: 0.9rem; font-weight: 600;
+}
+
+.dashboard-nav-links a i {
+    font-size: 1.2rem;
+    margin-right: 5px;
+}
+
+.dashboard-nav-links .nav-link {
+    color: var(--marron);
+    font-size: 0.9rem; font-weight: 600;
+}
+
+/* Main Content Adjustment */
+.dashboard-container {
+    margin-left: 250px; /* Sidebar width */
+    margin-top: 80px;
+    padding: 20px;
+}
+
+.table {
+    background-color: white;
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+    width: 100%;
+}
+
+.table th {
+    background-color: var(--marron);
+    color: white;
+    border: none;
+    padding: 15px;
+}
+
+.table td {
+    background-color: white;
+    border: none;
+    vertical-align: middle;
+    padding: 15px;
+}
+
+.btn-action {
+    padding: 8px 15px;
+    border-radius: 8px;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 0.8rem;
+    border: none;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    transition: 0.2s;
+    margin-right: 5px;
+}
+
+.btn-edit {
+    background: #ffcc5c;
+    color: #3d2410;
+}
+
+.btn-edit:hover {
+    background: #e6b850;
+}
+
+.btn-delete {
+    background: #ff6b6b;
+    color: white;
+}
+
+.btn-delete:hover {
+    background: #e05252;
+}
+
+.product-title {
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    color: white;
+    text-shadow: 3px 3px 12px rgba(0,0,0,0.7);
+    font-size: 3rem;
+    margin-bottom: 30px;
+    text-align: center;
+}
+</style>
+
+<div class="dashboard-container">
+    <h1 class="product-title">Produit</h1>
+
+    <table class="table">
+        <tbody>
+            <tr>
+                <th>Id</th>
+                <td>{{ produit.id }}</td>
+            </tr>
+            <tr>
+                <th>Nom</th>
+                <td>{{ produit.nom }}</td>
+            </tr>
+            <tr>
+                <th>Prix</th>
+                <td>{{ produit.prix }}</td>
+            </tr>
+            <tr>
+                <th>Description</th>
+                <td>{{ produit.description }}</td>
+            </tr>
+            <tr>
+                <th>Image</th>
+                <td>
+                    {% if produit.image %}
+                        <img src="{{ asset('images/' ~ produit.image) }}" alt="{{ produit.nom }}" style="max-width: 200px; max-height: 200px;">
+                    {% else %}
+                        No image
+                    {% endif %}
+                </td>
+            </tr>
+        </tbody>
+    </table>
+
+    <br>
+    <a href="{{ path('app_dashboard', {'section': 'produit'}) }}" class="btn-action btn-edit">Retour à la liste</a>
+    <a href="{{ path('app_produit_edit', {'id': produit.id}) }}" class="btn-action btn-edit">Modifier</a>
+    {{ include('produit/_delete_form.html.twig') }}
+</div>
+
+{% endblock %}
