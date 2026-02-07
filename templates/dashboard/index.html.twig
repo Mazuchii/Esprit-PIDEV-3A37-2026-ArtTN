@@ -1,0 +1,232 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Tableau de Bord{% endblock %}
+
+{% block body %}
+<style>
+    .dashboard-container {
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 0 4%;
+    }
+
+    .dashboard-header {
+        text-align: center;
+        margin: 50px 0;
+    }
+
+    .dashboard-title {
+        font-family: 'Playfair Display', serif;
+        font-style: italic;
+        color: white;
+        text-shadow: 3px 3px 12px rgba(0,0,0,0.7);
+        font-size: 3.8rem;
+        margin-bottom: 10px;
+    }
+
+    .dashboard-subtitle {
+        color: white;
+        text-shadow: 2px 2px 8px rgba(0,0,0,0.7);
+        font-size: 1.2rem;
+        margin-bottom: 40px;
+    }
+
+    .users-section {
+        background: rgba(255, 255, 255, 0.8);
+        border-radius: 25px;
+        padding: 40px;
+        margin-bottom: 70px;
+        backdrop-filter: blur(15px);
+        -webkit-backdrop-filter: blur(15px);
+        border: 1px solid rgba(255, 255, 255, 0.4);
+        box-shadow: 0 15px 35px rgba(0,0,0,0.15);
+    }
+
+    .section-title {
+        font-family: 'Playfair Display', serif;
+        font-style: italic;
+        color: #4F2E14;
+        font-size: 2.4rem;
+        text-align: center;
+        margin-bottom: 30px;
+        border-left: 8px solid #EFBE54;
+        padding-left: 20px;
+    }
+
+    .flash-messages {
+        margin-bottom: 30px;
+    }
+
+    .alert-success {
+        background: #d4edda;
+        color: #155724;
+        padding: 15px;
+        border-radius: 12px;
+        border-left: 4px solid #28a745;
+        margin-bottom: 15px;
+    }
+
+    .alert-danger {
+        background: #f8d7da;
+        color: #721c24;
+        padding: 15px;
+        border-radius: 12px;
+        border-left: 4px solid #dc3545;
+        margin-bottom: 15px;
+    }
+
+    .users-table {
+        width: 100%;
+        border-collapse: separate;
+        border-spacing: 0;
+        background: white;
+        border-radius: 15px;
+        overflow: hidden;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+    }
+
+    .users-table thead {
+        background: linear-gradient(135deg, #4F2E14 0%, #3D2210 100%);
+        color: white;
+    }
+
+    .users-table th {
+        padding: 20px 15px;
+        text-align: left;
+        font-weight: 600;
+        font-size: 0.95rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        border-bottom: 2px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .users-table td {
+        padding: 18px 15px;
+        border-bottom: 1px solid #e0e0e0;
+        vertical-align: middle;
+    }
+
+    .users-table tbody tr:hover {
+        background: #f8f9fa;
+        transition: background 0.3s ease;
+    }
+
+    .users-table tbody tr:last-child td {
+        border-bottom: none;
+    }
+
+    .user-id {
+        font-weight: 600;
+        color: #4F2E14;
+    }
+
+    .user-email {
+        color: #333;
+        font-weight: 500;
+    }
+
+    .user-info {
+        color: #666;
+    }
+
+    .delete-form {
+        display: inline-block;
+    }
+
+    .btn-delete {
+        padding: 8px 16px;
+        background: linear-gradient(135deg, #dc3545 0%, #c82333 100%);
+        color: white;
+        border: none;
+        border-radius: 8px;
+        font-size: 0.85rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        box-shadow: 0 4px 15px rgba(220, 53, 69, 0.2);
+    }
+
+    .btn-delete:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 20px rgba(220, 53, 69, 0.3);
+    }
+
+    .btn-delete:active {
+        transform: translateY(0);
+    }
+
+    @media (max-width: 768px) {
+        .users-table {
+            font-size: 0.85rem;
+        }
+
+        .users-table th,
+        .users-table td {
+            padding: 12px 8px;
+        }
+
+        .dashboard-title {
+            font-size: 2.8rem;
+        }
+
+        .section-title {
+            font-size: 2rem;
+        }
+    }
+</style>
+
+<div class="dashboard-container">
+    <div class="dashboard-header">
+        <h1 class="dashboard-title">Tableau de Bord</h1>
+        <p class="dashboard-subtitle">Ceci est un tableau de bord exclusif pour yesminechourou@gmail.com.</p>
+    </div>
+
+    <div class="users-section">
+        <h2 class="section-title">Gestion des Utilisateurs</h2>
+
+        <div class="flash-messages">
+            {% for message in app.flashes('success') %}
+                <div class="alert alert-success">{{ message }}</div>
+            {% endfor %}
+
+            {% for message in app.flashes('error') %}
+                <div class="alert alert-danger">{{ message }}</div>
+            {% endfor %}
+        </div>
+
+        <table class="users-table">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Email</th>
+                    <th>Nom</th>
+                    <th>Prénom</th>
+                    <th>Téléphone</th>
+                    <th>Adresse</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for user in users %}
+                <tr>
+                    <td class="user-id">{{ user.id }}</td>
+                    <td class="user-email">{{ user.email }}</td>
+                    <td class="user-info">{{ user.nom }}</td>
+                    <td class="user-info">{{ user.prenom }}</td>
+                    <td class="user-info">{{ user.telephone }}</td>
+                    <td class="user-info">{{ user.adresse }}</td>
+                    <td>
+                        <form method="post" action="{{ path('app_dashboard_delete', {'id': user.id}) }}" class="delete-form">
+                            <input type="hidden" name="_token" value="{{ csrf_token('delete_user') }}">
+                            <button type="submit" class="btn-delete" onclick="return confirm('Êtes-vous sûr de vouloir supprimer cet utilisateur ?')">Supprimer</button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
