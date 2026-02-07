@@ -1,0 +1,135 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Modifier le post - Art.tn Forum{% endblock %}
+
+{% block javascripts %}
+{{ parent() }}
+<script>
+function updatePost(event) {
+    event.preventDefault();
+
+    const form = event.target;
+    const formData = new FormData(form);
+
+    // Récupérer les valeurs
+    const data = {
+        title: formData.get('title'),
+        content: formData.get('content'),
+        community: formData.get('community')
+    };
+
+    // Validation
+    if (!data.title.trim()) {
+        alert('Veuillez saisir un titre');
+        return;
+    }
+
+    // Simulation d'envoi
+    fetch('/forum/post/{{ post.id }}/update', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/x-www-form-urlencoded',
+        },
+        body: new URLSearchParams(data)
+    })
+    .then(response => response.json())
+    .then(result => {
+        alert(result.message);
+        if (result.success) {
+            window.location.href = '/forum/post/{{ post.id }}';
+        }
+    })
+    .catch(error => {
+        console.error('Erreur:', error);
+        alert('Erreur lors de la modification du post');
+    });
+}
+
+function deletePost() {
+    if (confirm('Êtes-vous sûr de vouloir supprimer ce post ? Cette action est irréversible.')) {
+        fetch('/forum/post/{{ post.id }}/delete', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/x-www-form-urlencoded',
+            }
+        })
+        .then(response => response.json())
+        .then(result => {
+            alert(result.message);
+            if (result.success) {
+                window.location.href = '/forum';
+            }
+        })
+        .catch(error => {
+            console.error('Erreur:', error);
+            alert('Erreur lors de la suppression du post');
+        });
+    }
+}
+</script>
+{% endblock %}
+
+{% block body %}
+<div class="page-container" style="max-width: 700px;">
+
+    <div class="glass-section-card">
+        <h1 class="main-page-title" style="font-size: 2rem; text-align: left; border-left: 8px solid var(--creme); padding-left: 20px;">
+            Modifier le post
+        </h1>
+
+        <form onsubmit="updatePost(event)" style="margin-top: 30px;">
+            <!-- Sélection de la communauté -->
+            <div style="margin-bottom: 25px;">
+                <label style="display: block; margin-bottom: 10px; color: var(--marron); font-weight: bold;">
+                    Choisir une communauté
+                </label>
+                <select name="community" required
+                        style="width: 100%; padding: 12px; border-radius: 8px; border: 2px solid var(--creme); font-family: 'Poppins';">
+                    {% for communityName in communityOptions %}
+                        <option value="{{ communityName }}" {% if post.postCommunity.communityName == communityName %}selected{% endif %}>
+                            {{ communityName }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <!-- Titre -->
+            <div style="margin-bottom: 25px;">
+                <label style="display: block; margin-bottom: 10px; color: var(--marron); font-weight: bold;">
+                    Titre *
+                </label>
+                <input type="text" name="title" placeholder="Donnez un titre clair à votre post" required
+                       value="{{ post.postTitle }}"
+                       style="width: 100%; padding: 12px; border-radius: 8px; border: 2px solid #ddd; font-family: 'Poppins';">
+            </div>
+
+            <!-- Contenu -->
+            <div style="margin-bottom: 25px;">
+                <label style="display: block; margin-bottom: 10px; color: var(--marron); font-weight: bold;">
+                    Contenu
+                </label>
+                <textarea name="content" rows="10" placeholder="Partagez vos pensées, questions ou lien vers votre œuvre..."
+                          style="width: 100%; padding: 15px; border-radius: 8px; border: 2px solid #ddd; font-family: 'Poppins'; resize: vertical;">{{ post.postContent }}</textarea>
+            </div>
+
+            <!-- Boutons -->
+            <div style="display: flex; gap: 15px; justify-content: space-between;">
+                <div>
+                    <button type="button" onclick="deletePost()" class="btn-view-more" style="background: #dc3545; border-color: #dc3545;">
+                        🗑️ Supprimer le post
+                    </button>
+                </div>
+                <div style="display: flex; gap: 15px;">
+                    <a href="{{ path('app_forum_post', {'id': post.id}) }}" class="btn-view-more" style="background: #666; border-color: #666;">
+                        Annuler
+                    </a>
+                    <button type="submit" class="btn-view-more" style="background: var(--creme); border-color: var(--creme);">
+                        Modifier le post
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+
+</div>
+{% endblock %}
