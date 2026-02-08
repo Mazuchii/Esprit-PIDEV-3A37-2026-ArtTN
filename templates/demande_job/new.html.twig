@@ -1,0 +1,28 @@
+{# templates/demande_job/new.html.twig #}
+{% extends 'base.html.twig' %}
+
+{% block title %}Déposer une candidature - Art.tn{% endblock %}
+
+{% block body %}
+    <h1 class="main-page-title">Nouvelle Candidature</h1>
+
+    <div class="glass-section-card" style="padding: 40px;">
+        <div style="margin-bottom: 30px; border-bottom: 2px solid var(--gold); padding-bottom: 15px;">
+            <h2 style="color: var(--marron); font-family: 'Playfair Display'; margin: 0; font-style: italic;">
+                Formulaire d'inscription
+            </h2>
+            <p style="font-size: 0.85rem; color: #666; margin-top: 5px;">
+                Champs obligatoires contrôlés par le serveur de <strong>art_db</strong>.
+            </p>
+        </div>
+
+        {# Affichage du formulaire (le novalidate est dedans) #}
+        {{ include('demande_job/_form.html.twig', {'button_label': 'Envoyer ma candidature'}) }}
+
+        <div style="margin-top: 40px; border-top: 1px solid rgba(212, 175, 55, 0.2); padding-top: 30px;">
+            <a href="{{ path('app_demande_job_index') }}" class="btn-outline">
+                <i class="fas fa-arrow-left"></i> Retour au tableau de bord
+            </a>
+        </div>
+    </div>
+{% endblock %}
