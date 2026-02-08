@@ -1,0 +1,147 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Créer un post - Art.tn Forum{% endblock %}
+
+{% block javascripts %}
+{{ parent() }}
+<script>
+function submitPost(event) {
+    event.preventDefault();
+
+    const form = event.target;
+    const formData = new FormData(form);
+
+    // Validation
+    if (!formData.get('title').trim()) {
+        alert('Veuillez saisir un titre');
+        return;
+    }
+
+    // Envoi avec FormData (pour inclure l'image)
+    fetch('/forum/submit', {
+        method: 'POST',
+        body: formData
+    })
+    .then(response => response.json())
+    .then(result => {
+        if (result.success) {
+            alert(result.message);
+            window.location.href = '/forum';
+        } else {
+            // Afficher les erreurs spécifiques
+            if (result.errors) {
+                let errorMessage = 'Erreurs de validation:\n';
+                for (const [field, message] of Object.entries(result.errors)) {
+                    errorMessage += `- ${message}\n`;
+                }
+                alert(errorMessage);
+            } else {
+                alert(result.message);
+            }
+        }
+    })
+    .catch(error => {
+        console.error('Erreur:', error);
+        alert('Erreur lors de la création du post');
+    });
+}
+
+// Fonction pour afficher l'aperçu de l'image sélectionnée
+function previewImage(event) {
+    const file = event.target.files[0];
+    const previewDiv = document.getElementById('imagePreview');
+    const uploadDiv = document.querySelector('.upload-area');
+
+    if (file) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            previewDiv.innerHTML = `
+                <img src="${e.target.result}" alt="Aperçu" style="max-width: 100%; max-height: 200px; border-radius: 8px; margin-top: 10px;">
+                <button type="button" onclick="removeImage()" style="margin-top: 10px; background: #ff4444; color: white; border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer;">Supprimer</button>
+            `;
+            uploadDiv.style.display = 'none';
+        };
+        reader.readAsDataURL(file);
+    }
+}
+
+// Fonction pour supprimer l'image
+function removeImage() {
+    document.getElementById('imageUpload').value = '';
+    document.getElementById('imagePreview').innerHTML = '';
+    document.querySelector('.upload-area').style.display = 'block';
+}
+</script>
+{% endblock %}
+
+{% block body %}
+<div class="page-container" style="max-width: 700px;">
+
+    <div class="glass-section-card">
+        <h1 class="main-page-title" style="font-size: 2rem; text-align: left; border-left: 8px solid var(--creme); padding-left: 20px;">
+            Créer un nouveau post
+        </h1>
+
+        <form onsubmit="submitPost(event)" enctype="multipart/form-data" style="margin-top: 30px;">
+            <!-- Sélection de la communauté -->
+            <div style="margin-bottom: 25px;">
+                <label style="display: block; margin-bottom: 10px; color: var(--marron); font-weight: bold;">
+                    Choisir une communauté
+                </label>
+                <select name="community" required
+                        style="width: 100%; padding: 12px; border-radius: 8px; border: 2px solid var(--creme); font-family: 'Poppins';">
+                    <option value="Art.tn Forum">Art.tn Forum (Communauté principale)</option>
+                    <option value="Peinture Tunisie">Peinture Tunisie</option>
+                    <option value="Sculpture TN">Sculpture TN</option>
+                    <option value="Photo Tunisie">Photo Tunisie</option>
+                    <option value="Art Digital TN">Art Digital TN</option>
+                </select>
+            </div>
+
+            <!-- Titre -->
+            <div style="margin-bottom: 25px;">
+                <label style="display: block; margin-bottom: 10px; color: var(--marron); font-weight: bold;">
+                    Titre *
+                </label>
+                <input type="text" name="title" placeholder="Donnez un titre clair à votre post" required
+                       style="width: 100%; padding: 12px; border-radius: 8px; border: 2px solid #ddd; font-family: 'Poppins';">
+            </div>
+
+            <!-- Contenu -->
+            <div style="margin-bottom: 25px;">
+                <label style="display: block; margin-bottom: 10px; color: var(--marron); font-weight: bold;">
+                    Contenu
+                </label>
+                <textarea name="content" rows="10" placeholder="Partagez vos pensées, questions ou lien vers votre œuvre..." 
+                          style="width: 100%; padding: 15px; border-radius: 8px; border: 2px solid #ddd; font-family: 'Poppins'; resize: vertical;"></textarea>
+            </div>
+
+            <!-- Upload d'image -->
+            <div style="margin-bottom: 25px;">
+                <label style="display: block; margin-bottom: 10px; color: var(--marron); font-weight: bold;">
+                    Ajouter une image (optionnel)
+                </label>
+                <div class="upload-area" style="border: 2px dashed #ddd; border-radius: 8px; padding: 40px; text-align: center; cursor: pointer;"
+                     onclick="document.getElementById('imageUpload').click()">
+                    <input type="file" id="imageUpload" name="image" accept="image/*" onchange="previewImage(event)" style="display: none;">
+                    <div style="font-size: 3rem; color: #ccc;">📷</div>
+                    <div style="color: #777; margin-top: 10px;">Cliquez pour téléverser une image</div>
+                    <div style="font-size: 0.8rem; color: #999; margin-top: 5px;">PNG, JPG max 5MB</div>
+                </div>
+                <div id="imagePreview"></div>
+            </div>
+
+            <!-- Boutons -->
+            <div style="display: flex; gap: 15px; justify-content: flex-end;">
+                <a href="{{ path('app_forum') }}" class="btn-view-more" style="background: #666; border-color: #666;">
+                    Annuler
+                </a>
+                <button type="submit" class="btn-view-more" style="background: var(--creme); border-color: var(--creme);">
+                    Publier le post
+                </button>
+            </div>
+        </form>
+    </div>
+
+</div>
+{% endblock %}

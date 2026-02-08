@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <meta charset="UTF-8">
+        <title>{% block title %}Art.tn | Admin{% endblock %}</title>
+        <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 128 128%22><text y=%221.2em%22 font-size=%2296%22>🖼️</text></svg>">
+        
+        <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&family=Playfair+Display:ital,wght@0,700;1,700&display=swap" rel="stylesheet">
+
+        <style>
+            :root {
+                --marron: #3d2410;
+                --marron-clair: #4F2E14;
+                --beige: #D0D488;
+                --creme: #EFBE54;
+                --glass-white: rgba(255, 255, 255, 0.9);
+                --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            }
+
+            body {
+                margin: 0;
+                min-height: 100vh;
+                font-family: 'Poppins', sans-serif;
+                background: linear-gradient(rgba(0, 0, 0, 0.3), rgba(0, 0, 0, 0.3)), 
+                            url("/images/background-musee.jpg") no-repeat center center fixed;
+                background-size: cover;
+                padding-top: 100px;
+                position: relative;
+            }
+
+            /* Effet de flou sur le fond */
+            body::before {
+                content: "";
+                position: fixed;
+                top: 0; left: 0; right: 0; bottom: 0;
+                backdrop-filter: blur(4px);
+                z-index: -1;
+            }
+
+            /* Navbar Professionnelle */
+            .main-navbar {
+                position: fixed;
+                top: 0; left: 0; right: 0;
+                height: 80px;
+                background: white;
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                padding: 0 5%;
+                box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+                z-index: 1000;
+            }
+
+            .nav-logo {
+                font-family: 'Playfair Display', serif;
+                font-size: 2.2rem;
+                font-style: italic;
+                color: var(--marron);
+                text-decoration: none;
+                font-weight: 700;
+            }
+
+            .nav-links { display: flex; gap: 30px; list-style: none; }
+            .nav-links a { 
+                text-decoration: none; 
+                color: var(--marron); 
+                font-weight: 600; 
+                text-transform: uppercase; 
+                font-size: 0.85rem;
+                transition: var(--transition);
+            }
+            .nav-links a:hover { color: var(--creme); }
+
+            .admin-content { max-width: 1100px; margin: 0 auto; padding: 20px; }
+            
+            /* Titre Principal Blanc */
+            .page-title-main {
+                font-family: 'Playfair Display', serif;
+                font-size: 3.5rem;
+                text-align: center;
+                color: #FFFFFF;
+                margin-bottom: 50px;
+                text-shadow: 0 4px 15px rgba(0, 0, 0, 0.6);
+                font-style: italic;
+            }
+
+            /* Messages Flash */
+            .flash-message {
+                background: var(--beige); 
+                color: var(--marron); 
+                padding: 18px; 
+                border-radius: 12px; 
+                margin-bottom: 25px; 
+                text-align: center; 
+                font-weight: bold; 
+                border: 2px solid var(--creme);
+                box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+                animation: slideIn 0.5s ease-out;
+            }
+
+            @keyframes slideIn {
+                from { transform: translateY(-30px); opacity: 0; }
+                to { transform: translateY(0); opacity: 1; }
+            }
+
+            /* Styles pour les boutons et barres d'actions (Utiles pour le formulaire) */
+            .form-actions-bar {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                background: var(--marron);
+                padding: 25px 40px;
+                border-radius: 0 0 20px 20px;
+                border: 1px solid rgba(255,255,255,0.1);
+            }
+
+            .btn-submit-pro {
+                background: var(--creme);
+                color: var(--marron);
+                border: none;
+                padding: 14px 35px;
+                font-weight: 700;
+                text-transform: uppercase;
+                border-radius: 10px;
+                cursor: pointer;
+                transition: var(--transition);
+                box-shadow: 0 4px 15px rgba(239, 190, 84, 0.3);
+            }
+
+            .btn-submit-pro:hover {
+                background: #ffffff;
+                transform: translateY(-3px);
+                box-shadow: 0 8px 25px rgba(0,0,0,0.2);
+            }
+        </style>
+    </head>
+    <body>
+        <nav class="main-navbar">
+            <a href="{{ path('app_evenement_index') }}" class="nav-logo">Art.tn</a>
+            <ul class="nav-links">
+                <!-- Options supprimées : Gestion et Catalogue Public -->
+            </ul>
+        </nav>
+
+        <div class="admin-content">
+            {# Messages de succès #}
+            {% for message in app.flashes('success') %}
+                <div class="flash-message" id="flash-success">
+                    ✅ {{ message }}
+                </div>
+            {% endfor %}
+
+            {% block body %}{% endblock %}
+        </div>
+
+        <script>
+            document.addEventListener('DOMContentLoaded', () => {
+                const flash = document.getElementById('flash-success');
+                if (flash) {
+                    setTimeout(() => {
+                        flash.style.opacity = '0';
+                        setTimeout(() => flash.remove(), 500);
+                    }, 5000);
+                }
+            });
+        </script>
+    </body>
+</html>
