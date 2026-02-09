@@ -1,0 +1,4 @@
+- [x] Add "Trier par prix" button to sponsor-dons section in templates/sponsor/index.html.twig with data attributes for Stimulus
+- [x] Create assets/controllers/sort_dons_controller.js for sorting dons by montant ascending/descending
+- [x] Register the sort-dons controller in stimulus_bootstrap.js
+- [x] Test the sorting functionality on the sponsor index page

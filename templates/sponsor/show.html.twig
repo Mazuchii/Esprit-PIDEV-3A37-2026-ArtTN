@@ -1,0 +1,338 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Sponsor{% endblock %}
+
+{% block body %}
+    <div class="glass-section-card">
+        <div class="sponsor-show-header">
+            <h2 class="category-section-title">Détails du Sponsor</h2>
+        </div>
+
+        <div class="sponsor-detail-card">
+            <div class="sponsor-detail-header">
+                {% if sponsor.logoUrl %}
+                    <img src="{{ sponsor.logoUrl }}" alt="Logo de {{ sponsor.nom }}" class="sponsor-detail-logo">
+                {% else %}
+                    <div class="sponsor-detail-logo-placeholder">
+                        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <rect x="3" y="3" width="18" height="18" rx="2" ry="2" stroke="currentColor" stroke-width="2"/>
+                            <circle cx="9" cy="9" r="2" stroke="currentColor" stroke-width="2"/>
+                            <path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21" stroke="currentColor" stroke-width="2"/>
+                        </svg>
+                    </div>
+                {% endif %}
+                <h3 class="sponsor-detail-name">{{ sponsor.nom }}</h3>
+                <span class="sponsor-detail-type">{{ sponsor.type }}</span>
+                <div class="sponsor-detail-status">
+                    <span class="statut {{ sponsor.statut == 'actif' ? 'actif' : 'inactif' }}">{{ sponsor.statut|capitalize }}</span>
+                </div>
+            </div>
+
+            <div class="sponsor-detail-body">
+                <div class="detail-section">
+                    <h4>Description</h4>
+                    <p>{{ sponsor.description }}</p>
+                </div>
+
+                {% if sponsor.dons|length > 0 %}
+                <div class="detail-section">
+                    <h4>Dons associés</h4>
+                    <ul>
+                        {% for don in sponsor.dons %}
+                        <li>
+                            <strong>{{ don.montant }} €</strong> - {{ don.dateDon|date('d/m/Y') }}
+                            {% if don.objetSponsoring %} - {{ don.objetSponsoring }}{% endif %}
+                        </li>
+                        {% endfor %}
+                    </ul>
+                </div>
+                {% endif %}
+
+                <div class="detail-grid">
+                    {% if sponsor.email %}
+                        <div class="detail-item">
+                            <svg class="detail-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M4 4H20C21.1 4 22 4.9 22 6V18C22 19.1 21.1 20 20 20H4C2.9 20 2 19.1 2 18V6C2 4.9 2.9 4 4 4Z" stroke="currentColor" stroke-width="2"/>
+                                <polyline points="22,6 12,13 2,6" stroke="currentColor" stroke-width="2"/>
+                            </svg>
+                            <div>
+                                <strong>Email</strong><br>
+                                <a href="mailto:{{ sponsor.email }}" class="detail-link">{{ sponsor.email }}</a>
+                            </div>
+                        </div>
+                    {% endif %}
+
+                    {% if sponsor.telephone %}
+                        <div class="detail-item">
+                            <svg class="detail-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M22 16.92V19.92C22 20.52 21.52 21 20.92 21C15.72 20.72 10.72 18.52 6.92 14.72C3.12 10.92 0.92 5.92 0.62 0.72C0.62 0.12 1.12 0 1.72 0H4.72C5.12 0 5.52 0.32 5.62 0.72C5.82 1.72 6.12 2.72 6.52 3.62C6.72 4.02 6.62 4.52 6.32 4.82L4.72 6.42C6.42 9.42 8.92 11.92 11.92 13.52L13.52 11.92C13.82 11.62 14.32 11.52 14.72 11.72C15.62 12.12 16.62 12.42 17.62 12.62C18.02 12.72 18.32 13.12 18.32 13.52V16.92H22Z" fill="currentColor"/>
+                            </svg>
+                            <div>
+                                <strong>Téléphone</strong><br>
+                                <a href="tel:{{ sponsor.telephone }}" class="detail-link">{{ sponsor.telephone }}</a>
+                            </div>
+                        </div>
+                    {% endif %}
+
+                    {% if sponsor.siteWeb %}
+                        <div class="detail-item">
+                            <svg class="detail-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="2"/>
+                                <line x1="2" y1="12" x2="22" y2="12" stroke="currentColor" stroke-width="2"/>
+                                <path d="M12 2C6.48 2 2 6.48 2 12C2 17.52 6.48 22 12 22C17.52 22 22 17.52 22 12" stroke="currentColor" stroke-width="2"/>
+                            </svg>
+                            <div>
+                                <strong>Site Web</strong><br>
+                                <a href="{{ sponsor.siteWeb }}" target="_blank" class="detail-link">{{ sponsor.siteWeb }}</a>
+                            </div>
+                        </div>
+                    {% endif %}
+
+                    {% if sponsor.adresse %}
+                        <div class="detail-item">
+                            <svg class="detail-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M21 10C21 17 12 23 12 23S3 17 3 10C3 7.61305 3.94821 5.32387 5.63604 3.63604C7.32387 1.94821 9.61305 1 12 1C14.3869 1 16.6761 1.94821 18.364 3.63604C20.0518 5.32387 21 7.61305 21 10Z" stroke="currentColor" stroke-width="2"/>
+                                <circle cx="12" cy="10" r="3" stroke="currentColor" stroke-width="2"/>
+                            </svg>
+                            <div>
+                                <strong>Adresse</strong><br>
+                                {{ sponsor.adresse }}
+                            </div>
+                        </div>
+                    {% endif %}
+
+                    {% if sponsor.dateCreation %}
+                        <div class="detail-item">
+                            <svg class="detail-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <rect x="3" y="4" width="18" height="18" rx="2" ry="2" stroke="currentColor" stroke-width="2"/>
+                                <line x1="16" y1="2" x2="16" y2="6" stroke="currentColor" stroke-width="2"/>
+                                <line x1="8" y1="2" x2="8" y2="6" stroke="currentColor" stroke-width="2"/>
+                                <line x1="3" y1="10" x2="21" y2="10" stroke="currentColor" stroke-width="2"/>
+                            </svg>
+                            <div>
+                                <strong>Date de Création</strong><br>
+                                {{ sponsor.dateCreation|date('d/m/Y') }}
+                            </div>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="sponsor-detail-actions">
+                <a href="{{ path('app_sponsor_index') }}" class="btn-action btn-back">
+                    <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M19 12H5M12 19L5 12L12 5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                    Retour à la liste
+                </a>
+                <a href="{{ path('app_sponsor_edit', {'id': sponsor.id}) }}" class="btn-action btn-edit">
+                    <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M11 4H4C3.46957 4 2.96086 4.21071 2.58579 4.58579C2.21071 4.96086 2 5.46957 2 6V20C2 20.5304 2.21071 21.0391 2.58579 21.4142C2.96086 21.7893 3.46957 22 4 22H18C18.5304 22 19.0391 21.7893 19.4142 21.4142C19.7893 21.0391 20 20.5304 20 20V13" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M18.5 2.5C18.8978 2.10217 19.4374 1.87868 20 1.87868C20.5626 1.87868 21.1022 2.10217 21.5 2.5C21.8978 2.89782 22.1213 3.43739 22.1213 4C22.1213 4.56261 21.8978 5.10217 21.5 5.5L12 15L8 16L9 12L18.5 2.5Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                    Modifier
+                </a>
+                {{ include('sponsor/_delete_form.html.twig') }}
+            </div>
+        </div>
+    </div>
+
+    <style>
+        .sponsor-show-header {
+            margin-bottom: 30px;
+        }
+
+        .sponsor-detail-card {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .sponsor-detail-header {
+            padding: 30px;
+            text-align: center;
+            background: linear-gradient(135deg, rgba(79, 46, 20, 0.1), rgba(239, 190, 84, 0.1));
+        }
+
+        .sponsor-detail-logo, .sponsor-detail-logo-placeholder {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            margin: 0 auto 15px;
+            object-fit: cover;
+            border: 3px solid var(--creme);
+        }
+
+        .sponsor-detail-logo-placeholder {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(79, 46, 20, 0.1);
+            color: var(--marron);
+        }
+
+        .sponsor-detail-name {
+            font-family: 'Playfair Display', serif;
+            font-size: 2rem;
+            color: var(--marron);
+            margin: 0 0 10px;
+            font-weight: 700;
+        }
+
+        .sponsor-detail-type {
+            font-size: 1rem;
+            color: var(--creme);
+            background: var(--marron);
+            padding: 5px 15px;
+            border-radius: 20px;
+            display: inline-block;
+            margin-bottom: 10px;
+        }
+
+        .sponsor-detail-status {
+            margin-top: 10px;
+        }
+
+        .statut.actif {
+            color: green;
+            font-weight: 600;
+            font-size: 1.1rem;
+        }
+
+        .statut.inactif {
+            color: red;
+            font-weight: 600;
+            font-size: 1.1rem;
+        }
+
+        .sponsor-detail-body {
+            padding: 30px;
+        }
+
+        .detail-section h4 {
+            font-family: 'Poppins', sans-serif;
+            font-weight: 600;
+            color: var(--marron);
+            margin-bottom: 10px;
+            font-size: 1.2rem;
+        }
+
+        .detail-section p {
+            color: var(--marron);
+            line-height: 1.6;
+            margin: 0;
+        }
+
+        .detail-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .detail-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            padding: 15px;
+            background: rgba(79, 46, 20, 0.05);
+            border-radius: 10px;
+            border: 1px solid rgba(79, 46, 20, 0.1);
+        }
+
+        .detail-icon {
+            width: 20px;
+            height: 20px;
+            color: var(--creme);
+            flex-shrink: 0;
+            margin-top: 2px;
+        }
+
+        .detail-item strong {
+            color: var(--marron);
+            font-weight: 600;
+        }
+
+        .detail-link {
+            color: var(--marron);
+            text-decoration: none;
+        }
+
+        .detail-link:hover {
+            text-decoration: underline;
+        }
+
+        .sponsor-detail-actions {
+            padding: 20px 30px;
+            background: rgba(79, 46, 20, 0.05);
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .btn-action {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 20px;
+            border-radius: 25px;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.95rem;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+
+        .btn-back {
+            background: var(--marron);
+            color: white;
+        }
+
+        .btn-back:hover {
+            background: transparent;
+            color: var(--marron);
+            border-color: var(--marron);
+        }
+
+        .btn-edit {
+            background: var(--creme);
+            color: var(--marron);
+        }
+
+        .btn-edit:hover {
+            background: transparent;
+            border-color: var(--creme);
+        }
+
+        /* Responsive design */
+        @media (max-width: 768px) {
+            .sponsor-detail-header {
+                padding: 20px;
+            }
+
+            .sponsor-detail-name {
+                font-size: 1.5rem;
+            }
+
+            .sponsor-detail-body {
+                padding: 20px;
+            }
+
+            .detail-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .sponsor-detail-actions {
+                padding: 15px 20px;
+                flex-direction: column;
+            }
+
+            .btn-action {
+                justify-content: center;
+            }
+        }
+    </style>
+{% endblock %}
