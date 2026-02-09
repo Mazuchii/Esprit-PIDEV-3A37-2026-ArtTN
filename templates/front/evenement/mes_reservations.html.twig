@@ -1,0 +1,212 @@
+{% extends 'base_evenement.html.twig' %}
+
+{% block title %}Mes Billets | Art.tn{% endblock %}
+
+{% block body %}
+<style>
+    /* 1. Fond d'écran avec l'image du musée */
+    body {
+        background: url('/images/image2.jpg') no-repeat center center fixed;
+        background-size: cover;
+        margin: 0;
+        min-height: 100vh;
+        font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    /* 2. Le conteneur à effet de verre dépoli (Glassmorphism) */
+    .glass-panel {
+        background: rgba(255, 255, 255, 0.1); 
+        backdrop-filter: blur(20px);
+        -webkit-backdrop-filter: blur(20px);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        border-radius: 30px;
+        padding: 60px;
+        margin: 80px auto;
+        max-width: 950px;
+        box-shadow: 0 25px 50px rgba(0, 0, 0, 0.4);
+        color: white;
+    }
+
+    h1.display-title {
+        font-family: 'Playfair Display', serif;
+        color: #ffcc5c;
+        text-align: center;
+        font-style: italic;
+        font-size: 3.5rem;
+        margin-bottom: 10px;
+        text-shadow: 0 4px 10px rgba(0,0,0,0.5);
+    }
+
+    .section-subtitle {
+        text-align: center;
+        text-transform: uppercase;
+        letter-spacing: 4px;
+        font-size: 0.85rem;
+        margin-bottom: 50px;
+        color: rgba(255, 255, 255, 0.7);
+    }
+
+    /* 3. Style des tickets */
+    .reservation-ticket {
+        background: rgba(255, 255, 255, 0.08);
+        border-radius: 20px;
+        padding: 30px;
+        margin-bottom: 25px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        transition: transform 0.3s ease;
+    }
+
+    .reservation-ticket:hover {
+        transform: scale(1.01);
+        background: rgba(255, 255, 255, 0.12);
+    }
+
+    .ticket-info h3 {
+        margin: 0 0 10px 0;
+        color: #ffcc5c;
+        font-size: 1.6rem;
+    }
+
+    /* 4. Boutons et Badges de statut */
+    .btn-annuler-red {
+        background-color: #e74c3c;
+        color: white;
+        padding: 15px 30px;
+        border-radius: 12px;
+        text-decoration: none;
+        font-weight: 800;
+        font-size: 0.9rem;
+        text-transform: uppercase;
+        border: none;
+        transition: 0.3s ease;
+        display: inline-block;
+        box-shadow: 0 4px 15px rgba(231, 76, 60, 0.3);
+    }
+
+    .btn-annuler-red:hover {
+        background-color: #c0392b;
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(231, 76, 60, 0.5);
+    }
+
+    .status-confirmed {
+        background: rgba(46, 204, 113, 0.2);
+        color: #2ecc71;
+        padding: 12px 25px;
+        border-radius: 12px;
+        font-weight: bold;
+        border: 1px solid #2ecc71;
+        text-transform: uppercase;
+        font-size: 0.9rem;
+        display: inline-block;
+    }
+
+    .status-rejected {
+        background: rgba(231, 76, 60, 0.2);
+        color: #ff6b6b;
+        padding: 12px 25px;
+        border-radius: 12px;
+        font-weight: bold;
+        border: 1px solid #e74c3c;
+        text-transform: uppercase;
+        font-size: 0.9rem;
+        display: inline-block;
+    }
+
+    .nav-back {
+        color: white;
+        text-decoration: none;
+        opacity: 0.6;
+        display: block;
+        margin-bottom: 20px;
+        font-weight: 300;
+    }
+
+    .nav-back:hover { opacity: 1; }
+
+    /* Alertes Flash */
+    .alert {
+        padding: 15px;
+        margin-bottom: 20px;
+        border-radius: 10px;
+        text-align: center;
+        font-weight: bold;
+    }
+    .alert-success { background: rgba(46, 204, 113, 0.8); color: white; }
+    .alert-danger { background: rgba(231, 76, 60, 0.8); color: white; }
+</style>
+
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@1,700&display=swap" rel="stylesheet">
+
+<div class="glass-panel">
+    <a href="{{ path('app_evenement_front') }}" class="nav-back">← RETOUR AU CATALOGUE Art.tn</a>
+    
+    <h1 class="display-title">Mes Réservations</h1>
+    <p class="section-subtitle">Retrouvez ici tous vos billets personnels</p>
+
+    {# Affichage des messages flash #}
+    {% for label, messages in app.flashes %}
+        {% for message in messages %}
+            <div class="alert alert-{{ label }}">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endfor %}
+
+    {% for res in reservations %}
+        <div class="reservation-ticket">
+            <div class="ticket-info">
+                {# Statut dynamique visuel #}
+                {% if res.statut == 'acceptée' %}
+                    <span style="color: #2ecc71; font-weight: bold; font-size: 0.8rem; letter-spacing: 1px;">● BILLET CONFIRMÉ</span>
+                {% elseif res.statut == 'refusée' %}
+                    <span style="color: #e74c3c; font-weight: bold; font-size: 0.8rem; letter-spacing: 1px;">● DEMANDE REFUSÉE</span>
+                {% else %}
+                    <span style="color: #f1c40f; font-weight: bold; font-size: 0.8rem; letter-spacing: 1px;">● EN ATTENTE DE VALIDATION</span>
+                {% endif %}
+
+                <h3>{{ res.evenement.titre }}</h3>
+                <div style="line-height: 1.8; color: #efefef;">
+                    <div>📍 {{ res.evenement.lieu }}</div>
+                    <div>📅 {{ res.evenement.date|date('d/m/Y H:i') }}</div>
+                    <div style="color: #ffcc5c; font-weight: bold; margin-top: 5px;">👥 {{ res.nbPlaces }} Places réservées</div>
+                </div>
+            </div>
+
+            <div style="text-align: right;">
+                <div style="font-size: 2.5rem; font-weight: bold; margin-bottom: 15px; color: white;">
+                    {{ res.prixTotal }} <span style="font-size: 1rem;">TND</span>
+                </div>
+                
+                {# LOGIQUE DE CONTROLE FRONT OFFICE #}
+                {% if res.statut == 'en attente' %}
+                    {# Si en attente : L'utilisateur peut encore annuler #}
+                    <a href="{{ path('app_reservation_delete', {id: res.id}) }}" 
+                       class="btn-annuler-red" 
+                       onclick="return confirm('Voulez-vous vraiment annuler cette demande ?')">
+                       Annuler la demande
+                    </a>
+                {% elseif res.statut == 'acceptée' %}
+                    {# Si acceptée : Le bouton disparaît, on affiche le badge de validation #}
+                    <div class="status-confirmed">✓ Billet Validé</div>
+                    <p style="font-size: 0.7rem; color: #bdc3c7; margin-top: 8px;">Définitif (non annulable)</p>
+                {% else %}
+                    {# Si refusée : On affiche le badge de refus #}
+                    <div class="status-rejected">X Refusée</div>
+                {% endif %}
+            </div>
+        </div>
+    {% else %}
+        <div style="text-align: center; padding: 40px;">
+            <p style="font-size: 1.2rem; opacity: 0.8;">Vous n'avez aucune réservation pour le moment.</p>
+            <br>
+            <a href="{{ path('app_evenement_front') }}" class="btn-annuler-red" style="background-color: #ffcc5c; color: #3d2410;">
+                Découvrir nos événements
+            </a>
+        </div>
+    {% endfor %}
+</div>
+{% endblock %}
