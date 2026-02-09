@@ -1,0 +1,281 @@
+{% extends 'base.html.twig' %}
+
+
+
+{% block title %}Gestion des Candidatures - Art.tn{% endblock %}
+
+
+
+{% block stylesheets %}
+
+<style>
+
+    body {
+
+        background: linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.5)),
+
+                    url("{{ asset('images/background.jpeg') }}") no-repeat center center fixed !important;
+
+        background-size: cover !important;
+
+    }
+
+
+
+    .main-page-title {
+
+        color: var(--gold) !important;
+
+        text-shadow: 2px 2px 10px rgba(0,0,0,0.8);
+
+    }
+
+
+
+    .filter-bar {
+
+        display: flex;
+
+        gap: 15px;
+
+        align-items: center;
+
+        background: rgba(255, 255, 255, 0.1);
+
+        padding: 15px;
+
+        border-radius: 10px;
+
+        margin-bottom: 20px;
+
+        border: 1px solid rgba(212, 175, 55, 0.3);
+
+    }
+
+
+
+    .search-input {
+
+        background: rgba(255, 255, 255, 0.9);
+
+        border: 1px solid var(--gold);
+
+        padding: 8px 12px;
+
+        border-radius: 5px;
+
+        outline: none;
+
+    }
+
+
+
+    .sort-link {
+
+        color: var(--gold);
+
+        text-decoration: none;
+
+        font-size: 1.2rem;
+
+        transition: 0.3s;
+
+    }
+
+
+
+    .sort-link:hover {
+
+        transform: scale(1.2);
+
+        color: white;
+
+    }
+
+</style>
+
+{% endblock %}
+
+
+
+{% block body %}
+
+    <h1 class="main-page-title">Suivi des Candidatures</h1>
+
+
+
+    {# Barre de Recherche et Export #}
+
+    <div class="filter-bar">
+
+        <form method="GET" action="{{ path('app_demande_job_index') }}" style="display: flex; gap: 10px; flex-grow: 1;">
+
+            <input type="number" name="searchId" class="search-input" placeholder="Rechercher par ID Candidat..." value="{{ app.request.query.get('searchId') }}">
+
+            <button type="submit" class="btn-art" style="padding: 8px 20px;">🔍 Filtrer</button>
+
+            {% if app.request.query.get('searchId') %}
+
+                <a href="{{ path('app_demande_job_index') }}" class="btn-outline" style="padding: 8px 15px; text-decoration: none;">Réinitialiser</a>
+
+            {% endif %}
+
+        </form>
+
+
+
+        <a href="{{ path('app_demande_job_export_pdf') }}" class="btn-art" style="background: #8B0000; border-color: #8B0000;">
+
+            📥 Exporter la liste (PDF)
+
+        </a>
+
+    </div>
+
+
+
+    <div class="glass-section-card">
+
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px;">
+
+            <h2 style="color: var(--marron); font-family: 'Playfair Display'; margin: 0; font-style: italic;">
+
+                Liste des Postulants
+
+            </h2>
+
+           
+
+            <div style="display: flex; align-items: center; gap: 10px; background: rgba(0,0,0,0.05); padding: 5px 15px; border-radius: 20px;">
+
+                <span style="font-size: 0.8rem; color: var(--marron); font-weight: bold;">Trier par Candidat ID :</span>
+
+                <a href="{{ path('app_demande_job_index', {sort: 'candidat_id', direction: 'ASC'}) }}" class="sort-link" title="Croissant">🔼</a>
+
+                <a href="{{ path('app_demande_job_index', {sort: 'candidat_id', direction: 'DESC'}) }}" class="sort-link" title="Décroissant">🔽</a>
+
+            </div>
+
+
+
+            <a href="{{ path('app_demande_job_new') }}" class="btn-art">Déposer un CV</a>
+
+        </div>
+
+
+
+        <table class="art-table">
+
+            <thead>
+
+                <tr>
+
+                    <th>Candidat</th>
+
+                    <th>Poste Visé</th>
+
+                    <th>Curriculum Vitae</th>
+
+                    <th style="text-align: right;">Actions</th>
+
+                </tr>
+
+            </thead>
+
+            <tbody>
+
+            {% for demande_job in demande_jobs %}
+
+                <tr>
+
+                    <td><strong style="color: var(--marron);">#{{ demande_job.candidatId }}</strong></td>
+
+                    <td>
+
+                        {% if demande_job.offre %}
+
+                            <span class="job-title-text" style="font-size: 1rem;">
+
+                                {{ demande_job.offre.titre }}
+
+                            </span>
+
+                        {% else %}
+
+                            <span style="color: #999; font-style: italic;">Non spécifié</span>
+
+                        {% endif %}
+
+                    </td>
+
+                    <td>
+
+                        {% if demande_job.cvUrl %}
+
+                            <a href="{{ asset('uploads/cv/' ~ demande_job.cvUrl) }}"
+
+                               target="_blank"
+
+                               class="btn-outline"
+
+                               style="padding: 5px 12px; font-size: 0.7rem; text-decoration: none;">
+
+                               📄 Ouvrir le PDF
+
+                            </a>
+
+                        {% else %}
+
+                            <span style="color: #cc0000; font-size: 0.8rem;">Aucun fichier</span>
+
+                        {% endif %}
+
+                    </td>
+
+                    <td style="text-align: right;">
+
+                        <a href="{{ path('app_demande_job_show', {'id': demande_job.id}) }}"
+
+                           class="btn-art"
+
+                           style="padding: 8px 15px; font-size: 0.75rem; margin-right: 10px;">
+
+                           Consulter
+
+                        </a>
+
+                       
+
+                        <a href="{{ path('app_demande_job_edit', {'id': demande_job.id}) }}"
+
+                           style="color: var(--marron); text-decoration: none; font-weight: bold; font-size: 0.8rem; text-transform: uppercase;">
+
+                           Modifier
+
+                        </a>
+
+                    </td>
+
+                </tr>
+
+            {% else %}
+
+                <tr>
+
+                    <td colspan="4" style="text-align: center; padding: 50px; color: var(--marron); opacity: 0.7;">
+
+                        Aucun candidat ne correspond à votre recherche.
+
+                    </td>
+
+                </tr>
+
+            {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+{% endblock %}

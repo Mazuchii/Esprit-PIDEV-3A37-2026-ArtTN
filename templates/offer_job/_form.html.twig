@@ -1,0 +1,6 @@
+{{ form_start(form, {'attr': {'novalidate': 'novalidate'}}) }}
+    <div class="glass-section-card" style="margin-top: 20px;">
+        {{ form_widget(form) }}
+        <button class="btn-art">{{ button_label|default('Enregistrer les modifications') }}</button>
+    </div>
+{{ form_end(form) }}
