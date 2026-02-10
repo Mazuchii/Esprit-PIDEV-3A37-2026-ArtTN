@@ -4,7 +4,25 @@
 
 {% block body %}
 <div class="glass-section-card">
-    <h1 class="category-section-title">Votre Panier</h1>
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="category-section-title">Votre Panier</h1>
+        <a href="{{ path('app_produit_history') }}" class="btn btn-outline-primary">
+            <i class="fas fa-history"></i> Historique des Commandes
+        </a>
+    </div>
+
+    {% for message in app.flashes('success') %}
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    {% endfor %}
+    {% for message in app.flashes('error') %}
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    {% endfor %}
 
     {% set totalGeneral = 0 %}
     {% if commandes|length > 0 %}

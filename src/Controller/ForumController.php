@@ -12,14 +12,17 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Annotation\Route;
+use Symfony\Component\Validator\Validator\ValidatorInterface;
 
 class ForumController extends AbstractController
 {
     private EntityManagerInterface $entityManager;
+    private ValidatorInterface $validator;
 
-    public function __construct(EntityManagerInterface $entityManager)
+    public function __construct(EntityManagerInterface $entityManager, ValidatorInterface $validator)
     {
         $this->entityManager = $entityManager;
+        $this->validator = $validator;
     }
 
     #[Route('/forum', name: 'app_forum')]
@@ -255,43 +258,6 @@ class ForumController extends AbstractController
             $communityName = trim($request->request->get('community', ''));
             $imageFile = $request->files->get('image');
 
-            $errors = [];
-
-            // Validation du titre
-            if (empty($title)) {
-                $errors['title'] = 'Le titre est requis';
-            } elseif (strlen($title) < 3) {
-                $errors['title'] = 'Le titre doit contenir au moins 3 caractères';
-            } elseif (strlen($title) > 255) {
-                $errors['title'] = 'Le titre ne peut pas dépasser 255 caractères';
-            }
-
-            // Validation du contenu
-            if (!empty($content) && strlen($content) > 10000) {
-                $errors['content'] = 'Le contenu ne peut pas dépasser 10 000 caractères';
-            }
-
-            // Validation de la communauté
-            if (empty($communityName)) {
-                $errors['community'] = 'La communauté est requise';
-            } elseif (strlen($communityName) > 100) {
-                $errors['community'] = 'Le nom de la communauté ne peut pas dépasser 100 caractères';
-            }
-
-            // Si erreurs, retourner les erreurs
-            if (!empty($errors)) {
-                return $this->json([
-                    'success' => false,
-                    'message' => 'Erreurs de validation',
-                    'errors' => $errors
-                ]);
-            }
-
-            // Si contenu vide après trim, le mettre à null
-            if (empty($content)) {
-                $content = null;
-            }
-
             // Gestion de l'image
             $imageUrl = null;
             if ($imageFile && $imageFile->isValid()) {
@@ -357,6 +323,20 @@ class ForumController extends AbstractController
             $post->setPostUpdatedAt(null);
             $post->setPostCommunity($community);
             $post->setPostAuthor($user);
+
+            // Validation avec les contraintes ORM
+            $errors = $this->validator->validate($post);
+            if (count($errors) > 0) {
+                $errorMessages = [];
+                foreach ($errors as $error) {
+                    $errorMessages[$error->getPropertyPath()] = $error->getMessage();
+                }
+                return $this->json([
+                    'success' => false,
+                    'message' => 'Erreurs de validation',
+                    'errors' => $errorMessages
+                ]);
+            }
 
             $this->entityManager->persist($post);
             $this->entityManager->flush();
@@ -455,16 +435,9 @@ class ForumController extends AbstractController
             ]);
         }
 
-        $title = $request->request->get('title');
-        $content = $request->request->get('content');
-        $communityName = $request->request->get('community');
-
-        if (!$title || !$content || !$communityName) {
-            return $this->json([
-                'success' => false,
-                'message' => 'Tous les champs sont requis'
-            ]);
-        }
+        $title = trim($request->request->get('title', ''));
+        $content = trim($request->request->get('content', ''));
+        $communityName = trim($request->request->get('community', ''));
 
         // Trouver ou créer la communauté
         $community = $this->entityManager->getRepository(ForumCommunity::class)->findOneBy(['communityName' => $communityName]);
@@ -482,11 +455,26 @@ class ForumController extends AbstractController
         $post->setPostCommunity($community);
         $post->setPostUpdatedAt(new \DateTimeImmutable());
 
+        // Validation avec les contraintes ORM
+        $errors = $this->validator->validate($post);
+        if (count($errors) > 0) {
+            $errorMessages = [];
+            foreach ($errors as $error) {
+                $errorMessages[$error->getPropertyPath()] = $error->getMessage();
+            }
+            return $this->json([
+                'success' => false,
+                'message' => 'Erreurs de validation',
+                'errors' => $errorMessages
+            ]);
+        }
+
         $this->entityManager->flush();
 
         return $this->json([
             'success' => true,
-            'message' => 'Post modifié avec succès'
+            'message' => 'Post modifié avec succès',
+            'redirect' => $this->generateUrl('app_dashboard', ['section' => 'forum'])
         ]);
     }
 

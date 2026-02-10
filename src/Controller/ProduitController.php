@@ -287,7 +287,9 @@ class ProduitController extends AbstractController
             ->leftJoin('cc.produit', 'p')
             ->addSelect('p')
             ->where('c.user = :user')
+            ->andWhere('c.status IS NULL OR c.status = :pending')
             ->setParameter('user', $user)
+            ->setParameter('pending', 'pending')
             ->getQuery()
             ->getResult();
 
@@ -361,8 +363,47 @@ class ProduitController extends AbstractController
     public function confirmAll(Request $request, EntityManagerInterface $entityManager): Response
     {
         if ($this->isCsrfTokenValid('confirm_all', $request->request->get('_token'))) {
-            // Confirm all pending orders
-            $this->addFlash('success', 'Toutes les commandes ont été confirmées avec succès!');
+            $user = $this->getUser();
+            if (!$user || !$user->getId()) {
+                $this->addFlash('error', 'Vous devez être connecté.');
+                return $this->redirectToRoute('app_login');
+            }
+
+            // Get the current cart
+            $cartNum = 'cart_' . $user->getId();
+            $cartCommande = $entityManager->getRepository(Commande::class)->findOneBy(['num' => $cartNum]);
+
+            if ($cartCommande && !$cartCommande->getCommandeConfirmes()->isEmpty()) {
+                // Create confirmed order
+                $confirmedCommande = new Commande();
+                $confirmedCommande->setNum('confirmed_' . $user->getId() . '_' . time());
+                $confirmedCommande->setDate(new \DateTime());
+                $confirmedCommande->setUser($user);
+                $confirmedCommande->setStatus('confirmed');
+                $entityManager->persist($confirmedCommande);
+
+                // Move CommandeConfirmes to confirmed order
+                foreach ($cartCommande->getCommandeConfirmes() as $cc) {
+                    $cc->setCommande($confirmedCommande);
+                }
+
+                // Remove the old cart
+                $entityManager->remove($cartCommande);
+                $entityManager->flush();
+
+                // Create a new empty cart
+                $newCart = new Commande();
+                $newCart->setNum($cartNum);
+                $newCart->setDate(new \DateTime());
+                $newCart->setUser($user);
+                $newCart->setStatus('pending');
+                $entityManager->persist($newCart);
+                $entityManager->flush();
+
+                $this->addFlash('success', 'Commande confirmée avec succès! Votre panier a été vidé.');
+            } else {
+                $this->addFlash('error', 'Votre panier est vide.');
+            }
         }
 
         return $this->redirectToRoute('app_produit_cart', [], Response::HTTP_SEE_OTHER);
@@ -394,5 +435,33 @@ class ProduitController extends AbstractController
         }
 
         return new JsonResponse(['success' => false, 'message' => 'Token CSRF invalide'], 400);
+    }
+
+    #[Route('/history', name: 'app_produit_history', methods: ['GET'])]
+    public function history(EntityManagerInterface $entityManager): Response
+    {
+        $user = $this->getUser();
+        if (!$user) {
+            $this->addFlash('error', 'Vous devez être connecté pour voir l\'historique.');
+            return $this->redirectToRoute('app_login');
+        }
+
+        $confirmedOrders = $entityManager->getRepository(Commande::class)
+            ->createQueryBuilder('c')
+            ->innerJoin('c.commandeConfirmes', 'cc')
+            ->addSelect('cc')
+            ->innerJoin('cc.produit', 'p')
+            ->addSelect('p')
+            ->where('c.user = :user')
+            ->andWhere('c.status = :confirmed')
+            ->setParameter('user', $user)
+            ->setParameter('confirmed', 'confirmed')
+            ->orderBy('c.date', 'DESC')
+            ->getQuery()
+            ->getResult();
+
+        return $this->render('produit/history.html.twig', [
+            'confirmedOrders' => $confirmedOrders,
+        ]);
     }
 }

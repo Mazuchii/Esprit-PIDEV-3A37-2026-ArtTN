@@ -34,9 +34,23 @@ function updatePost(event) {
     })
     .then(response => response.json())
     .then(result => {
-        alert(result.message);
         if (result.success) {
-            window.location.href = '/forum/post/{{ post.id }}';
+            alert(result.message);
+            if (result.redirect) {
+                window.location.href = result.redirect;
+            } else {
+                window.location.href = '/forum/post/{{ post.id }}';
+            }
+        } else {
+            if (result.errors) {
+                let errorMessage = 'Erreurs de validation:\n';
+                for (let field in result.errors) {
+                    errorMessage += '- ' + result.errors[field] + '\n';
+                }
+                alert(errorMessage);
+            } else {
+                alert(result.message);
+            }
         }
     })
     .catch(error => {
@@ -83,7 +97,7 @@ function deletePost() {
                 <label style="display: block; margin-bottom: 10px; color: var(--marron); font-weight: bold;">
                     Choisir une communauté
                 </label>
-                <select name="community" required
+                <select name="community"
                         style="width: 100%; padding: 12px; border-radius: 8px; border: 2px solid var(--creme); font-family: 'Poppins';">
                     {% for communityName in communityOptions %}
                         <option value="{{ communityName }}" {% if post.postCommunity.communityName == communityName %}selected{% endif %}>
@@ -98,7 +112,7 @@ function deletePost() {
                 <label style="display: block; margin-bottom: 10px; color: var(--marron); font-weight: bold;">
                     Titre *
                 </label>
-                <input type="text" name="title" placeholder="Donnez un titre clair à votre post" required
+                <input type="text" name="title" placeholder="Donnez un titre clair à votre post"
                        value="{{ post.postTitle }}"
                        style="width: 100%; padding: 12px; border-radius: 8px; border: 2px solid #ddd; font-family: 'Poppins';">
             </div>

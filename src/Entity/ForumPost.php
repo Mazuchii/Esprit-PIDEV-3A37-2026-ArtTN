@@ -7,6 +7,7 @@ use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
+use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity(repositoryClass: ForumPostRepository::class)]
 class ForumPost
@@ -17,12 +18,15 @@ class ForumPost
     private ?int $id = null;
 
     #[ORM\Column(length: 255)]
+    #[Assert\NotBlank(message: "Le titre est requis")]
     private ?string $postTitle = null;
 
     #[ORM\Column(type: Types::TEXT)]
+    #[Assert\Length(max: 10000, maxMessage: "Le contenu ne peut pas dépasser {{ limit }} caractères")]
     private ?string $postContent = null;
 
     #[ORM\Column(length: 255, nullable: true)]
+    #[Assert\Length(max: 255, maxMessage: "L'URL de l'image ne peut pas dépasser {{ limit }} caractères")]
     private ?string $postImageUrl = null;
 
     #[ORM\Column]
@@ -47,6 +51,7 @@ class ForumPost
     private ?User $postAuthor = null;
 
     #[ORM\ManyToOne(inversedBy: 'communityPosts')]
+    #[Assert\NotNull(message: "La communauté est requise")]
     private ?ForumCommunity $postCommunity = null;
 
     /**

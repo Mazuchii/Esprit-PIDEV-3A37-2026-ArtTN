@@ -276,4 +276,26 @@ final class DemandeJobController extends AbstractController
 
         return $this->redirectToRoute('app_demande_job_index', [], Response::HTTP_SEE_OTHER);
     }
+
+    #[Route('/{id}/accept', name: 'app_demande_job_accept', methods: ['POST'])]
+    public function accept(Request $request, DemandeJob $demandeJob, EntityManagerInterface $entityManager): Response
+    {
+        if ($this->isCsrfTokenValid('accept'.$demandeJob->getId(), $request->getPayload()->getString('_token'))) {
+            $demandeJob->setStatus('accepted');
+            $entityManager->flush();
+        }
+
+        return $this->redirectToRoute('app_dashboard', ['section' => 'candidatures'], Response::HTTP_SEE_OTHER);
+    }
+
+    #[Route('/{id}/decline', name: 'app_demande_job_decline', methods: ['POST'])]
+    public function decline(Request $request, DemandeJob $demandeJob, EntityManagerInterface $entityManager): Response
+    {
+        if ($this->isCsrfTokenValid('decline'.$demandeJob->getId(), $request->getPayload()->getString('_token'))) {
+            $demandeJob->setStatus('declined');
+            $entityManager->flush();
+        }
+
+        return $this->redirectToRoute('app_dashboard', ['section' => 'candidatures'], Response::HTTP_SEE_OTHER);
+    }
 }

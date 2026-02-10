@@ -29,6 +29,9 @@ class DemandeJob
     #[Assert\Length(['min' => 10, 'max' => 2000])]
     private ?string $lettre_motivation = null;
 
+    #[ORM\Column(length: 20, options: ['default' => 'pending'])]
+    private ?string $status = 'pending';
+
     #[ORM\ManyToOne(targetEntity: OfferJob::class, inversedBy: 'demandeJobs')]
     #[Assert\NotNull]
     private ?OfferJob $offre = null;
@@ -80,6 +83,17 @@ class DemandeJob
     public function setOffre(?OfferJob $offre): static
     {
         $this->offre = $offre;
+        return $this;
+    }
+
+    public function getStatus(): ?string
+    {
+        return $this->status;
+    }
+
+    public function setStatus(string $status): static
+    {
+        $this->status = $status;
         return $this;
     }
 

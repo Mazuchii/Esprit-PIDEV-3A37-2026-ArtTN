@@ -102,11 +102,15 @@ class DashboardController extends AbstractController
         } elseif ($section === 'forum') {
             $forumSearch = $request->query->get('forum_search', '');
             $forumSort = $request->query->get('forum_sort', 'asc');
-            $qbForum = $this->entityManager->getRepository(ForumPost::class)->createQueryBuilder('p');
+            $qbForum = $this->entityManager->createQueryBuilder()
+                ->select('p.id', 'p.postTitle', 'p.postContent', 'p.postViewCount', 'p.postCommentCount',
+                         'a.prenom as authorPrenom', 'a.nom as authorNom',
+                         'c.communityName')
+                ->from(ForumPost::class, 'p')
+                ->leftJoin('p.postAuthor', 'a')
+                ->leftJoin('p.postCommunity', 'c');
             if ($forumSearch) {
-                $qbForum->leftJoin('p.postAuthor', 'a')
-                        ->leftJoin('p.postCommunity', 'c')
-                        ->where('p.postTitle LIKE :search')
+                $qbForum->where('p.postTitle LIKE :search')
                         ->orWhere('p.postContent LIKE :search')
                         ->orWhere('a.prenom LIKE :search')
                         ->orWhere('a.nom LIKE :search')

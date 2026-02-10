@@ -122,7 +122,7 @@
                 <td style="font-weight: bold; text-transform: uppercase; color: #3d2410;">{{ evenement.titre }}</td>
                 <td>
                     <small>📍 {{ evenement.lieu }}</small><br>
-                    <small>📅 {{ evenement.date ? evenement.date|date('d/m/Y H:i') : 'Date non définie' }}</small>
+                    <small>📅 {{ evenement.getDateEvenement() ? evenement.getDateEvenement()|date('d/m/Y H:i') : 'Date non définie' }}</small>
                 </td>
                 <td><strong>{{ evenement.prix }} TND</strong></td>
                 <td>

@@ -935,15 +935,15 @@
                             {{ post.postTitle }}
                         </td>
                         <td>
-                            {% if post.postAuthor %}
-                                {{ post.postAuthor.prenom }} {{ post.postAuthor.nom }}
+                            {% if post.authorPrenom and post.authorNom %}
+                                {{ post.authorPrenom }} {{ post.authorNom }}
                             {% else %}
                                 Utilisateur supprimé
                             {% endif %}
                         </td>
                         <td>
-                            {% if post.postCommunity %}
-                                {{ post.postCommunity.communityName }}
+                            {% if post.communityName %}
+                                {{ post.communityName }}
                             {% else %}
                                 Communauté supprimée
                             {% endif %}
@@ -1015,6 +1015,7 @@
                         <th>ID Candidat</th>
                         <th>Poste</th>
                         <th>Salaire</th>
+                        <th>Statut</th>
                         <th>CV</th>
                         <th>Actions</th>
                     </tr>
@@ -1034,6 +1035,15 @@
                         <td style="color: #3d2410;">
                             {{ candidature.offre.salaire ? candidature.offre.salaire ~ ' DT' : 'À négocier' }}
                         </td>
+                        <td>
+                            {% if candidature.status == 'accepted' %}
+                                <span class="status-badge status-confirmed">Acceptée</span>
+                            {% elseif candidature.status == 'declined' %}
+                                <span class="status-badge status-rejected">Refusée</span>
+                            {% else %}
+                                <span class="status-badge status-pending">En attente</span>
+                            {% endif %}
+                        </td>
                         <td style="text-align: center;">
                             {% if candidature.cvUrl %}
                                 <a href="{{ path('app_demande_job_download_cv', {'id': candidature.id}) }}" class="btn-admin btn-accept" style="font-size: 0.8rem; padding: 6px 12px; text-decoration: none;">
@@ -1045,6 +1055,24 @@
                         </td>
                         <td>
                             <div style="display: flex; gap: 5px; flex-wrap: wrap;">
+                                {% if candidature.status != 'accepted' %}
+                                    <form action="{{ path('app_demande_job_accept', {'id': candidature.id}) }}" method="post" style="display: inline;">
+                                        <input type="hidden" name="_token" value="{{ csrf_token('accept' ~ candidature.id) }}">
+                                        <button type="submit" class="btn-admin btn-accept" style="font-size: 0.8rem; padding: 6px 12px;" onclick="return confirm('Confirmer l\'acceptation ?')">
+                                            ✅ Accepter
+                                        </button>
+                                    </form>
+                                {% endif %}
+
+                                {% if candidature.status != 'declined' %}
+                                    <form action="{{ path('app_demande_job_decline', {'id': candidature.id}) }}" method="post" style="display: inline;">
+                                        <input type="hidden" name="_token" value="{{ csrf_token('decline' ~ candidature.id) }}">
+                                        <button type="submit" class="btn-admin btn-refuse" style="font-size: 0.8rem; padding: 6px 12px;" onclick="return confirm('Confirmer le refus ?')">
+                                            ❌ Refuser
+                                        </button>
+                                    </form>
+                                {% endif %}
+
                                 <a href="{{ path('app_demande_job_show', {id: candidature.id}) }}"
                                    class="btn-admin btn-accept"
                                    style="font-size: 0.8rem; padding: 6px 12px;">
