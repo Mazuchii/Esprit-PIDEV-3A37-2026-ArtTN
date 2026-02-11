@@ -1,0 +1,78 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Nouveau Produit{% endblock %}
+
+{% block stylesheets %}
+<style>
+    .blur-overlay {
+        position: fixed;
+        top: 80px;
+        left: 0;
+        width: 100%;
+        height: calc(100vh - 80px);
+        background: rgba(226, 222, 222, 0.5);
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+        z-index: 2000;
+        display: flex;
+        justify-content: center;
+        align-items: flex-start;
+        padding-top: 20px;
+        overflow-y: auto;
+    }
+    .form-container {
+        background: white;
+        border-radius: 15px;
+        padding: 30px;
+        max-width: 500px;
+        width: 90%;
+        box-shadow: 0 15px 35px rgba(0,0,0,0.2);
+        border: 1px solid rgba(0,0,0,0.1);
+        animation: fadeIn 0.5s ease-in-out;
+    }
+    @keyframes fadeIn {
+        from { opacity: 0; transform: scale(0.9); }
+        to { opacity: 1; transform: scale(1); }
+    }
+    .form-title {
+        font-family: 'Playfair Display', serif;
+        font-style: italic;
+        color: white;
+        text-align: center;
+        margin-bottom: 20px;
+        font-size: 1.8rem;
+        text-shadow: 2px 2px 4px rgba(163, 151, 151, 0.5);
+    }
+    .back-link {
+        display: inline-block;
+        text-align: center;
+        margin-top: 20px;
+        padding: 12px 25px;
+        background: linear-gradient(135deg, var(--marron) 0%, #3D2210 100%);
+        color: white;
+        text-decoration: none;
+        border-radius: 25px;
+        font-weight: 600;
+        transition: all 0.3s ease;
+        box-shadow: 0 4px 15px rgba(79, 46, 20, 0.2);
+    }
+    .back-link:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 25px rgba(79, 46, 20, 0.3);
+        color: white;
+    }
+    .form-group {
+        margin-bottom: 5px;
+    }
+</style>
+{% endblock %}
+
+{% block body %}
+<div class="blur-overlay">
+    <div class="form-container">
+        <h1 class="form-title">Créer une nouvelle œuvre d'art</h1>
+        {{ include('produit/_form.html.twig') }}
+        <a href="{{ path('app_dashboard', {'section': 'produit'}) }}" class="back-link">Retour au tableau de bord</a>
+    </div>
+</div>
+{% endblock %}

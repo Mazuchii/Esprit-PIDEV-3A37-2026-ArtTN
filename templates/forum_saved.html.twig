@@ -1,0 +1,350 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Posts sauvegardés - Art.tn | Communauté des artistes{% endblock %}
+
+{% block javascripts %}
+{{ parent() }}
+<script>
+// Variables globales
+let userVotes = JSON.parse(localStorage.getItem('forum_votes') || '{}');
+let userJoined = JSON.parse(localStorage.getItem('forum_joined') || '[]');
+
+// Fonction de vote
+function vote(postId, type) {
+    const voteBtn = document.querySelector(`[data-vote="${postId}"]`);
+    const upvoteBtn = document.querySelector(`[data-upvote="${postId}"]`);
+    const downvoteBtn = document.querySelector(`[data-downvote="${postId}"]`);
+    const voteCount = document.querySelector(`[data-votes="${postId}"]`);
+
+    // Récupérer les votes actuels
+    let currentVotes = parseInt(voteCount.textContent) || 0;
+    const previousVote = userVotes[postId];
+
+    // Calculer le nouveau vote
+    if (previousVote === type) {
+        // Annuler le vote
+        delete userVotes[postId];
+        currentVotes -= (type === 'up' ? 1 : -1);
+
+        // Réinitialiser les boutons
+        upvoteBtn.style.color = '#777';
+        downvoteBtn.style.color = '#777';
+    } else {
+        // Nouveau vote
+        if (previousVote === 'up' && type === 'down') {
+            currentVotes -= 2; // Changement de up à down
+        } else if (previousVote === 'down' && type === 'up') {
+            currentVotes += 2; // Changement de down à up
+        } else {
+            currentVotes += (type === 'up' ? 1 : -1);
+        }
+
+        userVotes[postId] = type;
+
+        // Mettre à jour les boutons
+        upvoteBtn.style.color = type === 'up' ? '#FF4500' : '#777';
+        downvoteBtn.style.color = type === 'down' ? '#7193FF' : '#777';
+    }
+
+    // Mettre à jour l'affichage
+    voteCount.textContent = currentVotes;
+
+    // Sauvegarder
+    localStorage.setItem('forum_votes', JSON.stringify(userVotes));
+
+    // Envoyer au serveur (simulé)
+    fetch(`/forum/vote/${postId}/${type}`)
+        .then(response => response.json())
+        .then(data => console.log('Vote enregistré:', data));
+}
+
+// Sauvegarder un post
+function savePost(postId) {
+    const saveBtn = document.querySelector(`[data-save="${postId}"]`);
+
+    fetch(`/forum/save/${postId}`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/x-www-form-urlencoded',
+        }
+    })
+    .then(response => response.json())
+    .then(result => {
+        if (result.success) {
+            if (result.saved) {
+                saveBtn.textContent = '📌 Sauvegardé';
+                saveBtn.style.color = '#FF4500';
+            } else {
+                saveBtn.textContent = '📌 Sauvegarder';
+                saveBtn.style.color = '#777';
+                location.reload(); // Recharger la page pour retirer le post de la liste sauvegardée
+            }
+        } else {
+            alert('Erreur lors de la sauvegarde');
+        }
+    })
+    .catch(error => {
+        console.error('Erreur:', error);
+        alert('Erreur lors de la sauvegarde');
+    });
+}
+
+// Basculer l'affichage des commentaires
+function toggleComments(postId) {
+    const commentsDiv = document.getElementById(`comments-${postId}`);
+    if (commentsDiv.style.display === 'none' || commentsDiv.style.display === '') {
+        commentsDiv.style.display = 'block';
+    } else {
+        commentsDiv.style.display = 'none';
+    }
+}
+
+// Soumettre un commentaire
+function submitComment(event, postId) {
+    event.preventDefault();
+    const form = event.target;
+    const formData = new FormData(form);
+
+    fetch('/forum/comment/submit', {
+        method: 'POST',
+        body: formData
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            location.reload();
+        } else {
+            alert('Erreur: ' + data.message);
+        }
+    })
+    .catch(error => {
+        console.error('Erreur:', error);
+        alert('Une erreur est survenue');
+    });
+}
+
+// Appliquer les états au chargement
+document.addEventListener('DOMContentLoaded', function() {
+    // Appliquer les votes
+    Object.entries(userVotes).forEach(([postId, type]) => {
+        const upvoteBtn = document.querySelector(`[data-upvote="${postId}"]`);
+        const downvoteBtn = document.querySelector(`[data-downvote="${postId}"]`);
+
+        if (upvoteBtn && downvoteBtn) {
+            upvoteBtn.style.color = type === 'up' ? '#FF4500' : '#777';
+            downvoteBtn.style.color = type === 'down' ? '#7193FF' : '#777';
+        }
+    });
+
+    // Tous les posts dans cette page sont sauvegardés, donc les boutons sont déjà "📌 Sauvegardé"
+});
+</script>
+{% endblock %}
+
+{% block body %}
+<div class="page-container" style="max-width: 1200px;">
+
+    <!-- Bannière des posts sauvegardés -->
+    <div class="glass-section-card" style="margin-bottom: 20px;">
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+            <div>
+                <h1 style="color: var(--marron); margin: 0; font-size: 2.5rem;">📌 Posts sauvegardés</h1>
+                <p style="color: #666; margin: 5px 0 0 0;">Vos posts favoris</p>
+            </div>
+            <a href="{{ path('app_forum') }}" class="btn-view-more" style="background: var(--creme); border-color: var(--creme);">
+                ← Retour au forum
+            </a>
+        </div>
+    </div>
+
+    <div style="display: flex; gap: 30px;">
+        <!-- COLONNE GAUCHE : Posts sauvegardés (70%) -->
+        <div style="flex: 7;">
+
+            <!-- Liste des posts sauvegardés -->
+            {% for post in posts %}
+            <div class="post-card" style="background: white; border-radius: 10px; margin-bottom: 15px; padding: 20px; position: relative;">
+
+                <!-- Score vertical (comme Reddit) -->
+                <div style="position: absolute; left: 15px; top: 20px; display: flex; flex-direction: column; align-items: center; width: 40px;">
+                    <button onclick="vote({{ post.id }}, 'up')"
+                            data-upvote="{{ post.id }}"
+                            style="background: none; border: none; cursor: pointer; padding: 5px; font-size: 1.2rem; color: #777;">
+                        🔼
+                    </button>
+
+                    <span data-votes="{{ post.id }}"
+                          style="font-weight: bold; color: var(--marron); margin: 5px 0; font-size: 1.1rem;">
+                        {{ post.upvotes - post.downvotes }}
+                    </span>
+
+                    <button onclick="vote({{ post.id }}, 'down')"
+                            data-downvote="{{ post.id }}"
+                            style="background: none; border: none; cursor: pointer; padding: 5px; font-size: 1.2rem; color: #777;">
+                        🔽
+                    </button>
+                </div>
+
+                <!-- Contenu du post (décalé à cause du score) -->
+                <div style="margin-left: 50px;">
+
+                    <!-- En-tête du post -->
+                    <div style="display: flex; align-items: center; margin-bottom: 15px;">
+                        <div style="width: 35px; height: 35px; background: var(--creme); border-radius: 50%;
+                                    margin-right: 10px; display: flex; align-items: center; justify-content: center;
+                                    color: white; font-weight: bold; font-size: 0.9rem;">
+                            {{ post.author_avatar }}
+                        </div>
+                        <div>
+                            <div style="font-weight: bold; color: var(--marron);">
+                                {{ post.author }}
+                            </div>
+                            <div style="font-size: 0.8rem; color: #777;">
+                                Posté dans
+                                <span style="color: {{ post.community_color }}; font-weight: bold;">
+                                    {{ post.community }}
+                                </span>
+                                • {{ post.time_ago }}
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Titre et contenu -->
+                    <h3 style="margin: 0 0 10px 0; color: #333; font-size: 1.3rem;">
+                        <a href="{{ path('app_forum_post', {'id': post.id}) }}"
+                           style="text-decoration: none; color: inherit;">
+                            {{ post.title }}
+                        </a>
+                    </h3>
+
+                    {% if post.image %}
+                    <div style="margin: 15px 0; max-width: 600px;">
+                        <img src="{{ post.image }}" alt="{{ post.title }}"
+                             style="width: 100%; border-radius: 8px; max-height: 400px; object-fit: cover;">
+                    </div>
+                    {% endif %}
+
+                    <p style="color: #555; line-height: 1.6; margin-bottom: 20px;">
+                        {{ post.content }}
+                    </p>
+
+                    <!-- Actions horizontales -->
+                    <div style="display: flex; gap: 20px; color: #777; font-size: 0.9rem;">
+                        <button onclick="toggleComments({{ post.id }})"
+                                style="background: none; border: none; cursor: pointer; display: flex; align-items: center; gap: 5px;">
+                            💬 {{ post.comments }} commentaires
+                        </button>
+                        <button onclick="savePost({{ post.id }})"
+                                data-save="{{ post.id }}"
+                                style="background: none; border: none; cursor: pointer; display: flex; align-items: center; gap: 5px;">
+                            📌 Sauvegardé
+                        </button>
+                        <a href="{{ path('app_forum_post_edit', {'id': post.id}) }}"
+                           style="text-decoration: none; color: inherit; display: flex; align-items: center; gap: 5px;">
+                            ✏️ Modifier
+                        </a>
+                    </div>
+
+                    <!-- Section commentaires (masquée par défaut) -->
+                    <div id="comments-{{ post.id }}" style="display: none; margin-top: 20px; padding: 15px; background: #f9f9f9; border-radius: 8px;">
+                        <h4 style="margin: 0 0 15px 0; color: var(--marron); font-size: 1rem;">
+                            Commentaires ({{ post.comments }})
+                        </h4>
+
+                        {% if post.comments_list is defined and post.comments_list %}
+                            {% for comment in post.comments_list %}
+                            <div style="background: white; border-radius: 8px; padding: 12px; margin-bottom: 10px; border-left: 3px solid var(--creme);">
+                                <div style="display: flex; align-items: center; margin-bottom: 8px;">
+                                    <div style="width: 30px; height: 30px; background: var(--beige); border-radius: 50%; margin-right: 10px; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 0.8rem;">
+                                        {{ comment.author_avatar }}
+                                    </div>
+                                    <div>
+                                        <div style="font-weight: bold; color: var(--marron); font-size: 0.9rem;">
+                                            {{ comment.author }}
+                                        </div>
+                                        <div style="font-size: 0.7rem; color: #777;">
+                                            {{ comment.time_ago }}
+                                        </div>
+                                    </div>
+                                </div>
+                                <div style="color: #333; line-height: 1.4; font-size: 0.9rem;">
+                                    {{ comment.content }}
+                                </div>
+                                <div style="display: flex; gap: 10px; margin-top: 8px; font-size: 0.8rem; color: #777;">
+                                    <button style="background: none; border: none; cursor: pointer;">
+                                        🔼 {{ comment.upvotes }}
+                                    </button>
+                                    <button style="background: none; border: none; cursor: pointer;">
+                                        💬 Répondre
+                                    </button>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        {% else %}
+                            <p style="color: #777; font-style: italic; margin: 0;">
+                                Aucun commentaire pour le moment.
+                            </p>
+                        {% endif %}
+
+                        <!-- Formulaire d'ajout de commentaire -->
+                        <div style="margin-top: 15px; padding: 15px; background: white; border-radius: 8px;">
+                            <h5 style="margin: 0 0 10px 0; color: var(--marron); font-size: 0.9rem;">
+                                Ajouter un commentaire
+                            </h5>
+                            <form onsubmit="submitComment(event, {{ post.id }})">
+                                <input type="hidden" name="post_id" value="{{ post.id }}">
+                                <textarea name="content" placeholder="Votre commentaire..."
+                                          style="width: 100%; height: 60px; padding: 8px; border-radius: 6px; border: 1px solid #ddd; font-family: 'Poppins'; resize: vertical; font-size: 0.9rem;"></textarea>
+                                <div style="text-align: right; margin-top: 8px;">
+                                    <button type="submit" style="background: var(--marron); color: white; border: none; padding: 6px 15px; border-radius: 15px; font-weight: bold; cursor: pointer; font-size: 0.8rem;">
+                                        Commenter
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+
+            {% if posts is empty %}
+            <div style="text-align: center; padding: 50px; background: white; border-radius: 10px;">
+                <h3 style="color: var(--marron); margin-bottom: 20px;">📌 Aucun post sauvegardé</h3>
+                <p style="color: #666; margin-bottom: 30px;">Vous n'avez encore sauvegardé aucun post. Parcourez le forum et cliquez sur "📌 Sauvegarder" pour les ajouter ici.</p>
+                <a href="{{ path('app_forum') }}" class="btn-view-more" style="background: var(--marron); border-color: var(--marron);">
+                    Explorer le forum
+                </a>
+            </div>
+            {% endif %}
+
+        </div>
+
+        <!-- COLONNE DROITE : Sidebar (30%) -->
+        <div style="flex: 3;">
+
+            <!-- À propos des sauvegardes -->
+            <div class="glass-section-card" style="margin-bottom: 20px;">
+                <h3 style="color: var(--marron); margin-top: 0;">📌 À propos</h3>
+                <p style="color: #666; font-size: 0.9rem;">
+                    Ici, vous retrouvez tous vos posts sauvegardés. Cliquez sur le bouton "📌 Sauvegarder" sur n'importe quel post du forum pour l'ajouter à cette liste.
+                </p>
+            </div>
+
+            <!-- Raccourcis -->
+            <div class="glass-section-card">
+                <h3 style="color: var(--marron); margin-top: 0;">🔗 Raccourcis</h3>
+                <div style="margin-top: 15px;">
+                    <a href="{{ path('app_forum') }}" style="display: block; padding: 10px; background: var(--creme); color: white; text-decoration: none; border-radius: 8px; margin-bottom: 10px; text-align: center; font-weight: bold;">
+                        🏠 Forum principal
+                    </a>
+                    <a href="{{ path('app_forum_new') }}" style="display: block; padding: 10px; background: var(--marron); color: white; text-decoration: none; border-radius: 8px; text-align: center; font-weight: bold;">
+                        ➕ Créer un post
+                    </a>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+</div>
+{% endblock %}

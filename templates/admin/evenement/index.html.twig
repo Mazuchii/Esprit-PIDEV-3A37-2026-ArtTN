@@ -1,0 +1,156 @@
+{% extends 'admin_base.html.twig' %}
+
+{% block title %}Gestion des Événements{% endblock %}
+
+{% block body %}
+<style>
+    /* RÉGLAGES DU FOND */
+    body {
+        background: url('/images/fond_musee.jpg') no-repeat center center fixed;
+        background-size: cover;
+    }
+
+    /* NAVIGATION */
+    .admin-nav-tabs {
+        display: flex;
+        gap: 10px;
+        margin: 20px 0 0 50px;
+    }
+
+    .nav-tab {
+        padding: 12px 25px;
+        border-radius: 15px 15px 0 0;
+        text-decoration: none;
+        font-weight: bold;
+        background: rgba(255, 255, 255, 0.7);
+        color: #3d2410; 
+        transition: 0.3s;
+    }
+
+    .nav-tab.active {
+        background: #3d2410; /* Marron Art.tn */
+        color: white;
+    }
+
+    /* CONTENEUR GLASSMORPHISM */
+    .admin-table-container {
+        background: rgba(255, 255, 255, 0.95);
+        backdrop-filter: blur(10px);
+        border-radius: 0 25px 25px 25px;
+        padding: 40px;
+        margin: 0 50px 50px 50px;
+        box-shadow: 0 15px 35px rgba(0,0,0,0.2);
+    }
+
+    .table-header-flex {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 25px;
+    }
+
+    h1 { font-family: 'Playfair Display', serif; color: #3d2410; margin: 0; }
+
+    /* BOUTON NOUVEL ÉVÉNEMENT */
+    .btn-new { 
+        background: #3d2410; 
+        color: white; 
+        padding: 12px 25px; 
+        border-radius: 10px;
+        text-decoration: none;
+        font-weight: bold;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        transition: 0.3s;
+    }
+    .btn-new:hover { background: #5d3a1a; transform: translateY(-2px); color: white; }
+
+    /* TABLEAU STYLISÉ */
+    .custom-table { width: 100%; border-collapse: collapse; }
+    .custom-table th { text-transform: uppercase; font-size: 0.8rem; padding: 15px; border-bottom: 2px solid #f1e9db; text-align: left; color: #8d7558; }
+    .custom-table td { padding: 15px; border-bottom: 1px solid rgba(0,0,0,0.05); vertical-align: middle; color: #2c1a0c; }
+
+    .img-preview { width: 80px; height: 50px; object-fit: cover; border-radius: 8px; border: 1px solid #ddd; }
+
+    /* BOUTONS D'ACTION */
+    .btn-action { padding: 8px 15px; border-radius: 8px; text-decoration: none; font-weight: 600; font-size: 0.8rem; border: none; cursor: pointer; display: inline-flex; align-items: center; transition: 0.2s; }
+    
+    .btn-edit { background: #ffcc5c; color: #3d2410; margin-right: 5px; }
+    .btn-edit:hover { background: #e6b850; }
+    
+    .btn-delete { background: #ff6b6b; color: white; }
+    .btn-delete:hover { background: #e05252; }
+</style>
+
+{# Onglets de navigation #}
+<div class="admin-nav-tabs">
+    <a href="{{ path('app_evenement_index') }}" class="nav-tab active">📅 Événements</a>
+    <a href="{{ path('app_admin_reservation_index') }}" class="nav-tab">🎟️ Liste des Réservations</a>
+</div>
+
+<div class="admin-table-container">
+    <div class="table-header-flex">
+        <h1>Gestion des Événements</h1>
+        <div style="display: flex; align-items: center; gap: 20px;">
+            <small style="color: #8d7558; font-weight: bold;">{{ evenements|length }} événement(s) au total</small>
+            <a href="{{ path('app_evenement_new') }}" class="btn-new">➕ Nouvel Événement</a>
+        </div>
+    </div>
+
+    <table class="custom-table">
+        <thead>
+            <tr>
+                <th>Affiche</th>
+                <th>Titre</th>
+                <th>Détails</th>
+                <th>Prix</th>
+                <th>Places Restantes</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for evenement in evenements %}
+            <tr>
+                <td>
+                    {% if evenement.image %}
+                        <img src="/uploads/evenements/{{ evenement.image }}" class="img-preview" alt="Image">
+                    {% else %}
+                        <div class="img-preview" style="background: #eee; display: flex; align-items: center; justify-content: center; font-size: 0.6rem; color: #aaa;">SANS IMAGE</div>
+                    {% endif %}
+                </td>
+                <td style="font-weight: bold; text-transform: uppercase; color: #3d2410;">{{ evenement.titre }}</td>
+                <td>
+                    <small>📍 {{ evenement.lieu }}</small><br>
+                    <small>📅 {{ evenement.getDateEvenement() ? evenement.getDateEvenement()|date('d/m/Y H:i') : 'Date non définie' }}</small>
+                </td>
+                <td><strong>{{ evenement.prix }} TND</strong></td>
+                <td>
+                    {% if evenement.nbPlaces == 0 %}
+                        <span style="color: #ff6b6b; font-weight: bold; background: #fff1f1; padding: 4px 8px; border-radius: 5px;">⚠️ COMPLET</span>
+                    {% else %}
+                        <span style="background: #f1f9f1; color: #27ae60; padding: 4px 8px; border-radius: 5px; font-weight: bold;">{{ evenement.nbPlaces }}</span>
+                    {% endif %}
+                </td>
+                <td>
+                    <div style="display: flex; align-items: center;">
+                        <a href="{{ path('app_evenement_edit', {'id': evenement.id}) }}" class="btn-action btn-edit">✏️ Modifier</a>
+                        
+                        <form method="post" action="{{ path('app_evenement_delete', {'id': evenement.id}) }}" onsubmit="return confirm('Attention : supprimer cet événement supprimera peut-être les réservations liées. Continuer ?');">
+                            <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ evenement.id) }}">
+                            <button class="btn-action btn-delete">🗑️</button>
+                        </form>
+                    </div>
+                </td>
+            </tr>
+        {% else %}
+            <tr>
+                <td colspan="6" style="text-align: center; padding: 50px; color: #8d7558;">
+                    <i>Aucun événement trouvé dans la base de données.</i>
+                </td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}
