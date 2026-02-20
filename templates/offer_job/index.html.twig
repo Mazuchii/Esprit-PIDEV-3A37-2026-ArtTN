@@ -1,0 +1,64 @@
+{% extends 'base.html.twig' %}
+
+{% block body %}
+    <h1 class="main-page-title">Espace Recrutement</h1>
+
+    <div class="glass-section-card">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px;">
+            <h2 style="color: var(--marron); font-family: 'Playfair Display'; margin: 0; font-style: italic;">
+                Catalogue des Opportunités
+            </h2>
+            {% if is_granted('ROLE_ADMIN') %}
+            <a href="{{ path('app_offer_job_new') }}" class="btn-art">
+                <i class="fas fa-plus"></i> + Publier une offre
+            </a>
+            {% endif %}
+        </div>
+
+        <table class="art-table">
+            <thead>
+                <tr>
+                    <th>Réf.</th>
+                    <th>Poste Proposé</th>
+                    <th>Rémunération</th>
+                    <th style="text-align: right;">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for offer_job in offer_jobs %}
+                <tr>
+                    <td style="color: var(--marron); font-weight: bold;">#{{ offer_job.id }}</td>
+                    <td>
+                        {# Utilisation de la classe spécifique pour le titre du job #}
+                        <span class="job-title-text">{{ offer_job.titre }}</span>
+                    </td>
+                    <td>
+                        <span style="color: var(--marron); font-weight: 500;">
+                            {{ offer_job.salaire ? offer_job.salaire ~ ' DT' : 'À négocier' }}
+                        </span>
+                    </td>
+                    <td style="text-align: right;">
+                        {# Bouton Outline pour les détails #}
+                        <a href="{{ path('app_offer_job_show', {'id': offer_job.id}) }}" class="btn-outline" style="margin-right: 10px;">
+                            Détails
+                        </a>
+                        {# Lien discret pour modifier - Admin uniquement #}
+                        {% if is_granted('ROLE_ADMIN') %}
+                        <a href="{{ path('app_offer_job_edit', {'id': offer_job.id}) }}" 
+                           style="color: var(--marron); text-decoration: none; font-size: 0.85rem; font-weight: 700; text-transform: uppercase;">
+                           Modifier
+                        </a>
+                        {% endif %}
+                    </td>
+                </tr>
+            {% else %}
+                <tr>
+                    <td colspan="4" style="text-align: center; padding: 50px; color: var(--marron); opacity: 0.6; font-style: italic;">
+                        Le catalogue est actuellement vide. Revenez plus tard.
+                    </td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% endblock %}
