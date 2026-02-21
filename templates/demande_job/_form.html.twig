@@ -1,0 +1,24 @@
+{# templates/demande_job/_form.html.twig #}
+
+{{ form_start(form, {'attr': {'enctype': 'multipart/form-data', 'novalidate': 'novalidate'}}) }}
+    <div class="glass-section-card">
+        
+        {% for row in form %}
+            <div class="form-group mb-4">
+                {{ form_label(row) }}
+                {{ form_widget(row) }}
+                
+                {# C'est ici que s'afficheront tes messages "Please enter a number" ou "Veuillez remplir ce champ" #}
+                <div class="server-error-message" style="color: #d9534f; font-size: 0.85rem; margin-top: 5px; font-weight: bold;">
+                    {{ form_errors(row) }}
+                </div>
+            </div>
+        {% endfor %}
+
+        <div style="margin-top: 20px; text-align: right;">
+            <button class="btn-art">
+                {{ button_label|default('Confirmer la candidature') }}
+            </button>
+        </div>
+    </div>
+{{ form_end(form) }}
