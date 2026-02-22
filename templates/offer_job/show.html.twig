@@ -1,0 +1,108 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Détails de l'Offre - Art.tn{% endblock %}
+
+{% block body %}
+    <h1 class="main-page-title">Fiche de l'Offre</h1>
+
+    <div class="glass-section-card" style="max-width: 900px; margin: 0 auto; padding: 40px;">
+        {# En-tête de l'offre #}
+        <div style="display: flex; justify-content: space-between; align-items: baseline; border-bottom: 1px solid rgba(255,255,255,0.2); padding-bottom: 20px; margin-bottom: 30px;">
+            <h2 style="color: var(--marron); font-family: 'Playfair Display'; font-size: 2.2rem; margin: 0;">
+                {{ offer_job.titre }}
+            </h2>
+            <span style="background: var(--marron); color: white; padding: 5px 15px; border-radius: 20px; font-size: 0.9rem; font-weight: bold;">
+                Réf: #{{ offer_job.id }}
+            </span>
+        </div>
+
+        {# Corps de l'offre #}
+        <div style="color: white; line-height: 1.8;">
+            <div style="margin-bottom: 30px;">
+                <h3 style="color: var(--creme); text-transform: uppercase; font-size: 1rem; letter-spacing: 2px; margin-bottom: 15px;">
+                    <i class="fas fa-align-left"></i> Description du poste
+                </h3>
+                <p style="background: rgba(0,0,0,0.2); padding: 20px; border-radius: 10px; white-space: pre-line;">
+                    {{ offer_job.description }}
+                </p>
+            </div>
+
+            <div style="display: flex; gap: 50px; margin-bottom: 40px;">
+                <div>
+                    <h3 style="color: var(--creme); text-transform: uppercase; font-size: 1rem; letter-spacing: 2px; margin-bottom: 10px;">
+                        Salaire
+                    </h3>
+                    <p style="font-size: 1.5rem; font-weight: bold; color: #fff;">
+                        {{ offer_job.salaire ? offer_job.salaire ~ ' DT' : 'À négocier' }}
+                    </p>
+                </div>
+                <div>
+                    <h3 style="color: var(--creme); text-transform: uppercase; font-size: 1rem; letter-spacing: 2px; margin-bottom: 10px;">
+                        Candidatures
+                    </h3>
+                    <p style="font-size: 1.1rem; color: #fff;">
+                         {{ offer_job.demandeJobs|length }} postulant(s)
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <hr style="border: 0; border-top: 1px solid rgba(255,255,255,0.1); margin-bottom: 30px;">
+
+        {# Flash messages #}
+        {% for message in app.flashes('success') %}
+            <div style="background: #d4edda; color: #155724; padding: 15px; border-radius: 8px; margin-bottom: 20px; border-left: 4px solid #28a745;">
+                <i class="fas fa-check-circle"></i> {{ message }}
+            </div>
+        {% endfor %}
+
+        {# Actions #}
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 15px;">
+            <a href="{{ path('app_offer_job_index') }}" style="color: white; text-decoration: none; font-weight: bold;">
+                ← Retour à la liste
+            </a>
+            
+            <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                {% if is_granted('ROLE_ADMIN') %}
+                <a href="{{ path('app_offer_job_edit', {'id': offer_job.id}) }}" class="btn-outline" style="border: 1px solid var(--marron); padding: 10px 20px; color: white; text-decoration: none; border-radius: 5px;">
+                    Modifier
+                </a>
+                <form method="post" action="{{ path('app_offer_job_delete', {'id': offer_job.id}) }}" onsubmit="return confirm('Êtes-vous sûr ?');" style="display: inline;">
+                    <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ offer_job.id) }}">
+                    <button type="submit" class="btn-art" style="background: #dc3545; border: 1px solid #dc3545; padding: 10px 20px; color: white; cursor: pointer; border-radius: 5px; font-weight: bold;">
+                        Supprimer
+                    </button>
+                </form>
+                {% else %}
+                    {# User actions #}
+                    {% if is_granted('IS_AUTHENTICATED') %}
+                        {% if user_application %}
+                            {# User has already applied #}
+                            <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
+                                <span style="background: #28a745; color: white; padding: 10px 15px; border-radius: 5px; font-weight: bold; display: flex; align-items: center; gap: 8px;">
+                                    <i class="fas fa-check"></i> Vous avez postulé
+                                </span>
+                                <a href="{{ path('app_demande_job_edit', {'id': user_application.id}) }}" class="btn-art" style="background: #5cb85c; padding: 10px 20px; color: white; text-decoration: none; border-radius: 5px; font-weight: bold;">
+                                    <i class="fas fa-edit"></i> Modifier ma candidature
+                                </a>
+                                <a href="{{ path('app_demande_job_show', {'id': user_application.id}) }}" class="btn-art" style="background: #0275d8; padding: 10px 20px; color: white; text-decoration: none; border-radius: 5px; font-weight: bold;">
+                                    <i class="fas fa-eye"></i> Voir ma candidature
+                                </a>
+                            </div>
+                        {% else %}
+                            {# User hasn't applied yet #}
+                            <a href="{{ path('app_demande_job_new', {'offre_id': offer_job.id}) }}" class="btn-art" style="background: var(--marron); padding: 10px 20px; color: white; text-decoration: none; border-radius: 5px; font-weight: bold; display: flex; align-items: center; gap: 8px;">
+                                <i class="fas fa-paper-plane"></i> Postuler à cette offre
+                            </a>
+                        {% endif %}
+                    {% else %}
+                        {# Not logged in #}
+                        <a href="{{ path('app_login') }}" class="btn-art" style="background: var(--marron); padding: 10px 20px; color: white; text-decoration: none; border-radius: 5px; font-weight: bold;">
+                            Se connecter pour postuler
+                        </a>
+                    {% endif %}
+                {% endif %}
+            </div>
+        </div>
+    </div>
+{% endblock %}

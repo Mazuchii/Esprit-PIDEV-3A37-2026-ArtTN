@@ -1,0 +1,176 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Panier - Art.tn{% endblock %}
+
+{% block body %}
+<div class="glass-section-card">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="category-section-title">Votre Panier</h1>
+        <a href="{{ path('app_produit_history') }}" class="btn btn-outline-primary">
+            <i class="fas fa-history"></i> Historique des Commandes
+        </a>
+    </div>
+
+    {% for message in app.flashes('success') %}
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    {% endfor %}
+    {% for message in app.flashes('error') %}
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    {% endfor %}
+
+    {% set totalGeneral = 0 %}
+    {% if commandes|length > 0 %}
+    {% set cartItems = {} %}
+    {% for commande in commandes %}
+        {% for cc in commande.commandeConfirmes %}
+            {% set pid = cc.produit.id %}
+            {% if cartItems[pid] is defined %}
+                {% set cartItems = cartItems|merge({ (pid): {'produit': cc.produit, 'quantite': cartItems[pid].quantite + cc.quantite, 'prixTotal': cartItems[pid].prixTotal + cc.prixTotal, 'ids': cartItems[pid].ids|merge([cc.id])} }) %}
+            {% else %}
+                {% set cartItems = cartItems|merge({ (pid): {'produit': cc.produit, 'quantite': cc.quantite, 'prixTotal': cc.prixTotal, 'ids': [cc.id]} }) %}
+            {% endif %}
+        {% endfor %}
+    {% endfor %}
+    <div class="table-responsive">
+        <table class="table table-custom">
+            <thead>
+                <tr>
+                    <th>Produit</th>
+                    <th>Prix Unitaire</th>
+                    <th>Quantité</th>
+                    <th>Sous-total</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in cartItems %}
+                <tr data-id="{{ item.ids[0] }}">
+                    <td>{{ item.produit.nom }}</td>
+                    <td>{{ item.produit.prix }} TND</td>
+                    <td>
+                        <div class="quantity-controls">
+                            <button class="btn btn-sm btn-outline-secondary quantity-btn" data-action="decrease">-</button>
+                            <input type="number" class="form-control quantity-input" value="{{ item.quantite }}" min="1" style="width: 60px; display: inline-block; text-align: center;">
+                            <button class="btn btn-sm btn-outline-secondary quantity-btn" data-action="increase">+</button>
+                        </div>
+                    </td>
+                    <td class="subtotal">{{ item.prixTotal }} TND</td>
+                    <td>
+                        <form method="post" action="{{ path('app_produit_remove_from_cart', {'id': item.ids[0]}) }}" style="display: inline;" class="remove-form">
+                            <input type="hidden" name="_token" value="{{ csrf_token('remove' ~ item.ids[0]) }}">
+                            <button type="submit" class="btn btn-danger btn-sm remove-btn" style="border-radius: 50%; width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; transition: all 0.3s ease;" onmouseover="this.style.transform='scale(1.1)'; this.style.boxShadow='0 4px 8px rgba(0,0,0,0.2)';" onmouseout="this.style.transform='scale(1)'; this.style.boxShadow='none';">
+                                <i class="fas fa-trash-alt" style="font-size: 16px;"></i>
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+                {% set totalGeneral = totalGeneral + item.prixTotal %}
+                {% endfor %}
+            </tbody>
+        </table>
+        <div class="text-end mt-3">
+            <h4>Total: <span id="total-general">{{ totalGeneral }}</span> TND</h4>
+            <form method="post" action="{{ path('app_produit_confirm_all') }}" style="display: inline;">
+                <input type="hidden" name="_token" value="{{ csrf_token('confirm_all') }}">
+                <button type="submit" class="btn btn-success btn-lg mt-3" style="border-radius: 25px; padding: 10px 20px; font-weight: bold;">
+                    <i class="fas fa-check-circle"></i> Confirmer Commande
+                </button>
+            </form>
+        </div>
+    </div>
+    {% else %}
+    <div class="text-center py-5">
+        <div style="font-size: 5rem; color: var(--beige); margin-bottom: 20px;">
+            <i class="fas fa-shopping-cart"></i>
+        </div>
+        <h3 style="color: var(--marron);">Votre panier est vide</h3>
+        <p style="color: var(--marron);">Ajoutez des produits à votre panier depuis la galerie.</p>
+        <a href="{{ path('produits_front') }}" class="btn btn-art">Voir les Produits</a>
+    </div>
+    {% endif %}
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Quantity controls
+    document.querySelectorAll('.quantity-btn').forEach(btn => {
+        btn.addEventListener('click', function() {
+            const row = this.closest('tr');
+            const input = row.querySelector('.quantity-input');
+            let quantity = parseInt(input.value);
+
+            if (this.dataset.action === 'increase') {
+                quantity++;
+            } else if (this.dataset.action === 'decrease' && quantity > 1) {
+                quantity--;
+            }
+
+            input.value = quantity;
+            updateQuantity(row, quantity);
+        });
+    });
+
+    document.querySelectorAll('.quantity-input').forEach(input => {
+        input.addEventListener('change', function() {
+            const row = this.closest('tr');
+            let quantity = parseInt(this.value);
+            if (quantity < 1) quantity = 1;
+            this.value = quantity;
+            updateQuantity(row, quantity);
+        });
+    });
+
+    // Remove from cart
+    document.querySelectorAll('.remove-form').forEach(form => {
+        form.addEventListener('submit', function(e) {
+            e.preventDefault();
+            if (confirm('Êtes-vous sûr de vouloir supprimer ce produit du panier ?')) {
+                const formData = new FormData(this);
+                fetch(this.action, {
+                    method: 'POST',
+                    body: formData
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        location.reload();
+                    }
+                });
+            }
+        });
+    });
+
+    function updateQuantity(row, quantity) {
+        const id = row.dataset.id;
+        const formData = new FormData();
+        formData.append('quantity', quantity);
+
+        fetch(`/produit/update-cart/${id}`, {
+            method: 'POST',
+            body: formData
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                row.querySelector('.subtotal').textContent = data.subtotal + ' TND';
+                updateTotal();
+            }
+        });
+    }
+
+    function updateTotal() {
+        let total = 0;
+        document.querySelectorAll('.subtotal').forEach(sub => {
+            total += parseFloat(sub.textContent.replace(' TND', ''));
+        });
+        document.getElementById('total-general').textContent = total;
+    }
+});
+</script>
+{% endblock %}

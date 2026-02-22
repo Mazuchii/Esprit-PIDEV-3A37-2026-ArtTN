@@ -1,0 +1,495 @@
+{% extends 'admin_base.html.twig' %}
+
+{% block title %}Modération des contenus{% endblock %}
+
+{% block body %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">Modération des contenus</h3>
+                    <div class="card-tools">
+                        <a href="{{ path('admin_moderation_stats') }}" class="btn btn-info btn-sm">
+                            <i class="fas fa-chart-bar"></i> Statistiques
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Filtres -->
+                <div class="card-header">
+                    <form method="GET" class="row g-3">
+                        <div class="col-md-2">
+                            <select name="type" class="form-select">
+                                <option value="all" {{ current_filters.type == 'all' ? 'selected' : '' }}>Tous</option>
+                                <option value="posts" {{ current_filters.type == 'posts' ? 'selected' : '' }}>Posts</option>
+                                <option value="comments" {{ current_filters.type == 'comments' ? 'selected' : '' }}>Commentaires</option>
+                            </select>
+                        </div>
+                        <div class="col-md-2">
+                            <select name="status" class="form-select">
+                                <option value="all" {{ current_filters.status == 'all' ? 'selected' : '' }}>Tous</option>
+                                <option value="pending" {{ current_filters.status == 'pending' ? 'selected' : '' }}>En attente</option>
+                                <option value="approved" {{ current_filters.status == 'approved' ? 'selected' : '' }}>Approuvés</option>
+                                <option value="rejected" {{ current_filters.status == 'rejected' ? 'selected' : '' }}>Rejetés</option>
+                            </select>
+                        </div>
+                        <div class="col-md-2">
+                            <input type="date" name="date_from" class="form-control" value="{{ current_filters.date_from }}">
+                        </div>
+                        <div class="col-md-2">
+                            <input type="date" name="date_to" class="form-control" value="{{ current_filters.date_to }}">
+                        </div>
+                        <div class="col-md-3">
+                            <input type="text" name="search" class="form-control" placeholder="Rechercher..." value="{{ current_filters.search }}">
+                        </div>
+                        <div class="col-md-1">
+                            <button type="submit" class="btn btn-primary">Filtrer</button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Statistiques rapides -->
+                <div class="card-header">
+                    <div class="row">
+                        <div class="col-md-2">
+                            <div class="info-box">
+                                <span class="info-box-icon bg-warning"><i class="fas fa-clock"></i></span>
+                                <div class="info-box-content">
+                                    <span class="info-box-text">Posts en attente</span>
+                                    <span class="info-box-number">{{ stats.pending_posts }}</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-2">
+                            <div class="info-box">
+                                <span class="info-box-icon bg-success"><i class="fas fa-check"></i></span>
+                                <div class="info-box-content">
+                                    <span class="info-box-text">Posts approuvés</span>
+                                    <span class="info-box-number">{{ stats.approved_posts }}</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-2">
+                            <div class="info-box">
+                                <span class="info-box-icon bg-danger"><i class="fas fa-times"></i></span>
+                                <div class="info-box-content">
+                                    <span class="info-box-text">Posts rejetés</span>
+                                    <span class="info-box-number">{{ stats.rejected_posts }}</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-2">
+                            <div class="info-box">
+                                <span class="info-box-icon bg-warning"><i class="fas fa-comment"></i></span>
+                                <div class="info-box-content">
+                                    <span class="info-box-text">Commentaires en attente</span>
+                                    <span class="info-box-number">{{ stats.pending_comments }}</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-2">
+                            <div class="info-box">
+                                <span class="info-box-icon bg-info"><i class="fas fa-percentage"></i></span>
+                                <div class="info-box-content">
+                                    <span class="info-box-text">Taux d'approbation</span>
+                                    <span class="info-box-number">{{ stats.approval_rate }}%</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-2">
+                            <div class="info-box">
+                                <span class="info-box-icon bg-primary"><i class="fas fa-exclamation-triangle"></i></span>
+                                <div class="info-box-content">
+                                    <span class="info-box-text">Total en attente</span>
+                                    <span class="info-box-number">{{ stats.total_pending }}</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Posts Section -->
+                {% if posts is not null and posts|length > 0 %}
+                <div class="card-header bg-light">
+                    <h4 class="card-title">Posts à modérer</h4>
+                </div>
+                <div class="card-body table-responsive p-0">
+                    <table class="table table-hover text-nowrap">
+                        <thead>
+                            <tr>
+                                <th>Titre</th>
+                                <th>Contenu</th>
+                                <th>Auteur</th>
+                                <th>Communauté</th>
+                                <th>Statut</th>
+                                <th>Score</th>
+                                <th>Date</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for post in posts %}
+                            <tr data-post-id="{{ post.id }}">
+                                <td>
+                                    <strong>{{ post.postTitle|length > 50 ? post.postTitle|slice(0, 50) ~ '...' : post.postTitle }}</strong>
+                                </td>
+                                <td>
+                                    <div class="post-content">
+                                        {{ post.postContent|length > 100 ? post.postContent|slice(0, 100) ~ '...' : post.postContent }}
+                                    </div>
+                                    {% if post.moderationReason %}
+                                    <small class="text-muted">{{ post.moderationReason }}</small>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {{ post.postAuthor.prenom }} {{ post.postAuthor.nom }}
+                                    <br><small class="text-muted">{{ post.postAuthor.email }}</small>
+                                </td>
+                                <td>
+                                    {{ post.postCommunity.communityName }}
+                                </td>
+                                <td>
+                                    <span class="badge
+                                        {% if post.moderationStatus == 'approved' %}badge-success
+                                        {% elseif post.moderationStatus == 'rejected' %}badge-danger
+                                        {% else %}badge-warning{% endif %}">
+                                        {% if post.moderationStatus == 'approved' %}Approuvé
+                                        {% elseif post.moderationStatus == 'rejected' %}Rejeté
+                                        {% else %}En attente{% endif %}
+                                    </span>
+                                </td>
+                                <td>
+                                    {% if post.moderationScore %}
+                                        <span class="badge badge-info">{{ post.moderationScore }}/100</span>
+                                    {% else %}
+                                        -
+                                    {% endif %}
+                                </td>
+                                <td>{{ post.postCreatedAt|date('d/m/Y H:i') }}</td>
+                                <td>
+                                    <div class="btn-group">
+                                        {% if post.moderationStatus != 'approved' %}
+                                        <button class="btn btn-success btn-sm approve-post-btn" data-id="{{ post.id }}">
+                                            <i class="fas fa-check"></i>
+                                        </button>
+                                        {% endif %}
+                                        {% if post.moderationStatus != 'rejected' %}
+                                        <button class="btn btn-danger btn-sm reject-post-btn" data-id="{{ post.id }}">
+                                            <i class="fas fa-times"></i>
+                                        </button>
+                                        {% endif %}
+                                        <button class="btn btn-info btn-sm reanalyze-post-btn" data-id="{{ post.id }}">
+                                            <i class="fas fa-sync"></i>
+                                        </button>
+                                        <a href="{{ path('app_forum_post', {'id': post.id}) }}" target="_blank" class="btn btn-primary btn-sm">
+                                            <i class="fas fa-eye"></i>
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                <div class="card-footer">
+                    {{ knp_pagination_render(posts) }}
+                </div>
+                {% endif %}
+
+                <!-- Comments Section -->
+                {% if comments is not null and comments|length > 0 %}
+                <div class="card-header bg-light">
+                    <h4 class="card-title">Commentaires à modérer</h4>
+                </div>
+                <div class="card-body table-responsive p-0">
+                    <table class="table table-hover text-nowrap">
+                        <thead>
+                            <tr>
+                                <th>Contenu</th>
+                                <th>Auteur</th>
+                                <th>Post</th>
+                                <th>Statut</th>
+                                <th>Score</th>
+                                <th>Date</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for comment in comments %}
+                            <tr data-comment-id="{{ comment.id }}">
+                                <td>
+                                    <div class="comment-content">
+                                        {{ comment.commentContent|length > 100 ? comment.commentContent|slice(0, 100) ~ '...' : comment.commentContent }}
+                                    </div>
+                                    {% if comment.moderationReason %}
+                                    <small class="text-muted">{{ comment.moderationReason }}</small>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {{ comment.commentAuthor.prenom }} {{ comment.commentAuthor.nom }}
+                                    <br><small class="text-muted">{{ comment.commentAuthor.email }}</small>
+                                </td>
+                                <td>
+                                    <a href="{{ path('app_forum_post', {'id': comment.commentPost.id}) }}" target="_blank">
+                                        {{ comment.commentPost.postTitle|length > 50 ? comment.commentPost.postTitle|slice(0, 50) ~ '...' : comment.commentPost.postTitle }}
+                                    </a>
+                                </td>
+                                <td>
+                                    <span class="badge
+                                        {% if comment.moderationStatus == 'approved' %}badge-success
+                                        {% elseif comment.moderationStatus == 'rejected' %}badge-danger
+                                        {% else %}badge-warning{% endif %}">
+                                        {% if comment.moderationStatus == 'approved' %}Approuvé
+                                        {% elseif comment.moderationStatus == 'rejected' %}Rejeté
+                                        {% else %}En attente{% endif %}
+                                    </span>
+                                </td>
+                                <td>
+                                    {% if comment.moderationScore %}
+                                        <span class="badge badge-info">{{ comment.moderationScore }}/100</span>
+                                    {% else %}
+                                        -
+                                    {% endif %}
+                                </td>
+                                <td>{{ comment.commentCreatedAt|date('d/m/Y H:i') }}</td>
+                                <td>
+                                    <div class="btn-group">
+                                        {% if comment.moderationStatus != 'approved' %}
+                                        <button class="btn btn-success btn-sm approve-comment-btn" data-id="{{ comment.id }}">
+                                            <i class="fas fa-check"></i>
+                                        </button>
+                                        {% endif %}
+                                        {% if comment.moderationStatus != 'rejected' %}
+                                        <button class="btn btn-danger btn-sm reject-comment-btn" data-id="{{ comment.id }}">
+                                            <i class="fas fa-times"></i>
+                                        </button>
+                                        {% endif %}
+                                        <button class="btn btn-info btn-sm reanalyze-comment-btn" data-id="{{ comment.id }}">
+                                            <i class="fas fa-sync"></i>
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                <div class="card-footer">
+                    {{ knp_pagination_render(comments) }}
+                </div>
+                {% endif %}
+
+                {% if (posts is null or posts|length == 0) and (comments is null or comments|length == 0) %}
+                <div class="card-body">
+                    <div class="alert alert-info">
+                        <i class="fas fa-info-circle"></i> Aucun contenu à modérer pour le moment.
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal de rejet pour posts -->
+<div class="modal fade" id="rejectPostModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Rejeter le post</h5>
+                <button type="button" class="close" data-dismiss="modal">
+                    <span>&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form id="rejectPostForm">
+                    <div class="form-group">
+                        <label for="rejectPostReason">Raison du rejet</label>
+                        <textarea class="form-control" id="rejectPostReason" rows="3" required></textarea>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">Annuler</button>
+                <button type="button" class="btn btn-danger" id="confirmRejectPost">Rejeter</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal de rejet pour commentaires -->
+<div class="modal fade" id="rejectCommentModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Rejeter le commentaire</h5>
+                <button type="button" class="close" data-dismiss="modal">
+                    <span>&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form id="rejectCommentForm">
+                    <div class="form-group">
+                        <label for="rejectCommentReason">Raison du rejet</label>
+                        <textarea class="form-control" id="rejectCommentReason" rows="3" required></textarea>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">Annuler</button>
+                <button type="button" class="btn btn-danger" id="confirmRejectComment">Rejeter</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block javascripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Post moderation handlers
+    document.querySelectorAll('.approve-post-btn').forEach(btn => {
+        btn.addEventListener('click', function() {
+            const postId = this.dataset.id;
+            moderatePost(postId, 'approved');
+        });
+    });
+
+    document.querySelectorAll('.reject-post-btn').forEach(btn => {
+        btn.addEventListener('click', function() {
+            const postId = this.dataset.id;
+            document.getElementById('confirmRejectPost').dataset.postId = postId;
+            $('#rejectPostModal').modal('show');
+        });
+    });
+
+    document.getElementById('confirmRejectPost').addEventListener('click', function() {
+        const postId = this.dataset.postId;
+        const reason = document.getElementById('rejectPostReason').value;
+        moderatePost(postId, 'rejected', reason);
+        $('#rejectPostModal').modal('hide');
+    });
+
+    document.querySelectorAll('.reanalyze-post-btn').forEach(btn => {
+        btn.addEventListener('click', function() {
+            const postId = this.dataset.id;
+            reanalyzePost(postId);
+        });
+    });
+
+    // Comment moderation handlers
+    document.querySelectorAll('.approve-comment-btn').forEach(btn => {
+        btn.addEventListener('click', function() {
+            const commentId = this.dataset.id;
+            moderateComment(commentId, 'approved');
+        });
+    });
+
+    document.querySelectorAll('.reject-comment-btn').forEach(btn => {
+        btn.addEventListener('click', function() {
+            const commentId = this.dataset.id;
+            document.getElementById('confirmRejectComment').dataset.commentId = commentId;
+            $('#rejectCommentModal').modal('show');
+        });
+    });
+
+    document.getElementById('confirmRejectComment').addEventListener('click', function() {
+        const commentId = this.dataset.commentId;
+        const reason = document.getElementById('rejectCommentReason').value;
+        moderateComment(commentId, 'rejected', reason);
+        $('#rejectCommentModal').modal('hide');
+    });
+
+    document.querySelectorAll('.reanalyze-comment-btn').forEach(btn => {
+        btn.addEventListener('click', function() {
+            const commentId = this.dataset.id;
+            reanalyzeComment(commentId);
+        });
+    });
+
+    function moderatePost(postId, status, reason = '') {
+        const formData = new FormData();
+        formData.append('status', status);
+        if (reason) formData.append('reason', reason);
+
+        fetch(`/admin/moderation/post/${postId}/moderate`, {
+            method: 'POST',
+            body: formData
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                location.reload();
+            } else {
+                showError('Erreur: ' + data.message);
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            showError('Une erreur est survenue');
+        });
+    }
+
+    function moderateComment(commentId, status, reason = '') {
+        const formData = new FormData();
+        formData.append('status', status);
+        if (reason) formData.append('reason', reason);
+
+        fetch(`/admin/moderation/comment/${commentId}/moderate`, {
+            method: 'POST',
+            body: formData
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                location.reload();
+            } else {
+                showError('Erreur: ' + data.message);
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            showError('Une erreur est survenue');
+        });
+    }
+
+    function reanalyzePost(postId) {
+        fetch(`/admin/moderation/post/${postId}/reanalyze`, {
+            method: 'POST'
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                location.reload();
+            } else {
+                showError('Erreur: ' + data.message);
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            showError('Une erreur est survenue');
+        });
+    }
+
+    function reanalyzeComment(commentId) {
+        fetch(`/admin/moderation/comment/${commentId}/reanalyze`, {
+            method: 'POST'
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                location.reload();
+            } else {
+                showError('Erreur: ' + data.message);
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            showError('Une erreur est survenue');
+        });
+    }
+});
+</script>
+{% endblock %}
