@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <style>
+        @page { size: A4; margin: 0; }
+        body { font-family: DejaVu Sans, sans-serif; margin: 0; padding: 0; background: #fff; }
+        
+        /* Cadre principal */
+        .main-container { width: 185mm; margin: 10mm auto; border: 12px solid #1a1a1a; padding: 30px; min-height: 260mm; }
+        
+        .header { text-align: center; margin-bottom: 50px; }
+        .brand { font-size: 14px; letter-spacing: 5px; font-weight: bold; }
+        .title { font-size: 35px; font-weight: bold; text-transform: uppercase; margin: 10px 0; border-bottom: 5px solid #ffcc5c; display: inline-block; padding-bottom: 10px; }
+
+        /* Infos centrales */
+        .details { width: 100%; margin-bottom: 40px; }
+        .label { font-size: 12px; color: #888; text-transform: uppercase; margin-bottom: 5px; }
+        .value { font-size: 20px; font-weight: bold; margin-bottom: 25px; }
+        .gold { color: #c5a059; }
+
+        /* LE TABLEAU DE SÉCURITÉ POUR LE BAS */
+        .footer-table { width: 100%; border-collapse: collapse; margin-top: 50px; border-top: 2px dashed #000; }
+        .footer-table td { vertical-align: top; padding-top: 30px; }
+
+        .price-text { font-size: 50px; font-weight: bold; margin: 0; }
+        .tnd { font-size: 20px; color: #ffcc5c; }
+        .status-pill { color: #2e7d32; font-weight: bold; font-size: 14px; margin-bottom: 10px; }
+
+        /* CELLULE DU QR : Largeur forcée pour empêcher l'explosion */
+        .qr-cell { width: 160px; text-align: right; }
+        .qr-wrap { background: #fff; border: 1px solid #eee; padding: 10px; display: inline-block; }
+        .qr-img { width: 140px !important; height: 140px !important; display: block; }
+    </style>
+</head>
+<body>
+
+<div class="main-container">
+    <div class="header">
+        <div class="brand">ART.TN | LUXE & CULTURE</div>
+        <h1 class="title">Billet Officiel</h1>
+    </div>
+
+    <div class="details">
+        <div class="label">Événement</div>
+        <div class="value gold">{{ res.evenement.titre|upper }}</div>
+
+        <div class="label">Client</div>
+        <div class="value">{{ res.name|upper }} {{ res.surname|upper }}</div>
+
+        <div class="label">Date, Heure & Lieu</div>
+        <div class="value">
+            {{ res.evenement.dateEvenement|date('d F Y') }} à {{ res.evenement.dateEvenement|date('H:i') }}<br>
+            <span style="font-size: 16px; color: #555;">{{ res.evenement.lieu }}</span>
+        </div>
+
+        <div class="label">N° Réservation & Accès</div>
+        <div class="value">#{{ res.id }} — {{ res.nbPlaces }} Personne(s)</div>
+    </div>
+
+    <table class="footer-table">
+        <tr>
+            <td>
+                <div class="status-pill">● PAIEMENT VALIDÉ</div>
+                <div class="label">Montant Total Réglé</div>
+                <p class="price-text">{{ res.prixTotal }} <span class="tnd">TND</span></p>
+                <p style="font-size: 10px; color: #777; margin-top: 20px; max-width: 250px;">
+                    Ce billet est strictement personnel. Scannez le code à droite pour valider votre entrée à l'accueil.
+                </p>
+            </td>
+            <td class="qr-cell">
+                <div class="qr-wrap">
+                    <img src="{{ qrCode }}" class="qr-img">
+                    <div style="font-size: 10px; color: #999; text-align: center; margin-top: 5px;">SCAN ME</div>
+                </div>
+            </td>
+        </tr>
+    </table>
+</div>
+
+</body>
+</html>

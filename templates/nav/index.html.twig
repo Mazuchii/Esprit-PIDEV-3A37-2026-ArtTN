@@ -1,0 +1,24 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Navigation{% endblock %}
+
+{% block body %}
+<div class="container mt-5">
+    <h1>Bienvenue sur ArtTN</h1>
+    <p>Choisissez une section :</p>
+    <ul class="list-group">
+        <li class="list-group-item">
+            <a href="{{ path('produits_front') }}">Voir les Produits</a>
+        </li>
+        <li class="list-group-item">
+            <a href="{{ path('app_evenement_catalogue') }}">Voir les Événements</a>
+        </li>
+        <li class="list-group-item">
+            <a href="{{ path('app_produit_cart') }}">Mon Panier</a>
+        </li>
+        <li class="list-group-item">
+            <a href="{{ path('profile_index') }}">Mon Profil</a>
+        </li>
+    </ul>
+</div>
+{% endblock %}

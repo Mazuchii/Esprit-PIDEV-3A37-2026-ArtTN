@@ -1,0 +1,25 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Nouvelle Offre - Art.tn{% endblock %}
+
+{% block body %}
+    <h1 class="main-page-title">Publier une Annonce</h1>
+
+    <div class="glass-section-card" style="max-width: 800px; margin: 0 auto;">
+        <h2 style="color: var(--marron); font-family: 'Playfair Display'; margin-bottom: 30px;">
+            Détails du poste
+        </h2>
+
+        {{ form_start(form, {'attr': {'novalidate': 'novalidate'}}) }}
+            {# Affichage personnalisé des champs #}
+            {{ form_widget(form) }}
+
+            <div style="margin-top: 30px; display: flex; gap: 15px; justify-content: flex-end;">
+                <a href="{{ path('app_offer_job_index') }}" style="color: white; text-decoration: none; align-self: center; margin-right: 20px;">
+                    Annuler
+                </a>
+                <button class="btn-art" type="submit">Enregistrer l'offre</button>
+            </div>
+        {{ form_end(form) }}
+    </div>
+{% endblock %}

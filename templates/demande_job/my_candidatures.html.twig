@@ -1,0 +1,116 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Mes Candidatures - Art.tn{% endblock %}
+
+{% block body %}
+<h1 class="main-page-title">Mes Candidatures</h1>
+
+<div class="glass-section-card" style="max-width: 1000px; margin: 0 auto; padding: 40px;">
+    {% if candidatures|length > 0 %}
+        <div style="overflow-x: auto;">
+            <table class="art-table" style="width: 100%; margin-top: 20px;">
+                <thead>
+                    <tr style="background: #f5f5f5;">
+                        <th style="padding: 15px; text-align: left; color: var(--marron); font-weight: bold; border-bottom: 2px solid var(--marron);">
+                            <i class="fas fa-briefcase"></i> Poste
+                        </th>
+                        <th style="padding: 15px; text-align: left; color: var(--marron); font-weight: bold; border-bottom: 2px solid var(--marron);">
+                            Salaire
+                        </th>
+                        <th style="padding: 15px; text-align: center; color: var(--marron); font-weight: bold; border-bottom: 2px solid var(--marron);">
+                            <i class="fas fa-file-pdf"></i> CV
+                        </th>
+                        <th style="padding: 15px; text-align: center; color: var(--marron); font-weight: bold; border-bottom: 2px solid var(--marron);">
+                            Statut
+                        </th>
+                        <th style="padding: 15px; text-align: center; color: var(--marron); font-weight: bold; border-bottom: 2px solid var(--marron);">
+                            Actions
+                        </th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for candidature in candidatures %}
+                        <tr style="border-bottom: 1px solid #ddd; transition: background 0.3s ease;" onmouseover="this.style.background='rgba(196, 149, 85, 0.05)'" onmouseout="this.style.background='transparent'">
+                            <td style="padding: 15px; color: var(--marron); font-weight: 500;">
+                                {% if candidature.offre %}
+                                    <a href="{{ path('app_offer_job_show', {'id': candidature.offre.id}) }}" style="color: var(--marron); text-decoration: none; font-weight: 600;">
+                                        {{ candidature.offre.titre }}
+                                    </a>
+                                {% else %}
+                                    <span style="color: #999;">Offre supprimée</span>
+                                {% endif %}
+                            </td>
+                            <td style="padding: 15px; color: var(--marron);">
+                                {% if candidature.offre %}
+                                    {{ candidature.offre.salaire ? candidature.offre.salaire ~ ' DT' : 'À négocier' }}
+                                {% else %}
+                                    <span style="color: #999;">-</span>
+                                {% endif %}
+                            </td>
+                            <td style="padding: 15px; text-align: center;">
+                                {% if candidature.cvUrl %}
+                                    <a href="{{ path('app_demande_job_download_cv', {'id': candidature.id}) }}" class="btn-art" style="padding: 8px 15px; text-decoration: none; color: white; background: var(--marron); border-radius: 5px; display: inline-block; font-size: 0.85rem;">
+                                        <i class="fas fa-download"></i> Télécharger
+                                    </a>
+                                {% else %}
+                                    <span style="color: #999; font-size: 0.9rem;">
+                                        <i class="fas fa-times"></i> Aucun CV
+                                    </span>
+                                {% endif %}
+                            </td>
+                            <td style="padding: 15px; text-align: center;">
+                                {% if candidature.status == 'accepted' %}
+                                    <span style="background: #28a745; color: white; padding: 6px 12px; border-radius: 20px; font-weight: bold; font-size: 0.8rem; display: inline-block;">
+                                        <i class="fas fa-check"></i> Acceptée
+                                    </span>
+                                {% elseif candidature.status == 'declined' %}
+                                    <span style="background: #dc3545; color: white; padding: 6px 12px; border-radius: 20px; font-weight: bold; font-size: 0.8rem; display: inline-block;">
+                                        <i class="fas fa-times"></i> Refusée
+                                    </span>
+                                {% else %}
+                                    <span style="background: #ffc107; color: #333; padding: 6px 12px; border-radius: 20px; font-weight: bold; font-size: 0.8rem; display: inline-block;">
+                                        <i class="fas fa-clock"></i> En attente
+                                    </span>
+                                {% endif %}
+                            </td>
+                            <td style="padding: 15px; text-align: center;">
+                                <a href="{{ path('app_demande_job_show', {'id': candidature.id}) }}" class="btn-art" style="padding: 8px 12px; text-decoration: none; color: white; background: var(--marron); border-radius: 5px; display: inline-block; font-size: 0.85rem; margin-right: 5px;">
+                                    <i class="fas fa-eye"></i> Voir
+                                </a>
+                                <a href="{{ path('app_demande_job_edit', {'id': candidature.id}) }}" class="btn-art" style="padding: 8px 12px; text-decoration: none; color: white; background: #5cb85c; border-radius: 5px; display: inline-block; font-size: 0.85rem;">
+                                    <i class="fas fa-edit"></i> Modifier
+                                </a>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <div style="margin-top: 30px; text-align: center;">
+            <a href="{{ path('app_offer_job_index') }}" class="btn-art" style="display: inline-block; padding: 12px 25px; background: var(--marron); color: white; text-decoration: none; border-radius: 8px; font-weight: bold;">
+                <i class="fas fa-search"></i> Voir d'autres offres
+            </a>
+        </div>
+    {% else %}
+        <div style="text-align: center; padding: 60px 40px; background: rgba(196, 149, 85, 0.08); border-radius: 15px; border: 2px dashed var(--gold);">
+            <i class="fas fa-inbox" style="font-size: 3.5rem; color: var(--gold); margin-bottom: 20px; display: block; opacity: 0.6;"></i>
+            <h2 style="color: var(--marron); font-size: 1.5rem; margin-bottom: 10px; font-family: 'Playfair Display';">
+                Aucune candidature
+            </h2>
+            <p style="color: #666; font-size: 1rem; margin-bottom: 25px;">
+                Vous n'avez pas encore postulé à d'offres d'emploi. Explorez les offres disponibles !
+            </p>
+            <a href="{{ path('app_offer_job_index') }}" class="btn-art" style="display: inline-block; padding: 12px 30px; background: var(--marron); color: white; text-decoration: none; border-radius: 8px; font-weight: bold; font-size: 1.05rem;">
+                <i class="fas fa-briefcase"></i> Consulter les offres d'emploi
+            </a>
+        </div>
+    {% endif %}
+
+    <div style="margin-top: 40px; border-top: 1px solid rgba(212, 175, 55, 0.2); padding-top: 30px;">
+        <a href="{{ path('app_home') }}" style="color: var(--marron); text-decoration: none; font-weight: bold; display: inline-flex; align-items: center; gap: 8px;">
+            <i class="fas fa-arrow-left"></i> Retour à l'accueil
+        </a>
+    </div>
+</div>
+{% endblock %}
