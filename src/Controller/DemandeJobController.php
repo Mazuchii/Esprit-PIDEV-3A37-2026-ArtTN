@@ -197,7 +197,14 @@ final class DemandeJobController extends AbstractController
     #[IsGranted('ROLE_ADMIN')]
     public function analyzeCv(DemandeJob $demandeJob, CvAnalysisService $cvAnalysisService): Response
     {
-        $analysis = $cvAnalysisService->analyzeDemandeJob($demandeJob);
+        try {
+            $analysis = $cvAnalysisService->analyzeDemandeJob($demandeJob);
+        } catch (\Throwable $e) {
+            $analysis = [
+                'success' => false,
+                'error' => 'Erreur interne pendant l analyse CV: ' . $e->getMessage(),
+            ];
+        }
 
         return $this->render('demande_job/show.html.twig', [
             'demande_job' => $demandeJob,
