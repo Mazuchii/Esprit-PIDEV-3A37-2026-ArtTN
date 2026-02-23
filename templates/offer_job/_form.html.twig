@@ -1,0 +1,70 @@
+<style>
+.offer-form {
+    display: grid;
+    gap: 14px;
+}
+.action-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    border: 1px solid transparent;
+    border-radius: 10px;
+    padding: 9px 14px;
+    font-size: 0.88rem;
+    font-weight: 700;
+    text-decoration: none;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+.action-btn-primary {
+    background: #4f2e14;
+    color: #fff;
+    border-color: #4f2e14;
+}
+.action-btn-delete {
+    background: #fff2f0;
+    color: #aa2e25;
+    border-color: #e7b8b2;
+}
+.offer-form .form-control,
+.offer-form textarea,
+.offer-form input,
+.offer-form select {
+    width: 100%;
+    border: 1px solid #d9c4a6;
+    border-radius: 10px;
+    padding: 10px 12px;
+    background: #fffdf9;
+    color: #3d2410;
+}
+.offer-form label {
+    color: #5a452f;
+    font-weight: 700;
+    margin-bottom: 6px;
+    display: inline-block;
+}
+.offer-form .form-error-message {
+    color: #b42318;
+    margin-top: 4px;
+    font-size: 0.85rem;
+}
+</style>
+
+{{ form_start(form, {'attr': {'novalidate': 'novalidate', 'class': 'offer-form'}}) }}
+    {% for field in form %}
+        {% if field.vars.name != '_token' %}
+            <div>
+                {{ form_label(field) }}
+                {{ form_widget(field) }}
+                {{ form_errors(field) }}
+            </div>
+        {% endif %}
+    {% endfor %}
+
+    <div style="display: flex; justify-content: flex-end; margin-top: 4px;">
+        <button class="action-btn action-btn-primary" type="submit">{{ button_label|default('Enregistrer') }}</button>
+    </div>
+
+    {{ form_rest(form) }}
+{{ form_end(form, {'render_rest': false}) }}

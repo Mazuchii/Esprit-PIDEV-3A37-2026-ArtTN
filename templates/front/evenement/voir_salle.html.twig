@@ -1,0 +1,29 @@
+{% extends 'base.html.twig' %}
+
+{% block body %}
+<div class="container mt-5">
+    <h1>Plan de salle : {{ evenement.titre }}</h1>
+    
+    <div class="salle-admin" style="background: #333; padding: 40px; border-radius: 20px; text-align: center; color: white;">
+        <div class="ecran" style="border-bottom: 4px solid white; margin-bottom: 50px;">ÉCRAN</div>
+        
+        <div style="display: grid; grid-template-columns: repeat(10, 1fr); gap: 10px;">
+            {% for siege in sieges %}
+                <div class="seat" style="
+                    padding: 10px; border-radius: 5px; 
+                    background: {{ siege.isOccupied ? '#dc3545' : (siege.isVIP ? '#ffc107' : '#28a745') }};
+                    color: black; font-weight: bold; cursor: help;"
+                    title="{{ siege.isOccupied ? 'Réservé par : ' ~ siege.reservation.name : 'Libre' }}">
+                    {{ siege.reference }}
+                </div>
+            {% endfor %}
+        </div>
+        
+        <div class="mt-4">
+            <span class="badge bg-success">Libre</span>
+            <span class="badge bg-warning text-dark">VIP Libre</span>
+            <span class="badge bg-danger">Occupé</span>
+        </div>
+    </div>
+</div>
+{% endblock %}
