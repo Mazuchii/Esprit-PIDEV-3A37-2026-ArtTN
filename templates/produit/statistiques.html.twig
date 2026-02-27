@@ -1,0 +1,558 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Statistiques des Commandes{% endblock %}
+
+{% block nav %}
+{# Override the default navbar to not show it on dashboard pages #}
+{% endblock %}
+
+{% block body %}
+{# Override body styles for dashboard #}
+<style>
+    /* Override base.html.twig body styles */
+    body {
+        background: #f5f5f5 !important;
+        background-image: none !important;
+        padding-top: 0 !important;
+    }
+    
+    body::before {
+        display: none !important;
+    }
+
+    /* Hide the main navbar from base */
+    .main-navbar {
+        display: none !important;
+    }
+
+    /* Page container override */
+    .page-container {
+        max-width: none !important;
+        padding: 0 !important;
+    }
+</style>
+
+<!-- Sidebar - Same as Dashboard -->
+<div class="sidebar">
+    <ul class="sidebar-menu">
+        <li><a href="{{ path('app_dashboard', {'section': 'users'}) }}"><i class="fas fa-users"></i> Gestion des Utilisateurs</a></li>
+        <li><a href="{{ path('app_dashboard', {'section': 'events'}) }}"><i class="fas fa-calendar-alt"></i> Gestion des evénements et Réservations</a></li>
+        <li><a href="{{ path('app_dashboard', {'section': 'produit'}) }}" class="active"><i class="fas fa-box"></i> Gestion des Produits</a></li>
+        <li><a href="{{ path('app_dashboard', {'section': 'forum'}) }}"><i class="fas fa-comments"></i> Gestion du Forum</a></li>
+        <li><a href="{{ path('app_dashboard', {'section': 'candidatures'}) }}"><i class="fas fa-briefcase"></i> Gestion des Candidatures</a></li>
+        <li><a href="{{ path('app_dashboard', {'section': 'sponsor'}) }}"><i class="fas fa-handshake"></i> Gestion de Sponsor</a></li>
+        <li><a href="{{ path('app_dashboard_fraud') }}"><i class="fas fa-shield-alt"></i> Comptes frauduleux</a></li>
+    </ul>
+</div>
+
+<!-- Custom Navbar - Same as Dashboard -->
+<nav class="dashboard-navbar">
+    <a href="/" class="nav-logo">Art<span>.tn</span></a>
+    <ul class="dashboard-nav-links">
+        {% if app.user %}
+            <li><span class="nav-link">Bienvenue, {{ app.user.prenom }}</span></li>
+            <li><a href="{{ path('app_dashboard_create_admin') }}" title="Créer un administrateur"><i class="fas fa-user-plus"></i></a></li>
+            <li><a href="{{ path('app_profile') }}" title="Modifier le profil"><i class="fas fa-user-edit"></i></a></li>
+            <li><a href="{{ path('app_logout') }}" title="Se déconnecter"><i class="fas fa-sign-out-alt"></i></a></li>
+        {% endif %}
+    </ul>
+</nav>
+
+<style>
+/* Sidebar Styles - Same as Dashboard */
+.sidebar {
+    position: fixed;
+    left: 0;
+    top: 80px;
+    height: calc(100vh - 80px);
+    width: 200px;
+    background: linear-gradient(135deg, var(--marron) 0%, #3D2210 100%);
+    color: white;
+    padding: 20px 0;
+    box-shadow: 2px 0 10px rgba(0,0,0,0.1);
+    z-index: 999;
+}
+
+.sidebar-menu {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.sidebar-menu li {
+    margin: 10px 0;
+}
+
+.sidebar-menu a {
+    display: block;
+    padding: 15px 25px;
+    color: white;
+    text-decoration: none;
+    font-size: 1rem;
+    font-weight: 600;
+    transition: all 0.3s ease;
+    border-left: 4px solid transparent;
+}
+
+.sidebar-menu a:hover, .sidebar-menu a.active {
+    background: rgba(255, 255, 255, 0.1);
+    border-left-color: var(--creme);
+    color: var(--creme);
+}
+
+.sidebar-menu a i {
+    margin-right: 10px;
+    font-size: 1.2rem;
+}
+
+/* Custom Navbar for Dashboard */
+.dashboard-navbar {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    height: 80px;
+    background: white;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0 5%;
+    box-shadow: 0 2px 15px rgba(0,0,0,0.1);
+    z-index: 1000;
+}
+
+.dashboard-nav-links {
+    display: flex; gap: 30px; list-style: none; margin: 0; padding: 0; align-items: center;
+}
+
+.dashboard-nav-links a {
+    text-decoration: none; color: var(--marron);
+    font-size: 0.9rem; font-weight: 600;
+}
+
+.dashboard-nav-links a i {
+    font-size: 1.2rem;
+    margin-right: 5px;
+}
+
+.nav-logo {
+    font-size: 1.8rem;
+    font-weight: bold;
+    color: var(--marron);
+    text-decoration: none;
+}
+
+.nav-logo span {
+    color: var(--creme);
+}
+
+/* Main Content Adjustment */
+.dashboard-container {
+    margin-left: 250px;
+    margin-top: 50px;
+    padding: 0 20px;
+}
+
+/* Dashboard Header Styles */
+.dashboard-header {
+    text-align: center;
+    margin-bottom: 40px;
+}
+
+.dashboard-title {
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    color: white;
+    text-shadow: 3px 3px 12px rgba(0,0,0,0.7);
+    font-size: 3rem;
+    margin-bottom: 10px;
+}
+
+.dashboard-subtitle {
+    color: white;
+    font-size: 1.1rem;
+    opacity: 0.9;
+}
+
+/* Glass Section Card */
+.glass-section-card {
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(15px);
+    border-radius: 20px;
+    padding: 30px;
+    box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+    border: 1px solid rgba(255, 255, 255, 0.4);
+    overflow-x: visible;
+}
+
+/* Management Title */
+.management-title {
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    color: var(--marron);
+    font-size: 2.2rem;
+    margin-bottom: 30px;
+    text-align: center;
+}
+
+/* Stats Summary Cards */
+.stats-summary {
+    display: flex;
+    justify-content: center;
+    gap: 30px;
+    margin-bottom: 30px;
+    flex-wrap: wrap;
+}
+
+.stat-card {
+    background: linear-gradient(135deg, var(--beige) 0%, var(--creme) 100%);
+    border-radius: 15px;
+    padding: 25px 40px;
+    text-align: center;
+    box-shadow: 0 8px 20px rgba(79, 46, 20, 0.15);
+    min-width: 200px;
+    transition: transform 0.3s ease;
+}
+
+.stat-card:hover {
+    transform: translateY(-5px);
+}
+
+.stat-value {
+    font-size: 2.2rem;
+    color: var(--marron);
+    font-weight: bold;
+    display: block;
+    margin-bottom: 5px;
+}
+
+.stat-label {
+    color: var(--marron);
+    font-size: 0.95rem;
+    font-weight: 500;
+}
+
+/* Chart Container */
+.chart-container {
+    background: white;
+    border-radius: 15px;
+    padding: 25px;
+    margin-bottom: 25px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+}
+
+.chart-title {
+    text-align: center;
+    color: var(--marron);
+    font-size: 1.3rem;
+    margin-bottom: 20px;
+    font-weight: 600;
+}
+
+/* Buttons */
+.btn-new {
+    background: #3d2410;
+    color: white;
+    padding: 12px 25px;
+    border-radius: 10px;
+    text-decoration: none;
+    font-weight: bold;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    transition: 0.3s;
+}
+
+.btn-new:hover {
+    background: #5d3a1a;
+    transform: translateY(-2px);
+    color: white;
+}
+
+/* Table Header Flex */
+.table-header-flex {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 25px;
+}
+
+.back-btn {
+    display: inline-block;
+    margin-bottom: 25px;
+    padding: 12px 25px;
+    background: #3d2410;
+    color: white;
+    text-decoration: none;
+    border-radius: 10px;
+    font-weight: 600;
+    transition: all 0.3s ease;
+}
+
+.back-btn:hover {
+    background: #5d3a1a;
+    transform: translateY(-2px);
+    color: white;
+}
+
+@media (max-width: 768px) {
+    .sidebar {
+        width: 60px;
+    }
+    .sidebar-menu a {
+        text-align: center;
+        padding: 15px 10px;
+    }
+    .sidebar-menu a i {
+        margin-right: 0;
+    }
+    .sidebar-menu a span {
+        display: none;
+    }
+    .dashboard-container {
+        margin-left: 60px;
+    }
+    .stats-summary {
+        flex-direction: column;
+        align-items: center;
+    }
+    .stat-card {
+        width: 100%;
+        max-width: 300px;
+    }
+}
+</style>
+
+<div class="dashboard-container">
+    <div class="dashboard-header">
+        <p class="dashboard-subtitle">Vue d'ensemble des performances de vente</p>
+    </div>
+
+    <div class="glass-section-card">
+        <div class="table-header-flex">
+            <h2 class="management-title"> Statistiques</h2>
+            <div style="display: flex; gap: 10px;">
+                <a href="{{ path('app_produit_pdf') }}" class="btn-new" target="_blank" title="Télécharger en PDF">
+                    <i class="fas fa-file-pdf"></i> PDF
+                </a>
+                <a href="{{ path('app_dashboard', {'section': 'produit'}) }}" class="btn-new">Retour</a>
+            </div>
+        </div>
+        
+        {# Summary Cards #}
+        <div class="stats-summary">
+            <div class="stat-card">
+                <span class="stat-value">{{ productStats|length }}</span>
+                <span class="stat-label">Produits commandés</span>
+            </div>
+            <div class="stat-card">
+                <span class="stat-value">{{ productStats|reduce((carry, p) => carry + p.totalQuantity)|default(0) }}</span>
+                <span class="stat-label">Total unités vendues</span>
+            </div>
+            <div class="stat-card">
+                <span class="stat-value">{{ productStats|reduce((carry, p) => carry + p.totalRevenue, 0)|number_format(2, ',', ' ') }} DT</span>
+                <span class="stat-label">Revenu total</span>
+            </div>
+        </div>
+
+        {# Chart 1: Sales by Product #}
+        <div class="chart-container">
+            <h2 class="chart-title"> Quantités vendues par produit</h2>
+            <div style="height: 200px;">
+                <canvas id="productChart"></canvas>
+            </div>
+        </div>
+
+        {# Chart 2: Revenue by Product #}
+        <div class="chart-container">
+            <h2 class="chart-title">Revenus par produit</h2>
+            <div style="height: 200px;">
+                <canvas id="revenueChart"></canvas>
+            </div>
+        </div>
+
+        {# Chart 3: Monthly Statistics #}
+        <div class="chart-container">
+            <h2 class="chart-title">Statistiques mensuelles</h2>
+            <div style="height: 200px;">
+                <canvas id="monthlyChart"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+{# Chart.js CDN #}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+    // Product Statistics Data
+    const productStats = {{ productStats|json_encode|raw }};
+    
+    // Product Names and Quantities for Bar Chart
+    const productNames = productStats.map(p => p.productName);
+    const productQuantities = productStats.map(p => p.totalQuantity);
+    const productRevenues = productStats.map(p => p.totalRevenue);
+
+    // Product Sales Chart (Histogram)
+    const productCtx = document.getElementById('productChart').getContext('2d');
+    new Chart(productCtx, {
+        type: 'bar',
+        data: {
+            labels: productNames,
+            datasets: [{
+                label: 'Quantité vendues',
+                data: productQuantities,
+                backgroundColor: 'rgba(128, 0, 32, 0.7)',
+                borderColor: 'rgba(128, 0, 32, 1)',
+                borderWidth: 1,
+                borderRadius: 5
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: 'top',
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    title: {
+                        display: true,
+                        text: 'Quantité'
+                    }
+                },
+                x: {
+                    title: {
+                        display: true,
+                        text: 'Produits'
+                    }
+                }
+            }
+        }
+    });
+
+    // Revenue Chart
+    const revenueCtx = document.getElementById('revenueChart').getContext('2d');
+    new Chart(revenueCtx, {
+        type: 'bar',
+        data: {
+            labels: productNames,
+            datasets: [{
+                label: 'Revenu (DT)',
+                data: productRevenues,
+                backgroundColor: 'rgba(46, 139, 87, 0.7)',
+                borderColor: 'rgba(46, 139, 87, 1)',
+                borderWidth: 1,
+                borderRadius: 5
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: 'top',
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    title: {
+                        display: true,
+                        text: 'Revenu (DT)'
+                    }
+                },
+                x: {
+                    title: {
+                        display: true,
+                        text: 'Produits'
+                    }
+                }
+            }
+        }
+    });
+
+    // Monthly Statistics Data
+    const monthlyStats = {{ monthlyStats|json_encode|raw }};
+    
+    // Format month labels
+    const monthNames = ['Janvier', 'Février', 'Mars', 'Avril', 'Mai', 'Juin', 
+                       'Juillet', 'Août', 'Septembre', 'Octobre', 'Novembre', 'Décembre'];
+    
+    const monthlyLabels = monthlyStats.map(m => monthNames[m.month - 1] + ' ' + m.year);
+    const monthlyQuantities = monthlyStats.map(m => m.totalQuantity);
+    const monthlyRevenues = monthlyStats.map(m => m.totalRevenue);
+
+    // Monthly Chart (Line Chart)
+    const monthlyCtx = document.getElementById('monthlyChart').getContext('2d');
+    new Chart(monthlyCtx, {
+        type: 'line',
+        data: {
+            labels: monthlyLabels,
+            datasets: [
+                {
+                    label: 'Quantité vendues',
+                    data: monthlyQuantities,
+                    borderColor: 'rgba(128, 0, 32, 1)',
+                    backgroundColor: 'rgba(128, 0, 32, 0.1)',
+                    fill: true,
+                    tension: 0.4,
+                    yAxisID: 'y'
+                },
+                {
+                    label: 'Revenu (DT)',
+                    data: monthlyRevenues,
+                    borderColor: 'rgba(46, 139, 87, 1)',
+                    backgroundColor: 'rgba(46, 139, 87, 0.1)',
+                    fill: true,
+                    tension: 0.4,
+                    yAxisID: 'y1'
+                }
+            ]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            interaction: {
+                mode: 'index',
+                intersect: false,
+            },
+            plugins: {
+                legend: {
+                    position: 'top',
+                }
+            },
+            scales: {
+                y: {
+                    type: 'linear',
+                    display: true,
+                    position: 'left',
+                    title: {
+                        display: true,
+                        text: 'Quantité'
+                    }
+                },
+                y1: {
+                    type: 'linear',
+                    display: true,
+                    position: 'right',
+                    title: {
+                        display: true,
+                        text: 'Revenu (DT)'
+                    },
+                    grid: {
+                        drawOnChartArea: false,
+                    }
+                },
+                x: {
+                    title: {
+                        display: true,
+                        text: 'Mois'
+                    }
+                }
+            }
+        }
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <meta charset="UTF-8">
+        <title>{% block title %}Art.tn | Musée{% endblock %}</title>
+        <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 128 128%22><text y=%221.2em%22 font-size=%2296%22>🎨</text></svg>">
+        
+        <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;700&family=Playfair+Display:ital,wght@1,700&display=swap" rel="stylesheet">
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css">
+
+        <style>
+            :root {
+                --marron: #4F2E14;
+                --beige: #D0D488;
+                --creme: #EFBE54;
+                --glass-white: rgba(255, 255, 255, 0.8);
+                --success: #2ecc71;
+                --danger: #e74c3c;
+            }
+
+            body {
+                margin: 0;
+                min-height: 100vh;
+                font-family: 'Poppins', sans-serif;
+                background: linear-gradient(rgba(208, 212, 136, 0.1), rgba(239, 190, 84, 0.1)),
+                            url("/images/image2.jpg") no-repeat center center fixed;
+                background-size: cover;
+                position: relative;
+                padding-top: 100px;
+            }
+
+            body::before {
+                content: "";
+                position: fixed;
+                top: 0; left: 0; right: 0; bottom: 0;
+                backdrop-filter: blur(2px); 
+                -webkit-backdrop-filter: blur(2px);
+                z-index: -1;
+            }
+
+            /* --- NOTIFICATIONS FLASH --- */
+            .flash-container {
+                position: fixed;
+                top: 100px;
+                right: 20px;
+                z-index: 2000;
+                display: flex;
+                flex-direction: column;
+                gap: 10px;
+            }
+
+            .flash-message {
+                padding: 15px 25px;
+                border-radius: 12px;
+                color: white;
+                font-weight: 600;
+                box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+                backdrop-filter: blur(10px);
+                min-width: 300px;
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                animation: slideLeft 0.5s ease-out forwards;
+            }
+
+            .flash-success { background: rgba(46, 204, 113, 0.9); border-left: 5px solid #27ae60; }
+            .flash-danger { background: rgba(231, 76, 60, 0.9); border-left: 5px solid #c0392b; }
+
+            .close-flash { cursor: pointer; font-size: 1.5rem; margin-left: 15px; line-height: 1; }
+
+            @keyframes slideLeft {
+                from { transform: translateX(100%); opacity: 0; }
+                to { transform: translateX(0); opacity: 1; }
+            }
+
+            @keyframes fadeOut {
+                to { opacity: 0; transform: translateY(-20px); }
+            }
+
+            /* --- NAVBAR --- */
+            .main-navbar {
+                position: fixed;
+                top: 0; left: 0; right: 0;
+                height: 80px;
+                background: white;
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                padding: 0 5%;
+                box-shadow: 0 2px 15px rgba(0,0,0,0.1);
+                z-index: 1000;
+            }
+
+            .nav-logo {
+                font-family: 'Playfair Display', serif;
+                font-size: 2.2rem;
+                font-style: italic;
+                color: var(--marron);
+                text-decoration: none;
+                font-weight: 700;
+            }
+
+            .nav-links {
+                display: flex; gap: 30px; list-style: none; margin: 0; padding: 0; align-items: center;
+            }
+
+            .nav-links a {
+                text-decoration: none; color: var(--marron);
+                text-transform: uppercase; font-size: 0.85rem; letter-spacing: 1.5px;
+            }
+
+            .nav-links .user-dropdown {
+                position: relative;
+            }
+
+            .nav-links .user-dropdown:hover .dropdown-menu {
+                display: block;
+            }
+
+            .nav-links .dropdown-menu {
+                position: absolute;
+                top: 100%;
+                left: 50%;
+                transform: translateX(-50%);
+                background: white;
+                border: 1px solid #ddd;
+                border-radius: 4px;
+                box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+                min-width: 150px;
+                display: none;
+                z-index: 1001;
+            }
+
+            .nav-links .dropdown-menu li {
+                list-style: none;
+            }
+
+            .nav-links .dropdown-menu a {
+                display: block;
+                padding: 10px 15px;
+                color: var(--marron);
+                text-decoration: none;
+                font-size: 0.8rem;
+            }
+
+            .nav-links .dropdown-menu a:hover {
+                background: #f8f9fa;
+            }
+
+            .nav-links .user-icon {
+                font-size: 1.2rem;
+                cursor: pointer;
+            }
+
+            /* --- TITRES --- */
+            .main-page-title, .category-section-title {
+                font-family: 'Playfair Display', serif;
+                font-style: italic;
+                color: white;
+                text-shadow: 3px 3px 12px rgba(0,0,0,0.7);
+                border-left: 8px solid var(--creme);
+                padding-left: 20px;
+            }
+
+            .main-page-title {
+                font-size: 3.8rem;
+                text-align: center;
+                margin: 50px 0;
+                border-left: none;
+            }
+
+            .category-section-title {
+                font-size: 2.4rem;
+                margin-bottom: 25px;
+            }
+
+            .glass-section-card {
+                background: var(--glass-white);
+                border-radius: 25px;
+                padding: 30px;
+                margin-bottom: 70px;
+                backdrop-filter: blur(15px);
+                -webkit-backdrop-filter: blur(15px);
+                border: 1px solid rgba(255, 255, 255, 0.4);
+                box-shadow: 0 15px 35px rgba(0,0,0,0.15);
+            }
+
+            .page-container { max-width: 1400px; margin: 0 auto; padding: 0 4%; }
+
+            /* --- CARTES --- */
+            .event-grid-slider { display: flex; gap: 20px; padding: 15px 0; overflow-x: auto; scrollbar-width: none; }
+            .event-grid-slider::-webkit-scrollbar { display: none; }
+
+            .event-card {
+                flex: 0 0 300px;
+                background: white;
+                border-radius: 12px;
+                overflow: hidden;
+                box-shadow: 0 8px 15px rgba(0,0,0,0.08);
+                transition: 0.3s ease;
+            }
+
+            .event-card:hover { transform: translateY(-8px); }
+
+            .image-container { height: 180px; position: relative; }
+            .image-container img { width: 100%; height: 100%; object-fit: cover; }
+
+            .event-details { padding: 20px; }
+            .event-title { 
+                color: var(--marron); 
+                font-size: 1rem; 
+                font-weight: 700; 
+                margin-bottom: 8px; 
+                text-transform: uppercase; 
+            }
+
+            .btn-view-more {
+                display: inline-block; padding: 10px 30px;
+                background: var(--marron); color: white;
+                text-decoration: none; font-weight: 700; border-radius: 50px;
+                border: 2px solid var(--marron); transition: 0.3s;
+            }
+            .btn-view-more:hover { background: transparent; color: var(--marron); }
+        </style>
+    </head>
+    <body>
+        <div class="flash-container">
+            {% for label, messages in app.flashes %}
+                {% for message in messages %}
+                    <div class="flash-message flash-{{ label }}">
+                        <span>{{ message }}</span>
+                        <span class="close-flash" onclick="closeFlash(this)">&times;</span>
+                    </div>
+                {% endfor %}
+            {% endfor %}
+        </div>
+
+        <nav class="main-navbar">
+            <a href="/" class="nav-logo">Art<span>.tn</span></a>
+            <ul class="nav-links">
+                <li><a href="{{ path('app_home') }}">Accueil</a></li>
+                <li><a href="{{ path('produits_front') }}">Produits</a></li>
+                <li><a href="{{ path('app_evenement_front') }}">ÉVÉNEMENTS</a></li>
+                <li><a href="{{ path('app_forum') }}">Forum</a></li>
+                <li><a href="#">Offre d'emploi</a></li>
+                {% if app.user %}
+                    <li><a href="{{ path('app_produit_cart') }}"><i class="fas fa-shopping-cart"></i> Panier</a></li>
+                {% endif %}
+
+                {% if app.user %}
+                    <li><span class="nav-link">Bienvenue, {{ app.user.prenom }}</span></li>
+                    <li><a href="{{ path('app_profile') }}" title="Modifier le profil"><i class="fas fa-user-edit" style="font-size: 1.2rem; color: var(--marron);"></i></a></li>
+                    <li><a href="{{ path('app_logout') }}" title="Déconnexion"><i class="fas fa-sign-out-alt" style="font-size: 1.2rem; color: var(--marron);"></i></a></li>
+                {% else %}
+                    <li class="user-dropdown">
+                        <i class="fas fa-user user-icon"></i>
+                        <ul class="dropdown-menu">
+                            <li><a href="{{ path('app_login') }}">Connexion</a></li>
+                            <li><a href="{{ path('app_register') }}">Inscription</a></li>
+                        </ul>
+                    </li>
+                {% endif %}
+            </ul>
+        </nav>
+
+        <div class="page-container">
+            {% block body %}{% endblock %}
+        </div>
+
+        {% block javascripts %}
+            <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.all.min.js"></script>
+            <script>
+                // Fonction pour scroller les sliders
+                function scrollSlider(id, direction) {
+                    const slider = document.getElementById('slider-' + id);
+                    if (slider) {
+                        const amount = 320; 
+                        slider.scrollBy({ left: direction * amount, behavior: 'smooth' });
+                    }
+                }
+
+                // Fonction pour fermer manuellement un flash
+                function closeFlash(element) {
+                    element.parentElement.style.animation = "fadeOut 0.5s forwards";
+                    setTimeout(() => { element.parentElement.remove(); }, 500);
+                }
+
+                // Auto-fermeture des messages flash après 5 secondes
+                document.querySelectorAll('.flash-message').forEach(flash => {
+                    setTimeout(() => {
+                        flash.style.animation = "fadeOut 0.5s forwards";
+                        setTimeout(() => { flash.remove(); }, 500);
+                    }, 5000);
+                });
+
+                // SweetAlert helper functions for forum and other pages
+                function showSuccess(message, title = 'Succès') {
+                    return Swal.fire({
+                        icon: 'success',
+                        title: title,
+                        text: message,
+                        confirmButtonColor: '#2ecc71',
+                        confirmButtonText: 'OK'
+                    });
+                }
+
+                function showError(message, title = 'Erreur') {
+                    return Swal.fire({
+                        icon: 'error',
+                        title: title,
+                        text: message,
+                        confirmButtonColor: '#e74c3c',
+                        confirmButtonText: 'OK'
+                    });
+                }
+
+                function showWarning(message, title = 'Attention') {
+                    return Swal.fire({
+                        icon: 'warning',
+                        title: title,
+                        text: message,
+                        confirmButtonColor: '#f39c12',
+                        confirmButtonText: 'OK'
+                    });
+                }
+
+                function showInfo(message, title = 'Information') {
+                    return Swal.fire({
+                        icon: 'info',
+                        title: title,
+                        text: message,
+                        confirmButtonColor: '#3498db',
+                        confirmButtonText: 'OK'
+                    });
+                }
+
+                function showDeleteConfirm(message, title = 'Confirmation de suppression') {
+                    return Swal.fire({
+                        icon: 'warning',
+                        title: title,
+                        text: message,
+                        showCancelButton: true,
+                        confirmButtonColor: '#e74c3c',
+                        cancelButtonColor: '#6c757d',
+                        confirmButtonText: 'Oui, supprimer',
+                        cancelButtonText: 'Annuler'
+                    });
+                }
+            </script>
+        {% endblock %}
+    </body>
+</html>

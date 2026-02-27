@@ -1,0 +1,155 @@
+{% set base_template = app.request.query.get('from') == 'dashboard' ? 'base.html.twig' : 'base_evenement.html.twig' %}
+{% extends base_template %}
+
+{% block nav %}
+<nav class="main-navbar">
+    <a href="/" class="nav-logo">Art<span>.tn</span></a>
+    <ul class="nav-links">
+        <li><a href="{{ path('app_home') }}">Accueil</a></li>
+        <li><a href="{{ path('produits_front') }}">Produits</a></li>
+        <li><a href="{{ path('app_evenement_front') }}">�?V�?NEMENTS</a></li>
+        <li><a href="{{ path('app_forum') }}">Forum</a></li>
+        <li><a href="#">Offre d'emploi</a></li>
+        {% if app.user %}
+            <li><a href="{{ path('app_produit_cart') }}"><i class="fas fa-shopping-cart"></i> Panier</a></li>
+        {% endif %}
+
+        {% if app.user %}
+            <li><span class="nav-link">Bienvenue, {{ app.user.prenom }}</span></li>
+            <li><a href="{{ path('app_profile') }}" title="Modifier le profil"><i class="fas fa-user-edit" style="font-size: 1.2rem;"></i></a></li>
+            <li><a href="{{ path('app_logout') }}" title="Déconnexion"><i class="fas fa-sign-out-alt" style="font-size: 1.2rem;"></i></a></li>
+        {% else %}
+            <li class="user-dropdown">
+                <i class="fas fa-user user-icon"></i>
+                <ul class="dropdown-menu">
+                    <li><a href="{{ path('app_login') }}">Connexion</a></li>
+                    <li><a href="{{ path('app_register') }}">Inscription</a></li>
+                </ul>
+            </li>
+        {% endif %}
+    </ul>
+</nav>
+{% endblock %}
+
+{% block title %}Modifier le post - r/Art.tn{% endblock %}
+
+{% block stylesheets %}
+{{ parent() }}
+<style>
+    .form-error {
+        color: #dc3545;
+        font-size: 0.875rem;
+        margin-top: 5px;
+        display: block;
+    }
+    .form-control.is-invalid {
+        border-color: #dc3545 !important;
+    }
+    ul.form-error {
+        list-style: none;
+        padding-left: 0;
+        margin: 5px 0 0 0;
+    }
+    ul.form-error li {
+        color: #dc3545;
+        font-size: 0.875rem;
+    }
+</style>
+{% endblock %}
+
+{% block body %}
+<div class="page-container" style="max-width: 800px;">
+
+    <!-- Retour au post -->
+    <div style="margin-bottom: 20px;">
+        <a href="{{ path('app_forum_post', {'id': post.id}) }}" style="color: var(--marron); text-decoration: none; display: flex; align-items: center; gap: 5px;">
+            �?� Retour au post
+        </a>
+    </div>
+
+    <!-- Formulaire de modification -->
+    <div style="background: white; border-radius: 10px; padding: 25px;">
+        <h1 style="color: var(--marron); margin-top: 0; margin-bottom: 20px; font-size: 1.5rem;">
+            �o�️ Modifier le post
+        </h1>
+
+        {{ form_start(form) }}
+            
+            <!-- Communauté -->
+            <div style="margin-bottom: 20px;">
+                {{ form_label(form.community) }}
+                {{ form_widget(form.community, {
+                    'attr': {'style': 'width: 100%; padding: 12px; border-radius: 8px; border: 1px solid #ddd; font-family: "Poppins"; font-size: 1rem;'}
+                }) }}
+                {{ form_errors(form.community) }}
+            </div>
+
+            <!-- Titre -->
+            <div style="margin-bottom: 20px;">
+                {{ form_label(form.postTitle) }}
+                {{ form_widget(form.postTitle, {
+                    'attr': {'style': 'width: 100%; padding: 12px; border-radius: 8px; border: 1px solid #ddd; font-family: "Poppins"; font-size: 1rem;'}
+                }) }}
+                {{ form_errors(form.postTitle) }}
+            </div>
+
+            <!-- Contenu -->
+            <div style="margin-bottom: 20px;">
+                {{ form_label(form.postContent) }}
+                {{ form_widget(form.postContent, {
+                    'attr': {'style': 'width: 100%; padding: 15px; border-radius: 8px; border: 1px solid #ddd; font-family: "Poppins"; resize: vertical; font-size: 1rem;'}
+                }) }}
+                {{ form_errors(form.postContent) }}
+            </div>
+
+            <!-- Boutons -->
+            <div style="display: flex; gap: 15px; justify-content: space-between; align-items: center;">
+                <button type="button" onclick="deletePost()"
+                        style="padding: 10px 20px; background: #dc3545; color: white; border: none; border-radius: 20px; font-weight: bold; cursor: pointer;">
+                    �Y-'️ Supprimer le post
+                </button>
+                <div style="display: flex; gap: 15px;">
+                    <a href="{{ path('app_forum_post', {'id': post.id}) }}"
+                       style="padding: 10px 25px; background: #f5f5f5; color: #666; border-radius: 20px; text-decoration: none; font-weight: bold;">
+                        Annuler
+                    </a>
+                    <button type="submit"
+                            style="padding: 10px 25px; background: var(--marron); color: white; border: none; border-radius: 20px; font-weight: bold; cursor: pointer;">
+                        Modifier le post
+                    </button>
+                </div>
+            </div>
+
+        {{ form_end(form) }}
+    </div>
+</div>
+
+<script>
+function deletePost() {
+    showDeleteConfirm('�Stes-vous sûr de vouloir supprimer ce post ? Cette action est irréversible.').then((result) => {
+        if (result.isConfirmed) {
+            fetch('{{ path('app_forum_post_delete', {'id': post.id}) }}', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                }
+            })
+            .then(response => response.json())
+            .then(result => {
+                if (result.success) {
+                    showSuccess(result.message).then(() => {
+                        window.location.href = '{{ path('app_forum') }}';
+                    });
+                } else {
+                    showError(result.message);
+                }
+            })
+            .catch(error => {
+                console.error('Erreur:', error);
+                showError('Erreur lors de la suppression du post');
+            });
+        }
+    });
+}
+</script>
+{% endblock %}
