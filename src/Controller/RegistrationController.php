@@ -35,7 +35,7 @@ class RegistrationController extends AbstractController
                 )
             );
 
-            // 2. ✅ ANALYSE IA FRAUDE
+            // 2. �o. ANALYSE IA FRAUDE
             try {
                 $fraudResult = $fraudService->predict($user);
                 
@@ -45,7 +45,7 @@ class RegistrationController extends AbstractController
                 $user->setIsFraud($fraudResult['is_fraud']);
                 $user->setFraudCheckedAt(new \DateTime());
                 
-                // 3. ✅ COMPTE SUSPECT ? → Désactiver
+                // 3. �o. COMPTE SUSPECT ? �?' Désactiver
                 if ($fraudResult['is_fraud']) {
                 $user->setIsActive(false);
                 $user->setRoles(['ROLE_PENDING']);

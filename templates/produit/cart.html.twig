@@ -130,7 +130,7 @@ document.addEventListener('DOMContentLoaded', function() {
     document.querySelectorAll('.remove-form').forEach(form => {
         form.addEventListener('submit', function(e) {
             e.preventDefault();
-            if (confirm('Êtes-vous sûr de vouloir supprimer ce produit du panier ?')) {
+            if (confirm('�Stes-vous sûr de vouloir supprimer ce produit du panier ?')) {
                 const formData = new FormData(this);
                 fetch(this.action, {
                     method: 'POST',

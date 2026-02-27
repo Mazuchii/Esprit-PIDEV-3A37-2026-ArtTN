@@ -112,7 +112,7 @@
                                 {% for don in sponsor.dons %}
                                     <div class="don-item">
                                         <div class="don-details">
-                                            <span><strong>Montant:</strong> {{ don.montant }} €</span>
+                                            <span><strong>Montant:</strong> {{ don.montant }} �,�</span>
                                             <span><strong>Date:</strong> {{ don.dateDon|date('d/m/Y') }}</span>
                                             {% if don.objetSponsoring %}
                                                 <span><strong>Objet:</strong> {{ don.objetSponsoring }}</span>
@@ -557,7 +557,7 @@
                 isAscending = !isAscending;
                 
                 // Update button text
-                sortButton.textContent = isAscending ? 'Trier par prix ↑' : 'Trier par prix ↓';
+                sortButton.textContent = isAscending ? 'Trier par prix �?'' : 'Trier par prix �?"';
             });
         });
     </script>

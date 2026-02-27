@@ -168,9 +168,9 @@
 
 <div class="modal-event-form-container" id="eventModalForm">
     {% if modal_type == 'new' %}
-        <h2 class="modal-event-title">🎉 Créer un Nouvel Événement</h2>
+        <h2 class="modal-event-title">�YZ? Créer un Nouvel �?vénement</h2>
     {% else %}
-        <h2 class="modal-event-title">✏️ Modifier l'Événement</h2>
+        <h2 class="modal-event-title">�o�️ Modifier l'�?vénement</h2>
     {% endif %}
     
     {# Form start #}
@@ -250,7 +250,7 @@
         <button type="button" class="modal-btn-cancel" onclick="{% if modal_type == 'edit' %}closeEventEditModal(){% else %}closeEventModal(){% endif %}">Annuler</button>
         <button type="submit" class="modal-btn-submit" id="eventSubmitBtn">
             {% if modal_type == 'new' %}
-                Créer l'Événement
+                Créer l'�?vénement
             {% else %}
                 Enregistrer les Modifications
             {% endif %}

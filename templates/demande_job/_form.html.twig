@@ -34,7 +34,7 @@
 
                 {% if row.vars.name == 'cv_url' and form.vars.data is not null and form.vars.data.cvUrl %}
                     <div style="margin-top: 8px; padding: 8px 10px; border-radius: 8px; background: #e8f5e9; border: 1px solid #b7dfb9; color: #1b5e20; font-size: 0.9rem;">
-                        ✅ CV déjà ajouté : <strong>{{ form.vars.data.cvUrl }}</strong>
+                        �o. CV déjà ajouté : <strong>{{ form.vars.data.cvUrl }}</strong>
                         {% if form.vars.data.id %}
                             · <a href="{{ path('app_demande_job_download_cv', {'id': form.vars.data.id}) }}" style="color: #1b5e20; text-decoration: underline;">Télécharger</a>
                         {% endif %}

@@ -36,12 +36,12 @@
 <div class="sidebar">
     <ul class="sidebar-menu">
         <li><a href="{{ path('app_dashboard', {'section': 'users'}) }}"><i class="fas fa-users"></i> Gestion des Utilisateurs</a></li>
-        <li><a href="{{ path('app_dashboard', {'section': 'events'}) }}"><i class="fas fa-calendar-alt"></i> Gestion des Événements et Réservations</a></li>
+        <li><a href="{{ path('app_dashboard', {'section': 'events'}) }}"><i class="fas fa-calendar-alt"></i> Gestion des evénements et Réservations</a></li>
         <li><a href="{{ path('app_dashboard', {'section': 'produit'}) }}" class="active"><i class="fas fa-box"></i> Gestion des Produits</a></li>
         <li><a href="{{ path('app_dashboard', {'section': 'forum'}) }}"><i class="fas fa-comments"></i> Gestion du Forum</a></li>
         <li><a href="{{ path('app_dashboard', {'section': 'candidatures'}) }}"><i class="fas fa-briefcase"></i> Gestion des Candidatures</a></li>
         <li><a href="{{ path('app_dashboard', {'section': 'sponsor'}) }}"><i class="fas fa-handshake"></i> Gestion de Sponsor</a></li>
-        <li><a href="{{ path('app_dashboard_fraud') }}"><i class="fas fa-shield-alt"></i> 🛡️ Comptes frauduleux</a></li>
+        <li><a href="{{ path('app_dashboard_fraud') }}"><i class="fas fa-shield-alt"></i> Comptes frauduleux</a></li>
     </ul>
 </div>
 
@@ -333,7 +333,7 @@
                 <a href="{{ path('app_produit_pdf') }}" class="btn-new" target="_blank" title="Télécharger en PDF">
                     <i class="fas fa-file-pdf"></i> PDF
                 </a>
-                <a href="{{ path('app_dashboard', {'section': 'produit'}) }}" class="btn-new">← Retour</a>
+                <a href="{{ path('app_dashboard', {'section': 'produit'}) }}" class="btn-new">Retour</a>
             </div>
         </div>
         
@@ -355,7 +355,7 @@
 
         {# Chart 1: Sales by Product #}
         <div class="chart-container">
-            <h2 class="chart-title">📦 Quantités vendues par produit</h2>
+            <h2 class="chart-title"> Quantités vendues par produit</h2>
             <div style="height: 200px;">
                 <canvas id="productChart"></canvas>
             </div>
@@ -363,7 +363,7 @@
 
         {# Chart 2: Revenue by Product #}
         <div class="chart-container">
-            <h2 class="chart-title">💰 Revenus par produit</h2>
+            <h2 class="chart-title">Revenus par produit</h2>
             <div style="height: 200px;">
                 <canvas id="revenueChart"></canvas>
             </div>
@@ -371,7 +371,7 @@
 
         {# Chart 3: Monthly Statistics #}
         <div class="chart-container">
-            <h2 class="chart-title">📈 Statistiques mensuelles</h2>
+            <h2 class="chart-title">Statistiques mensuelles</h2>
             <div style="height: 200px;">
                 <canvas id="monthlyChart"></canvas>
             </div>

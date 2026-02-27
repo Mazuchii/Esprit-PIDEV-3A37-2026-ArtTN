@@ -1,10 +1,10 @@
 {% extends 'admin_base.html.twig' %}
 
-{% block title %}Gestion des Événements{% endblock %}
+{% block title %}Gestion des �?vénements{% endblock %}
 
 {% block body %}
 <style>
-    /* RÉGLAGES DU FOND */
+    /* R�?GLAGES DU FOND */
     body {
         background: url('/images/fond_musee.jpg') no-repeat center center fixed;
         background-size: cover;
@@ -51,7 +51,7 @@
 
     h1 { font-family: 'Playfair Display', serif; color: #3d2410; margin: 0; }
 
-    /* BOUTON NOUVEL ÉVÉNEMENT */
+    /* BOUTON NOUVEL �?V�?NEMENT */
     .btn-new { 
         background: #3d2410; 
         color: white; 
@@ -66,7 +66,7 @@
     }
     .btn-new:hover { background: #5d3a1a; transform: translateY(-2px); color: white; }
 
-    /* TABLEAU STYLISÉ */
+    /* TABLEAU STYLIS�? */
     .custom-table { width: 100%; border-collapse: collapse; }
     .custom-table th { text-transform: uppercase; font-size: 0.8rem; padding: 15px; border-bottom: 2px solid #f1e9db; text-align: left; color: #8d7558; }
     .custom-table td { padding: 15px; border-bottom: 1px solid rgba(0,0,0,0.05); vertical-align: middle; color: #2c1a0c; }
@@ -108,20 +108,20 @@
 
 {# Onglets de navigation #}
 <div class="admin-nav-tabs">
-    <a href="{{ path('app_evenement_index') }}" class="nav-tab active">📅 Événements</a>
-    <a href="{{ path('app_evenement_dashboard') }}" class="nav-tab">📊 Dashboard IA</a>
-    <a href="{{ path('app_admin_reservation_index') }}" class="nav-tab">🎟️ Liste des Réservations</a>
+    <a href="{{ path('app_evenement_index') }}" class="nav-tab active">�Y". �?vénements</a>
+    <a href="{{ path('app_evenement_dashboard') }}" class="nav-tab">�Y"S Dashboard IA</a>
+    <a href="{{ path('app_admin_reservation_index') }}" class="nav-tab">�YZY️ Liste des Réservations</a>
 </div>
 
 <div class="admin-table-container">
     <div class="table-header-flex">
         <div>
-            <h1>Gestion des Événements</h1>
-            <p style="color: #8d7558; font-size: 0.9rem; margin-top: 5px;">Analyse prédictive activée 🤖</p>
+            <h1>Gestion des �?vénements</h1>
+            <p style="color: #8d7558; font-size: 0.9rem; margin-top: 5px;">Analyse prédictive activée �Y�-</p>
         </div>
         <div style="display: flex; align-items: center; gap: 20px;">
             <small style="color: #8d7558; font-weight: bold;">{{ evenements|length }} événement(s) au total</small>
-            <a href="{{ path('app_evenement_new') }}" class="btn-new">➕ Nouvel Événement</a>
+            <a href="{{ path('app_evenement_new') }}" class="btn-new">�z. Nouvel �?vénement</a>
         </div>
     </div>
 
@@ -153,39 +153,39 @@
                 </td>
                 <td style="font-weight: bold; text-transform: uppercase; color: #3d2410;">{{ evenement.titre }}</td>
                 <td>
-                    <small>📍 {{ evenement.lieu }}</small><br>
-                    <small>📅 {{ evenement.dateEvenement ? evenement.dateEvenement|date('d/m/Y H:i') : 'Date non définie' }}</small>
+                    <small>�Y"� {{ evenement.lieu }}</small><br>
+                    <small>�Y". {{ evenement.dateEvenement ? evenement.dateEvenement|date('d/m/Y H:i') : 'Date non définie' }}</small>
                 </td>
                 <td><strong>{{ evenement.prix }} TND</strong></td>
                 <td>
                     {% if evenement.nbPlaces == 0 %}
-                        <span style="color: #ff6b6b; font-weight: bold; background: #fff1f1; padding: 4px 8px; border-radius: 5px;">⚠️ COMPLET</span>
+                        <span style="color: #ff6b6b; font-weight: bold; background: #fff1f1; padding: 4px 8px; border-radius: 5px;">�s�️ COMPLET</span>
                     {% else %}
                         <span style="background: #f1f9f1; color: #27ae60; padding: 4px 8px; border-radius: 5px; font-weight: bold;">{{ evenement.nbPlaces }}</span>
                     {% endif %}
                 </td>
 
-                {# COLONNE PRÉDICTION IA #}
+                {# COLONNE PR�?DICTION IA #}
                 <td style="background: rgba(61, 36, 16, 0.02);">
                     {% if evenement.nbPlaces < 5 %}
                         <span class="ai-badge ai-danger">Sold-Out Immortel</span>
-                        <small class="recommendation-text">💡 Ouvrir une liste d'attente immédiatement.</small>
+                        <small class="recommendation-text">�Y'� Ouvrir une liste d'attente immédiatement.</small>
                     {% elseif evenement.nbPlaces < 20 %}
                         <span class="ai-badge ai-warning">Succès Prédit</span>
-                        <small class="recommendation-text">💡 Boostez la pub pour finir les places.</small>
+                        <small class="recommendation-text">�Y'� Boostez la pub pour finir les places.</small>
                     {% else %}
                         <span class="ai-badge ai-stable">Tendance Stable</span>
-                        <small class="recommendation-text">💡 Surveillance du marché en cours.</small>
+                        <small class="recommendation-text">�Y'� Surveillance du marché en cours.</small>
                     {% endif %}
                 </td>
 
                 <td>
                     <div style="display: flex; align-items: center;">
-                        <a href="{{ path('app_evenement_edit', {'id': evenement.id}) }}" class="btn-action btn-edit">✏️</a>
+                        <a href="{{ path('app_evenement_edit', {'id': evenement.id}) }}" class="btn-action btn-edit">�o�️</a>
                         
                         <form method="post" action="{{ path('app_evenement_delete', {'id': evenement.id}) }}" onsubmit="return confirm('Attention : supprimer cet événement supprimera peut-être les réservations liées. Continuer ?');">
                             <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ evenement.id) }}">
-                            <button class="btn-action btn-delete">🗑️</button>
+                            <button class="btn-action btn-delete">�Y-'️</button>
                         </form>
                     </div>
                 </td>

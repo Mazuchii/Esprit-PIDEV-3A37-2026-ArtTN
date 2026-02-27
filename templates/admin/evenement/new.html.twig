@@ -1,6 +1,6 @@
 {% extends 'admin_base.html.twig' %}
 
-{% block title %}Créer Événement{% endblock %}
+{% block title %}Créer �?vénement{% endblock %}
 
 {% block stylesheets %}
     {{ parent() }}
@@ -51,14 +51,14 @@
                     .catch(err => console.warn("Erreur de géocodage :", err));
             }
 
-            // 5. Événement : Clic sur la carte
+            // 5. �?vénement : Clic sur la carte
             map.on('click', function(e) {
                 const { lat, lng } = e.latlng;
                 marker.setLatLng([lat, lng]);
                 reverseGeocode(lat, lng);
             });
 
-            // 6. Événement : Fin de déplacement du marqueur
+            // 6. �?vénement : Fin de déplacement du marqueur
             marker.on('dragend', function() {
                 const pos = marker.getLatLng();
                 reverseGeocode(pos.lat, pos.lng);

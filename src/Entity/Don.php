@@ -35,6 +35,15 @@ class Don
     #[Assert\NotNull(message: "Le sponsor est requis.")]
     private ?Sponsor $sponsor = null;
 
+    #[ORM\ManyToOne(inversedBy: 'dons')]
+    #[ORM\JoinColumn(nullable: true)]
+    private ?Pack $pack = null;
+
+    #[ORM\ManyToOne]
+    #[ORM\JoinColumn(nullable: true)]
+    #[Assert\NotNull(message: "L'événement est requis.")]
+    private ?Evenement $evenement = null;
+
     public function getId(): ?int
     {
         return $this->id;
@@ -96,6 +105,30 @@ class Don
     public function setSponsor(?Sponsor $sponsor): static
     {
         $this->sponsor = $sponsor;
+
+        return $this;
+    }
+
+    public function getPack(): ?Pack
+    {
+        return $this->pack;
+    }
+
+    public function setPack(?Pack $pack): static
+    {
+        $this->pack = $pack;
+
+        return $this;
+    }
+
+    public function getEvenement(): ?Evenement
+    {
+        return $this->evenement;
+    }
+
+    public function setEvenement(?Evenement $evenement): static
+    {
+        $this->evenement = $evenement;
 
         return $this;
     }

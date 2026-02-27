@@ -168,7 +168,7 @@ class ModerationController extends AbstractController
             ]]
         ];
 
-        // Évolution sur 30 jours
+        // �?volution sur 30 jours
         $evolutionData = $this->getEvolutionData();
 
         return $this->render('admin/moderation/stats.html.twig', [

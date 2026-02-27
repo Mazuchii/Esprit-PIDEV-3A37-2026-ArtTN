@@ -1,0 +1,147 @@
+﻿{% extends 'base.html.twig' %}
+
+{% block title %}Modifier Pack{% endblock %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    <style>
+        .pack-edit-page {
+            max-width: 920px;
+            margin: 116px auto 46px;
+            padding: 0 24px;
+        }
+
+        .pack-edit-card {
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.96), rgba(250, 244, 236, 0.96));
+            border: 1px solid rgba(79, 46, 20, 0.1);
+            border-radius: 18px;
+            padding: 26px;
+            box-shadow: 0 12px 30px rgba(40, 25, 15, 0.12);
+        }
+
+        .pack-edit-title {
+            margin: 0;
+            color: var(--marron);
+            font-size: 2.1rem;
+            font-family: 'Playfair Display', serif;
+            font-weight: 700;
+            line-height: 1.1;
+        }
+
+        .pack-edit-subtitle {
+            margin: 8px 0 18px;
+            color: #7b624d;
+            font-weight: 600;
+        }
+
+        .field-wrap {
+            margin-bottom: 12px;
+        }
+
+        .field-wrap label {
+            display: block;
+            margin-bottom: 6px;
+            color: var(--marron);
+            font-weight: 600;
+        }
+
+        .field-wrap input,
+        .field-wrap textarea {
+            width: 100%;
+            border: 1.5px solid rgba(79, 46, 20, 0.22);
+            border-radius: 12px;
+            padding: 10px 12px;
+            font-size: 0.95rem;
+            background: rgba(255, 255, 255, 0.95);
+            transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+        }
+
+        .field-wrap textarea {
+            min-height: 120px;
+            resize: vertical;
+        }
+
+        .field-wrap input:focus,
+        .field-wrap textarea:focus {
+            outline: none;
+            border-color: #7a4b25;
+            box-shadow: 0 0 0 4px rgba(122, 75, 37, 0.12);
+            background: #fff;
+        }
+
+        .actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .btn-dashboard {
+            background: linear-gradient(135deg, var(--marron), #7a4b25);
+            color: #fff;
+            border: none;
+            border-radius: 12px;
+            padding: 10px 19px;
+            font-weight: 700;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 8px 20px rgba(79, 46, 20, 0.28);
+            transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
+        }
+
+        .btn-dashboard:hover {
+            color: #fff;
+            transform: translateY(-2px);
+            box-shadow: 0 12px 24px rgba(79, 46, 20, 0.35);
+            filter: brightness(1.03);
+        }
+
+        .btn-muted {
+            background: linear-gradient(135deg, #8d7558, #6f5c46);
+        }
+
+        .btn-muted:hover {
+            filter: brightness(1.04);
+        }
+
+        @media (max-width: 768px) {
+            .pack-edit-page {
+                padding: 0 16px;
+            }
+        }
+    </style>
+{% endblock %}
+
+{% block body %}
+<div class="pack-edit-page">
+    <div class="pack-edit-card">
+        <h1 class="pack-edit-title">Modifier le pack</h1>
+        <p class="pack-edit-subtitle"><strong>Evenement:</strong> {{ evenement.titre }}</p>
+
+        {{ form_start(form, {'attr': {'novalidate': 'novalidate'}}) }}
+            {{ form_errors(form) }}
+            <div class="field-wrap">
+                {{ form_label(form.nom) }}
+                {{ form_widget(form.nom) }}
+                {{ form_errors(form.nom) }}
+            </div>
+            <div class="field-wrap">
+                {{ form_label(form.montant) }}
+                {{ form_widget(form.montant) }}
+                {{ form_errors(form.montant) }}
+            </div>
+            <div class="field-wrap">
+                {{ form_label(form.avantages) }}
+                {{ form_widget(form.avantages) }}
+                {{ form_errors(form.avantages) }}
+            </div>
+            <div class="actions">
+                <button class="btn-dashboard" type="submit">Enregistrer</button>
+                <a href="{{ path('app_dashboard_event_packs', {'id': evenement.id}) }}" class="btn-dashboard btn-muted">Back</a>
+            </div>
+        {{ form_end(form) }}
+    </div>
+</div>
+{% endblock %}

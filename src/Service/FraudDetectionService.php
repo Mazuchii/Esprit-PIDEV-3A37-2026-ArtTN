@@ -97,58 +97,89 @@ class FraudDetectionService
     
     /**
      * ÉTAPE 2 : Prédire si un utilisateur est frauduleux
+     * MAINTRANT : 1 = frauduleux, 0 = légitime (inversé par rapport à l'original)
      */
     public function predict(User $user): array
-{
-    if (!file_exists($this->modelPath)) {
-        return ['score' => 0, 'level' => 'unknown', 'is_fraud' => false];
-    }
-    
-    $estimator = unserialize(file_get_contents($this->modelPath));
-    
-    $age = $user->getDateNaissance() ? $user->getDateNaissance()->diff(new \DateTime())->y : 30;
-    $email = $user->getEmail();
-    $nom = $user->getNom() ?? '';
-    $prenom = $user->getPrenom() ?? '';
-    $telephone = $user->getTelephone() ?? '';
-    $adresse = $user->getAdresse() ?? '';
-    
-    $isDisposable = 0;
-    $disposableDomains = ['10minutemail', 'yopmail', 'tempmail', 'mailinator', 'guerrilla', 'trashmail', 'throwaway'];
-    foreach ($disposableDomains as $domain) {
-        if (strpos($email, $domain) !== false) { $isDisposable = 1; break; }
-    }
+    {
+        if (!file_exists($this->modelPath)) {
+            return ['score' => 0, 'level' => 'unknown', 'is_fraud' => false];
+        }
+        
+        $estimator = unserialize(file_get_contents($this->modelPath));
+        
+        $age = $user->getDateNaissance() ? $user->getDateNaissance()->diff(new \DateTime())->y : 30;
+        $email = $user->getEmail();
+        $nom = $user->getNom() ?? '';
+        $prenom = $user->getPrenom() ?? '';
+        $telephone = $user->getTelephone() ?? '';
+        $adresse = $user->getAdresse() ?? '';
+        
+        $isDisposable = 0;
+        $disposableDomains = ['10minutemail', 'yopmail', 'tempmail', 'mailinator', 'guerrilla', 'trashmail', 'throwaway'];
+        foreach ($disposableDomains as $domain) {
+            if (strpos($email, $domain) !== false) { $isDisposable = 1; break; }
+        }
 
-    $sample = [[
-        $age, strlen($email), strlen($nom), strlen($prenom), strlen($telephone), 
-        strlen($adresse), $isDisposable,
-        (strlen($nom) <= 2 || preg_match('/^(.)\1+$/', $nom)) ? 1 : 0,
-        (strlen($telephone) < 8 || $telephone === '00000000') ? 1 : 0,
-        ($age < 13 || $age > 100) ? 1 : 0,
-        (empty($adresse) || $adresse === 'null') ? 1 : 0
-    ]];
-    
-    $dataset = new Unlabeled($sample);
-    $probabilities = array_values($estimator->proba($dataset)[0]);
-    
-    // ✅ CORRECTION : Le modèle a inversé les labels
-    // proba[0] = légitime, proba[1] = fraude
-    $fraudProbability = $probabilities[1] ?? 0.5;
-    $riskScore = round($fraudProbability * 100, 2);
-    $isFraud = ($fraudProbability > 0.5);
-    
-    $riskLevel = 'low';
-    if ($riskScore >= 70) $riskLevel = 'high';
-    elseif ($riskScore >= 40) $riskLevel = 'medium';
-    
-    return [
-        'score' => $riskScore,
-        'level' => $riskLevel,
-        'is_fraud' => $isFraud,
-        'prediction' => $isFraud ? "0" : "1",
-        'probabilities' => $probabilities
-    ];
-}
+        $sample = [[
+            $age, 
+            strlen($email), 
+            strlen($nom), 
+            strlen($prenom), 
+            strlen($telephone), 
+            strlen($adresse), 
+            $isDisposable,
+            (strlen($nom) <= 2 || preg_match('/^(.)\1+$/', $nom)) ? 1 : 0,
+            (strlen($telephone) < 8 || $telephone === '00000000') ? 1 : 0,
+            ($age < 13 || $age > 100) ? 1 : 0,
+            (empty($adresse) || $adresse === 'null') ? 1 : 0
+        ]];
+        
+        $dataset = new Unlabeled($sample);
+        $probabilities = array_values($estimator->proba($dataset)[0]);
+        
+        // INVERSION : Maintenant on considère que la classe 1 est frauduleuse
+        // proba[0] = légitime, proba[1] = fraude
+        $fraudProbability = $probabilities[1] ?? 0.5;
+        $legitProbability = $probabilities[0] ?? 0.5;
+        
+        // Calcul du score de risque (probabilité de fraude)
+        $riskScore = round($fraudProbability * 100, 2);
+        
+        // Détermination du niveau de risque
+        $riskLevel = 'low';
+        if ($riskScore >= 70) {
+            $riskLevel = 'high';
+        } elseif ($riskScore >= 40) {
+            $riskLevel = 'medium';
+        }
+        
+        // Un compte est considéré comme frauduleux si la probabilité de fraude > 50%
+        $isFraud = ($fraudProbability > 0.5);
+        
+        return [
+            'score' => $riskScore,
+            'level' => $riskLevel,
+            'is_fraud' => $isFraud,
+            'prediction' => $isFraud ? "1" : "0", // 1 = frauduleux, 0 = légitime
+            'probabilities' => [
+                'legit' => $legitProbability,
+                'fraud' => $fraudProbability
+            ],
+            'details' => [
+                'age' => $age,
+                'email_length' => strlen($email),
+                'nom_length' => strlen($nom),
+                'prenom_length' => strlen($prenom),
+                'telephone_length' => strlen($telephone),
+                'adresse_length' => strlen($adresse),
+                'is_disposable' => $isDisposable,
+                'nom_suspect' => (strlen($nom) <= 2 || preg_match('/^(.)\1+$/', $nom)) ? 1 : 0,
+                'telephone_suspect' => (strlen($telephone) < 8 || $telephone === '00000000') ? 1 : 0,
+                'age_suspect' => ($age < 13 || $age > 100) ? 1 : 0,
+                'adresse_vide' => (empty($adresse) || $adresse === 'null') ? 1 : 0
+            ]
+        ];
+    }
 
     /**
      * ÉTAPE 3 : Obtenir les statistiques du modèle
@@ -162,7 +193,26 @@ class FraudDetectionService
         return [
             'trained' => true,
             'model_size' => round(filesize($this->modelPath) / 1024, 2) . ' KB',
-            'last_trained' => date('d/m/Y H:i', filemtime($this->modelPath))
+            'last_trained' => date('d/m/Y H:i', filemtime($this->modelPath)),
+            'model_path' => $this->modelPath
         ];
+    }
+
+    /**
+     * Méthode utilitaire pour tester la prédiction sur des données factices
+     */
+    public function testPrediction(array $testData): array
+    {
+        $user = new User();
+        if (isset($testData['email'])) $user->setEmail($testData['email']);
+        if (isset($testData['nom'])) $user->setNom($testData['nom']);
+        if (isset($testData['prenom'])) $user->setPrenom($testData['prenom']);
+        if (isset($testData['telephone'])) $user->setTelephone($testData['telephone']);
+        if (isset($testData['adresse'])) $user->setAdresse($testData['adresse']);
+        if (isset($testData['date_naissance'])) {
+            $user->setDateNaissance(new \DateTime($testData['date_naissance']));
+        }
+        
+        return $this->predict($user);
     }
 }

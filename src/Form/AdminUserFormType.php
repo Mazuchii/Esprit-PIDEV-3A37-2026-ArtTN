@@ -48,7 +48,7 @@ class AdminUserFormType extends AbstractType
                         'maxMessage' => "Le nom ne peut pas dépasser {{ limit }} caractères."
                     ]),
                     new Assert\Regex([
-                        'pattern' => "/^[a-zA-ZÀ-ÿ\s'-]+$/",
+                        'pattern' => "/^[a-zA-Z�?-ÿ\s'-]+$/",
                         'message' => "Le nom ne peut contenir que des lettres, espaces, apostrophes et tirets."
                     ])
                 ]
@@ -68,7 +68,7 @@ class AdminUserFormType extends AbstractType
                         'maxMessage' => "Le prénom ne peut pas dépasser {{ limit }} caractères."
                     ]),
                     new Assert\Regex([
-                        'pattern' => "/^[a-zA-ZÀ-ÿ\s'-]+$/",
+                        'pattern' => "/^[a-zA-Z�?-ÿ\s'-]+$/",
                         'message' => "Le prénom ne peut contenir que des lettres, espaces, apostrophes et tirets."
                     ])
                 ]
@@ -121,7 +121,7 @@ class AdminUserFormType extends AbstractType
                 'mapped' => false,
                 'attr' => [
                     'class' => 'form-control',
-                    'placeholder' => '••••••••'
+                    'placeholder' => '�?��?��?��?��?��?��?��?�'
                 ],
                 'constraints' => [
                     new Assert\NotBlank(['message' => "Le mot de passe est obligatoire."]),

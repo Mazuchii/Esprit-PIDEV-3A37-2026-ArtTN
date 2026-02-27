@@ -72,10 +72,10 @@ function savePost(postId) {
     .then(result => {
         if (result.success) {
             if (result.saved) {
-                saveBtn.textContent = '📌 Sauvegardé';
+                saveBtn.textContent = '�Y"O Sauvegardé';
                 saveBtn.style.color = '#FF4500';
             } else {
-                saveBtn.textContent = '📌 Sauvegarder';
+                saveBtn.textContent = '�Y"O Sauvegarder';
                 saveBtn.style.color = '#777';
                 location.reload(); // Recharger la page pour retirer le post de la liste sauvegardée
             }
@@ -136,7 +136,7 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     });
 
-    // Tous les posts dans cette page sont sauvegardés, donc les boutons sont déjà "📌 Sauvegardé"
+    // Tous les posts dans cette page sont sauvegardés, donc les boutons sont déjà "�Y"O Sauvegardé"
 });
 </script>
 {% endblock %}
@@ -148,11 +148,11 @@ document.addEventListener('DOMContentLoaded', function() {
     <div class="glass-section-card" style="margin-bottom: 20px;">
         <div style="display: flex; justify-content: space-between; align-items: center;">
             <div>
-                <h1 style="color: var(--marron); margin: 0; font-size: 2.5rem;">📌 Posts sauvegardés</h1>
+                <h1 style="color: var(--marron); margin: 0; font-size: 2.5rem;">�Y"O Posts sauvegardés</h1>
                 <p style="color: #666; margin: 5px 0 0 0;">Vos posts favoris</p>
             </div>
             <a href="{{ path('app_forum') }}" class="btn-view-more" style="background: var(--creme); border-color: var(--creme);">
-                ← Retour au forum
+                �?� Retour au forum
             </a>
         </div>
     </div>
@@ -170,7 +170,7 @@ document.addEventListener('DOMContentLoaded', function() {
                     <button onclick="vote({{ post.id }}, 'up')"
                             data-upvote="{{ post.id }}"
                             style="background: none; border: none; cursor: pointer; padding: 5px; font-size: 1.2rem; color: #777;">
-                        🔼
+                        �Y"�
                     </button>
 
                     <span data-votes="{{ post.id }}"
@@ -181,7 +181,7 @@ document.addEventListener('DOMContentLoaded', function() {
                     <button onclick="vote({{ post.id }}, 'down')"
                             data-downvote="{{ post.id }}"
                             style="background: none; border: none; cursor: pointer; padding: 5px; font-size: 1.2rem; color: #777;">
-                        🔽
+                        �Y"�
                     </button>
                 </div>
 
@@ -204,7 +204,7 @@ document.addEventListener('DOMContentLoaded', function() {
                                 <span style="color: {{ post.community_color }}; font-weight: bold;">
                                     {{ post.community }}
                                 </span>
-                                • {{ post.time_ago }}
+                                �?� {{ post.time_ago }}
                             </div>
                         </div>
                     </div>
@@ -232,16 +232,16 @@ document.addEventListener('DOMContentLoaded', function() {
                     <div style="display: flex; gap: 20px; color: #777; font-size: 0.9rem;">
                         <button onclick="toggleComments({{ post.id }})"
                                 style="background: none; border: none; cursor: pointer; display: flex; align-items: center; gap: 5px;">
-                            💬 {{ post.comments }} commentaires
+                            �Y'� {{ post.comments }} commentaires
                         </button>
                         <button onclick="savePost({{ post.id }})"
                                 data-save="{{ post.id }}"
                                 style="background: none; border: none; cursor: pointer; display: flex; align-items: center; gap: 5px;">
-                            📌 Sauvegardé
+                            �Y"O Sauvegardé
                         </button>
                         <a href="{{ path('app_forum_post_edit', {'id': post.id}) }}"
                            style="text-decoration: none; color: inherit; display: flex; align-items: center; gap: 5px;">
-                            ✏️ Modifier
+                            �o�️ Modifier
                         </a>
                     </div>
 
@@ -272,10 +272,10 @@ document.addEventListener('DOMContentLoaded', function() {
                                 </div>
                                 <div style="display: flex; gap: 10px; margin-top: 8px; font-size: 0.8rem; color: #777;">
                                     <button style="background: none; border: none; cursor: pointer;">
-                                        🔼 {{ comment.upvotes }}
+                                        �Y"� {{ comment.upvotes }}
                                     </button>
                                     <button style="background: none; border: none; cursor: pointer;">
-                                        💬 Répondre
+                                        �Y'� Répondre
                                     </button>
                                 </div>
                             </div>
@@ -309,8 +309,8 @@ document.addEventListener('DOMContentLoaded', function() {
 
             {% if savedPosts is empty %}
             <div style="text-align: center; padding: 50px; background: white; border-radius: 10px;">
-                <h3 style="color: var(--marron); margin-bottom: 20px;">📌 Aucun post sauvegardé</h3>
-                <p style="color: #666; margin-bottom: 30px;">Vous n'avez encore sauvegardé aucun post. Parcourez le forum et cliquez sur "📌 Sauvegarder" pour les ajouter ici.</p>
+                <h3 style="color: var(--marron); margin-bottom: 20px;">�Y"O Aucun post sauvegardé</h3>
+                <p style="color: #666; margin-bottom: 30px;">Vous n'avez encore sauvegardé aucun post. Parcourez le forum et cliquez sur "�Y"O Sauvegarder" pour les ajouter ici.</p>
                 <a href="{{ path('app_forum') }}" class="btn-view-more" style="background: var(--marron); border-color: var(--marron);">
                     Explorer le forum
                 </a>
@@ -322,23 +322,23 @@ document.addEventListener('DOMContentLoaded', function() {
         <!-- COLONNE DROITE : Sidebar (30%) -->
         <div style="flex: 3;">
 
-            <!-- À propos des sauvegardes -->
+            <!-- �? propos des sauvegardes -->
             <div class="glass-section-card" style="margin-bottom: 20px;">
-                <h3 style="color: var(--marron); margin-top: 0;">📌 À propos</h3>
+                <h3 style="color: var(--marron); margin-top: 0;">�Y"O �? propos</h3>
                 <p style="color: #666; font-size: 0.9rem;">
-                    Ici, vous retrouvez tous vos posts sauvegardés. Cliquez sur le bouton "📌 Sauvegarder" sur n'importe quel post du forum pour l'ajouter à cette liste.
+                    Ici, vous retrouvez tous vos posts sauvegardés. Cliquez sur le bouton "�Y"O Sauvegarder" sur n'importe quel post du forum pour l'ajouter à cette liste.
                 </p>
             </div>
 
             <!-- Raccourcis -->
             <div class="glass-section-card">
-                <h3 style="color: var(--marron); margin-top: 0;">🔗 Raccourcis</h3>
+                <h3 style="color: var(--marron); margin-top: 0;">�Y"- Raccourcis</h3>
                 <div style="margin-top: 15px;">
                     <a href="{{ path('app_forum') }}" style="display: block; padding: 10px; background: var(--creme); color: white; text-decoration: none; border-radius: 8px; margin-bottom: 10px; text-align: center; font-weight: bold;">
-                        🏠 Forum principal
+                        �Y�� Forum principal
                     </a>
                     <a href="{{ path('app_forum_new') }}" style="display: block; padding: 10px; background: var(--marron); color: white; text-decoration: none; border-radius: 8px; text-align: center; font-weight: bold;">
-                        ➕ Créer un post
+                        �z. Créer un post
                     </a>
                 </div>
             </div>

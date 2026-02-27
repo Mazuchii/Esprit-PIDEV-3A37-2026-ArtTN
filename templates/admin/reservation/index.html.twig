@@ -137,8 +137,8 @@
 </style>
 
 <div class="admin-nav-tabs">
-    <a href="{{ path('app_evenement_index') }}" class="nav-tab">📅 Événements</a>
-    <a href="{{ path('app_admin_reservation_index') }}" class="nav-tab active">🎟️ Liste des Réservations</a>
+    <a href="{{ path('app_evenement_index') }}" class="nav-tab">�Y". �?vénements</a>
+    <a href="{{ path('app_admin_reservation_index') }}" class="nav-tab active">�YZY️ Liste des Réservations</a>
 </div>
 
 <div class="admin-table-container">
@@ -162,7 +162,7 @@
             <tr>
                 <th>Billet</th>
                 <th>Informations Client</th>
-                <th>Événement</th>
+                <th>�?vénement</th>
                 <th>Places</th>
                 <th>Total</th>
                 <th>Actions de Gestion</th>
@@ -176,8 +176,8 @@
                     </td>
                     <td>
                         <div class="client-info">{{ res.name|upper }} {{ res.surname }}</div>
-                        <div class="sub-info">📧 {{ res.mail }}</div>
-                        <div class="sub-info">📞 {{ res.tel }}</div>
+                        <div class="sub-info">�Y"� {{ res.mail }}</div>
+                        <div class="sub-info">�Y"z {{ res.tel }}</div>
                     </td>
                     <td style="font-weight: 600;">{{ res.evenement.titre }}</td>
                     <td style="text-align: center;">
@@ -202,7 +202,7 @@
                                 <a href="{{ path('admin_reservation_accepter', {id: res.id}) }}" 
                                    class="btn-admin btn-accept" 
                                    onclick="return confirm('Confirmer l\'acceptation ?')">
-                                   ✅ Accepter
+                                   �o. Accepter
                                 </a>
                             {% endif %}
 
@@ -210,7 +210,7 @@
                                 <a href="{{ path('admin_reservation_refuser', {id: res.id}) }}" 
                                    class="btn-admin btn-refuse" 
                                    onclick="return confirm('Confirmer le refus ?')">
-                                   ❌ Refuser
+                                   �O Refuser
                                 </a>
                             {% endif %}
                         </div>

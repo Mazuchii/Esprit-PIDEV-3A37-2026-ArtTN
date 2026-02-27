@@ -17,7 +17,7 @@ class EvenementRepository extends ServiceEntityRepository
     }
 
     /**
-     * Recherche les Ã©vÃ©nements par mot-clÃ© (titre, description, lieu ou catÃ©gorie)
+     * Recherche les evenements par mot-cle (titre, description, lieu ou categorie)
      */
     public function findBySearch(string $value): array
     {
@@ -33,7 +33,7 @@ class EvenementRepository extends ServiceEntityRepository
     }
 
     /**
-     * Récupère toutes les catégories distinctes
+     * Recupere toutes les categories distinctes
      */
     public function findAllCategories(): array
     {

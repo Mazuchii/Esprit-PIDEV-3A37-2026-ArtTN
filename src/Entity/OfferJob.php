@@ -112,7 +112,7 @@ class OfferJob
         return $this;
     }
 
-    // --- MÉTHODE MAGIQUE POUR LES FORMULAIRES ---
+    // --- M�?THODE MAGIQUE POUR LES FORMULAIRES ---
     public function __toString(): string
     {
         return $this->titre ?? 'Sans titre';

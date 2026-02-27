@@ -83,7 +83,7 @@
                 {% else %}
                     {% for don in sponsor.dons %}
                         <div class="don">
-                            <p><strong>Montant:</strong> {{ don.montant }} €</p>
+                            <p><strong>Montant:</strong> {{ don.montant }} �,�</p>
                             <p><strong>Date:</strong> {{ don.dateDon|date('d/m/Y') }}</p>
                             {% if don.objetSponsoring %}
                                 <p><strong>Objet:</strong> {{ don.objetSponsoring }}</p>

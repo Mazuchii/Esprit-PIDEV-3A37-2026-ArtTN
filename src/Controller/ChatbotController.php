@@ -18,7 +18,7 @@ class ChatbotController extends AbstractController
         $userMessage = mb_strtolower(trim($data['message'] ?? ''));
 
         if (empty($userMessage)) {
-            return new JsonResponse(['reply' => "Bonjour 😊 Je suis l'assistant Art.TN. Que cherchez-vous ?"]);
+            return new JsonResponse(['reply' => "Bonjour �Y~S Je suis l'assistant Art.TN. Que cherchez-vous ?"]);
         }
 
         // 2. Recherche locale dans les événements (Nom, Catégorie, Date)
@@ -38,7 +38,7 @@ class ChatbotController extends AbstractController
                 ($cat !== '' && str_contains($userMessage, $cat)) || 
                 ($dateFr !== '' && str_contains($userMessage, $dateFr))
             ) {
-                $matches[] = "✨ **" . $event->getTitre() . "** (" . $event->getCategorie() . ") le " . $dateFr . " à " . $event->getLieu();
+                $matches[] = "�o� **" . $event->getTitre() . "** (" . $event->getCategorie() . ") le " . $dateFr . " à " . $event->getLieu();
             }
         }
 

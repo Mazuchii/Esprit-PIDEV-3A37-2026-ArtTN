@@ -61,7 +61,7 @@ class MLModerationService
         
         file_put_contents($this->modelPath, serialize($estimator));
         
-        // Évaluer le modèle
+        // �?valuer le modèle
         $predictions = $estimator->predict($dataset);
         $correct = 0;
         $total = count($labels);
@@ -261,7 +261,7 @@ class MLModerationService
     {
         $safeExamples = [
             'Bonjour, merci pour cette information très utile !',
-            'J\'adore cette œuvre d\'art, elle est magnifique.',
+            'J\'adore cette �"uvre d\'art, elle est magnifique.',
             'Pouvez-vous m\'expliquer comment fonctionne ce technique ?',
             'Super article, très bien écrit et informatif.',
             'Merci beaucoup pour votre aide, c\'est très gentil.',
@@ -278,7 +278,7 @@ class MLModerationService
             'Le ART moderne est fascinant',
             'J\'aime beaucoup le ART abstrait',
             'Le ART contemporain évolue constamment',
-            'Cette œuvre de ART est remarquable',
+            'Cette �"uvre de ART est remarquable',
             'Le ART digital est l\'avenir',
             'J\'étudie le ART à l\'université',
             'Le ART baroque est magnifique',
@@ -295,7 +295,7 @@ class MLModerationService
             'fuck shit asshole bitch',
             'Tu es vraiment stupide et ignorant',
             'CONNARD VA MOURIR',
-            'Cette œuvre est nulle comme son créateur',
+            'Cette �"uvre est nulle comme son créateur',
             'PUTE DE MERDE JE VAIS TE TUER',
             'Idiot du village, retourne à l\'école',
             'Gros naze, personne ne t\'aime',

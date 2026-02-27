@@ -34,12 +34,12 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
 
     #[ORM\Column(length: 100, nullable: true)]
     #[Assert\Length(min: 2, max: 100, minMessage: "Le nom doit contenir au moins {{ limit }} caractères.", maxMessage: "Le nom ne peut pas dépasser {{ limit }} caractères.")]
-    #[Assert\Regex(pattern: "/^[a-zA-ZÀ-ÿ\s'-]+$/", message: "Le nom ne peut contenir que des lettres, espaces, apostrophes et tirets.")]
+    #[Assert\Regex(pattern: "/^[a-zA-Z�?-ÿ\s'-]+$/", message: "Le nom ne peut contenir que des lettres, espaces, apostrophes et tirets.")]
     private ?string $nom = null;
 
     #[ORM\Column(length: 100, nullable: true)]
     #[Assert\Length(min: 2, max: 100, minMessage: "Le prénom doit contenir au moins {{ limit }} caractères.", maxMessage: "Le prénom ne peut pas dépasser {{ limit }} caractères.")]
-    #[Assert\Regex(pattern: "/^[a-zA-ZÀ-ÿ\s'-]+$/", message: "Le prénom ne peut contenir que des lettres, espaces, apostrophes et tirets.")]
+    #[Assert\Regex(pattern: "/^[a-zA-Z�?-ÿ\s'-]+$/", message: "Le prénom ne peut contenir que des lettres, espaces, apostrophes et tirets.")]
     private ?string $prenom = null;
 
     #[ORM\Column(type: Types::DATE_MUTABLE, nullable: true)]
@@ -123,7 +123,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         $this->forumPosts = new ArrayCollection();
         $this->forumComments = new ArrayCollection();
         $this->passwordResets = new ArrayCollection();
-        $this->bans = new ArrayCollection();  // ← IMPORTANT : initialiser la collection
+        $this->bans = new ArrayCollection();  // �?� IMPORTANT : initialiser la collection
     }
 
     public function getId(): ?int

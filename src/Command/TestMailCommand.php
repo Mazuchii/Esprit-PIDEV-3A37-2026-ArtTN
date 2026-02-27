@@ -30,9 +30,9 @@ class TestMailCommand extends Command
             $email = (new Email())
                 ->from('yesmine.chourou@esprit.tn')
                 ->to('yesmine.chourou@esprit.tn')
-                ->subject('✅ Test Art.tn - ' . date('d/m/Y H:i'))
+                ->subject('�o. Test Art.tn - ' . date('d/m/Y H:i'))
                 ->text('Félicitations ! Votre configuration email fonctionne parfaitement !')
-                ->html('<h1 style="color: #4F2E14;">✅ Test réussi !</h1>
+                ->html('<h1 style="color: #4F2E14;">�o. Test réussi !</h1>
                         <p style="font-size: 16px;">Votre serveur mail est correctement configuré.</p>
                         <p style="color: #666;">Art.tn - ' . date('d/m/Y H:i') . '</p>');
             

@@ -4,14 +4,14 @@
 
 {% block body %}
 <div class="glass-section-card">
-    <h1 class="category-section-title">Notre Collection d'Œuvres</h1>
+    <h1 class="category-section-title">Notre Collection d'�'uvres</h1>
 
     <!-- Search Form and Sort -->
     <div class="search-sort-container">
         <div class="search-container">
             <form method="GET" action="{{ path('produits_front') }}" class="search-form">
                 <div class="search-input-wrapper">
-                    <input type="text" name="q" value="{{ searchQuery }}" placeholder="Rechercher des œuvres..." class="search-input" id="search-input">
+                    <input type="text" name="q" value="{{ searchQuery }}" placeholder="Rechercher des �"uvres..." class="search-input" id="search-input">
                     <button type="submit" class="search-button">
                         <i class="fas fa-search"></i>
                     </button>
@@ -40,7 +40,7 @@
                     {% if produit.image %}
                         <img src="/images/{{ produit.image }}" alt="{{ produit.nom }}" style="max-height: 250px; width: 100%; object-fit: cover; border-radius: 10px; margin-bottom: 15px;">
 {% endif %}
-                    <strong>Titre de l'Œuvre</strong><br>
+                    <strong>Titre de l'�'uvre</strong><br>
                     <h5 class="card-title" style="color: var(--marron); font-weight: 700; min-height: 60px;">
                         {{ produit.nom }}
 </h5>
@@ -87,7 +87,7 @@
             <i class="fas fa-paint-brush"></i>
         </div>
         <h3 style="color: var(--marron);">Galerie vide</h3>
-        <p style="color: var(--marron);">Aucune œuvre n'est disponible pour le moment.</p>
+        <p style="color: var(--marron);">Aucune �"uvre n'est disponible pour le moment.</p>
     </div>
     {% endif %}
 </div>

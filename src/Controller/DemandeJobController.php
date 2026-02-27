@@ -15,7 +15,7 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\String\Slugger\SluggerInterface;
 use App\Repository\OfferJobRepository;
-use App\Service\CvAnalysisService;
+use App\Service\AIModelService;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\Component\HttpFoundation\File\Exception\FileException;
 // Imports pour le PDF
@@ -25,25 +25,28 @@ use Dompdf\Options;
 #[Route('/demande/job')]
 final class DemandeJobController extends AbstractController
 {
-    private const AUTO_ACCEPT_THRESHOLD = 60;
     private const MAX_CV_SIZE_BYTES = 5242880;
+
+    public function __construct(
+        private AIModelService $aiModelService
+    ) {}
 
     #[Route(name: 'app_demande_job_index', methods: ['GET'])]
     #[IsGranted('ROLE_ADMIN')]
     public function index(Request $request, DemandeJobRepository $repository): Response
     {
-        // RÃƒÆ’Ã‚Â©cupÃƒÆ’Ã‚Â©ration des paramÃƒÆ’Ã‚Â¨tres de recherche et de tri
+        // Recuperation des parametres de recherche et de tri
         $searchId = $request->query->get('searchId');
-        $sort = $request->query->get('sort', 'id'); // Tri par ID par dÃƒÆ’Ã‚Â©faut
-        $direction = $request->query->get('direction', 'ASC'); // Croissant par dÃƒÆ’Ã‚Â©faut
+        $sort = $request->query->get('sort', 'id'); // Tri par ID par defaut
+        $direction = $request->query->get('direction', 'ASC'); // Croissant par defaut
 
-        // Champs de tri autorisÃƒÆ’Ã‚Â©s pour ÃƒÆ’Ã‚Â©viter les injections
+        // Champs de tri autorises pour eviter les injections
         $allowedSortFields = ['id', 'candidat_id'];
         if (!in_array($sort, $allowedSortFields)) {
             $sort = 'id';
         }
 
-        // Directions autorisÃƒÆ’Ã‚Â©es
+        // Directions autorisees
         $allowedDirections = ['ASC', 'DESC'];
         if (!in_array($direction, $allowedDirections)) {
             $direction = 'ASC';
@@ -80,7 +83,7 @@ final class DemandeJobController extends AbstractController
         
         $dompdf = new Dompdf($pdfOptions);
         
-        // GÃƒÆ’Ã‚Â©nÃƒÆ’Ã‚Â©ration du HTML
+        // Generation du HTML
         $html = $this->renderView('demande_job/pdf_export.html.twig', [
             'demandes' => $demandes
         ]);
@@ -120,7 +123,7 @@ final class DemandeJobController extends AbstractController
                 ]);
                 
                 if ($existingApplication) {
-                    $this->addFlash('error', 'Vous avez dÃƒÆ’Ã‚Â©jÃƒÆ’Ã‚Â  postulÃƒÆ’Ã‚Â© ÃƒÆ’Ã‚Â  cette offre d\'emploi.');
+                    $this->addFlash('error', 'Vous avez deja postule a cette offre d\'emploi.');
                     return $this->redirectToRoute('app_offer_job_show', ['id' => $offreId], Response::HTTP_SEE_OTHER);
                 }
                 
@@ -139,7 +142,7 @@ final class DemandeJobController extends AbstractController
                     // Validate PDF extension
                     $extension = strtolower($cvFile->guessExtension());
                     if ($extension !== 'pdf') {
-                        $this->addFlash('error', 'Le fichier doit ÃƒÆ’Ã‚Âªtre au format PDF. Extension dÃƒÆ’Ã‚Â©tectÃƒÆ’Ã‚Â©e: .' . $extension);
+                        $this->addFlash('error', 'Le fichier doit etre au format PDF. Extension detectee: .' . $extension);
                         return $this->render('demande_job/new.html.twig', [
                             'demande_job' => $demandeJob,
                             'form' => $form,
@@ -167,8 +170,23 @@ final class DemandeJobController extends AbstractController
 
             $entityManager->persist($demandeJob);
             $entityManager->flush();
+            if ($demandeJob->getCvUrl()) {
+                $analysis = $this->aiModelService->analyzeAndStore($demandeJob);
+                if (!($analysis['success'] ?? false)) {
+                    $this->addFlash('error', 'Score IA non calcule: ' . (string) ($analysis['error'] ?? 'Erreur inconnue.'));
+                } elseif (($analysis['auto_declined'] ?? false) === true) {
+                    $this->addFlash(
+                        'error',
+                        'Candidature refusee automatiquement (score IA: '
+                        . (string) ($analysis['score'] ?? 0)
+                        . '/100, seuil min: '
+                        . (string) ($analysis['minimum_score'] ?? 0)
+                        . ').'
+                    );
+                }
+            }
 
-            $this->addFlash('success', 'Votre candidature a ÃƒÆ’Ã‚Â©tÃƒÆ’Ã‚Â© envoyÃƒÆ’Ã‚Â©e avec succÃƒÆ’Ã‚Â¨s!');
+            $this->addFlash('success', 'Votre candidature a ete envoyee avec succes!');
             return $this->redirectToRoute('app_offer_job_show', ['id' => $demandeJob->getOffre()->getId()], Response::HTTP_SEE_OTHER);
         }
 
@@ -185,30 +203,11 @@ final class DemandeJobController extends AbstractController
         $isAdmin = $user && in_array('ROLE_ADMIN', $user->getRoles());
         
         if (!$user || (!$isAdmin && (string)($user->getId() ?? '') !== $demandeJob->getCandidatId())) {
-            throw $this->createAccessDeniedException('Vous n\'avez pas accÃƒÆ’Ã‚Â¨s ÃƒÆ’Ã‚Â  cette candidature.');
+            throw $this->createAccessDeniedException('Vous n\'avez pas acces a cette candidature.');
         }
         
         return $this->render('demande_job/show.html.twig', [
             'demande_job' => $demandeJob,
-        ]);
-    }
-
-    #[Route('/{id}/analyze-cv', name: 'app_demande_job_analyze_cv', methods: ['GET'])]
-    #[IsGranted('ROLE_ADMIN')]
-    public function analyzeCv(DemandeJob $demandeJob, CvAnalysisService $cvAnalysisService): Response
-    {
-        try {
-            $analysis = $cvAnalysisService->analyzeDemandeJob($demandeJob);
-        } catch (\Throwable $e) {
-            $analysis = [
-                'success' => false,
-                'error' => 'Erreur interne pendant l analyse CV: ' . $e->getMessage(),
-            ];
-        }
-
-        return $this->render('demande_job/show.html.twig', [
-            'demande_job' => $demandeJob,
-            'cv_analysis' => $analysis,
         ]);
     }
 
@@ -223,6 +222,7 @@ final class DemandeJobController extends AbstractController
         }
 
         $form = $this->createForm(DemandeJobType::class, $demandeJob);
+        $existingCvUrl = trim((string) $demandeJob->getCvUrl());
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
@@ -307,6 +307,21 @@ final class DemandeJobController extends AbstractController
             }
 
             $entityManager->flush();
+            if ($demandeJob->getCvUrl()) {
+                $analysis = $this->aiModelService->analyzeAndStore($demandeJob);
+                if (!($analysis['success'] ?? false)) {
+                    $this->addFlash('error', 'Score IA non calcule: ' . (string) ($analysis['error'] ?? 'Erreur inconnue.'));
+                } elseif (($analysis['auto_declined'] ?? false) === true) {
+                    $this->addFlash(
+                        'error',
+                        'Candidature refusee automatiquement (score IA: '
+                        . (string) ($analysis['score'] ?? 0)
+                        . '/100, seuil min: '
+                        . (string) ($analysis['minimum_score'] ?? 0)
+                        . ').'
+                    );
+                }
+            }
             $this->addFlash('success', 'Votre candidature a ete mise a jour avec succes!');
 
             return $this->redirectToRoute('app_offer_job_show', ['id' => $demandeJob->getOffre()->getId()], Response::HTTP_SEE_OTHER);
@@ -321,7 +336,7 @@ final class DemandeJobController extends AbstractController
     public function downloadCv(DemandeJob $demandeJob): Response
     {
         if (!$demandeJob->getCvUrl()) {
-            throw new NotFoundHttpException('Aucun CV n\'a ÃƒÆ’Ã‚Â©tÃƒÆ’Ã‚Â© fourni pour cette candidature.');
+            throw new NotFoundHttpException('Aucun CV n\'a ete fourni pour cette candidature.');
         }
 
         $cvPath = $this->getParameter('kernel.project_dir') . '/public/uploads/cv/' . $demandeJob->getCvUrl();
@@ -374,77 +389,34 @@ final class DemandeJobController extends AbstractController
         return $this->redirectToRoute('app_dashboard', ['section' => 'candidatures'], Response::HTTP_SEE_OTHER);
     }
 
-    #[Route('/auto-decision/all', name: 'app_demande_job_auto_decide_all', methods: ['POST'])]
+    #[Route('/{id}/refresh-score', name: 'app_demande_job_refresh_score', methods: ['POST'])]
     #[IsGranted('ROLE_ADMIN')]
-    public function autoDecideAll(
-        Request $request,
-        DemandeJobRepository $demandeJobRepository,
-        CvAnalysisService $cvAnalysisService,
-        EntityManagerInterface $entityManager
-    ): Response {
-        $token = $request->request->get('_token', '');
-        if (!$this->isCsrfTokenValid('auto_decide_all_candidatures', $token)) {
-            $this->addFlash('error', 'Token CSRF invalide pour la decision automatique.');
-            return $this->redirectToRoute('app_dashboard', ['section' => 'candidatures']);
-        }
-
-        $candidatures = $demandeJobRepository->findAll();
-
-        $accepted = 0;
-        $declined = 0;
-        $unchanged = 0;
-        $skipped = 0;
-
-        foreach ($candidatures as $candidature) {
-            if (!$candidature->getCvUrl()) {
-                $skipped++;
-                continue;
-            }
-
-            $analysis = $cvAnalysisService->analyzeDemandeJob($candidature);
-            if (!($analysis['success'] ?? false)) {
-                $skipped++;
-                continue;
-            }
-
-            $score = (int) ($analysis['score'] ?? 0);
-            $newStatus = $this->resolveStatusFromScore($score);
-            $previousStatus = (string) ($candidature->getStatus() ?? 'pending');
-
-            if ($newStatus === $previousStatus) {
-                $unchanged++;
-                continue;
-            }
-
-            $candidature->setStatus($newStatus);
-            if ($newStatus === 'accepted') {
-                $accepted++;
-            } else {
-                $declined++;
-            }
-        }
-
-        $entityManager->flush();
-
-        $this->addFlash(
-            'success',
-            sprintf(
-                'Decision automatique terminee (seuil=%d): %d acceptees, %d refusees, %d inchangees, %d ignorees.',
-                self::AUTO_ACCEPT_THRESHOLD,
-                $accepted,
-                $declined,
-                $unchanged,
-                $skipped
-            )
-        );
-
-        return $this->redirectToRoute('app_dashboard', ['section' => 'candidatures']);
-    }
-
-    private function resolveStatusFromScore(int $score): string
+    public function refreshScore(Request $request, DemandeJob $demandeJob): Response
     {
-        return $score >= self::AUTO_ACCEPT_THRESHOLD ? 'accepted' : 'declined';
+        if (!$this->isCsrfTokenValid('refresh_score'.$demandeJob->getId(), $request->getPayload()->getString('_token'))) {
+            $this->addFlash('error', 'Token CSRF invalide pour le recalcul IA.');
+            return $this->redirectToRoute('app_dashboard', ['section' => 'candidatures'], Response::HTTP_SEE_OTHER);
+        }
+
+        $analysis = $this->aiModelService->analyzeAndStore($demandeJob);
+        if (!($analysis['success'] ?? false)) {
+            $this->addFlash('error', 'Echec du recalcul IA: ' . (string) ($analysis['error'] ?? 'Erreur inconnue.'));
+        } elseif (($analysis['auto_declined'] ?? false) === true) {
+            $this->addFlash(
+                'error',
+                'Candidature refusee automatiquement (score IA: '
+                . (string) ($analysis['score'] ?? 0)
+                . '/100, seuil min: '
+                . (string) ($analysis['minimum_score'] ?? 0)
+                . ').'
+            );
+        } else {
+            $this->addFlash('success', 'Score IA mis a jour: ' . (string) ($analysis['score'] ?? 0) . '/100.');
+        }
+
+        return $this->redirectToRoute('app_dashboard', ['section' => 'candidatures'], Response::HTTP_SEE_OTHER);
     }
+
 }
 
 

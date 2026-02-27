@@ -7,17 +7,17 @@ use Rubix\ML\Classifiers\ClassificationTree;
 use Rubix\ML\Classifiers\RandomForest;
 use Rubix\ML\Datasets\Labeled;
 use Rubix\ML\Datasets\Unlabeled;
-use Symfony\Contracts\HttpClient\HttpClientInterface;
 
 class CvAnalysisService
 {
+    private const MIN_RELIABLE_TRAIN_SAMPLES = 20;
+    private const MIN_RELIABLE_VALIDATION_SAMPLES = 6;
+    private const MIN_RELIABLE_SCORE = 70;
+
     public function __construct(
-        private HttpClientInterface $httpClient,
         private string $projectDir,
         private string $pythonBinary = 'python',
-        private string $cvAnalyzerScript = '',
-        private string $geminiApiKey = '',
-        private string $geminiModel = 'gemini-1.5-flash'
+        private string $cvAnalyzerScript = ''
     ) {}
 
     public function analyzeDemandeJob(DemandeJob $demandeJob): array
@@ -161,10 +161,16 @@ class CvAnalysisService
         }
 
         [$trainSamples, $trainLabels, $validSamples, $validLabels] = $this->stratifiedSplit($samples, $labels, 0.25);
-        if (count($trainLabels) < 8 || count($validLabels) < 4) {
+        $minTrainSamples = $used >= 16 ? 8 : 6;
+        $minValidationSamples = $used >= 16 ? 4 : 2;
+        if (count($trainLabels) < $minTrainSamples || count($validLabels) < $minValidationSamples) {
             return [
                 'success' => false,
-                'error' => 'Pas assez de donnees apres split train/validation.',
+                'error' => sprintf(
+                    'Pas assez de donnees apres split train/validation (min train=%d, min validation=%d).',
+                    $minTrainSamples,
+                    $minValidationSamples
+                ),
                 'used_samples' => $used,
                 'skipped_samples' => $skipped,
                 'train_samples' => count($trainLabels),
@@ -185,7 +191,12 @@ class CvAnalysisService
         $bestThreshold = $this->findBestThreshold($validationProbas, $validLabels);
         $validationPredictions = $this->predictFromProba($validationProbas, $bestThreshold);
         $metrics = $this->computeBinaryMetrics($validLabels, $validationPredictions);
-        $reliabilityScore = (int) round(max(0, min(100, ($metrics['f1'] * 0.5 + $metrics['balanced_accuracy'] * 0.5) * 100)));
+        $baseReliability = ($metrics['f1'] * 0.5 + $metrics['balanced_accuracy'] * 0.5) * 100;
+        $trainSampleCount = count($balancedTrainLabels);
+        $validationSampleCount = count($validLabels);
+        $trainFactor = min(1.0, $trainSampleCount / 40.0);
+        $validationFactor = min(1.0, $validationSampleCount / 12.0);
+        $reliabilityScore = (int) round(max(0, min(100, $baseReliability * $trainFactor * $validationFactor)));
 
         $modelPath = $this->getCvModelPath();
         $modelDir = dirname($modelPath);
@@ -200,8 +211,8 @@ class CvAnalysisService
             'metrics' => $metrics,
             'reliability_score' => $reliabilityScore,
             'class_distribution' => $classCounts,
-            'train_samples' => count($balancedTrainLabels),
-            'validation_samples' => count($validLabels),
+            'train_samples' => $trainSampleCount,
+            'validation_samples' => $validationSampleCount,
             'trained_at' => date('c'),
         ];
         file_put_contents($modelPath, serialize($modelPayload));
@@ -217,8 +228,8 @@ class CvAnalysisService
             'balanced_accuracy' => round($metrics['balanced_accuracy'] * 100, 2),
             'threshold' => round($bestThreshold, 3),
             'reliability_score' => $reliabilityScore,
-            'train_samples' => count($balancedTrainLabels),
-            'validation_samples' => count($validLabels),
+            'train_samples' => $trainSampleCount,
+            'validation_samples' => $validationSampleCount,
             'class_distribution' => $classCounts,
             'model_path' => $modelPath,
         ];
@@ -258,93 +269,20 @@ class CvAnalysisService
         return $stats;
     }
 
-    // Appel IA Gemini (fallback quand le script Python n'est pas dispo)
+    // Analyse locale (sans appel API externe)
     public function getAiScore(string $cvText, string $jobTitle = 'Developpeur Symfony'): array
     {
-        if (trim($this->geminiApiKey) === '') {
-            return [
-                'success' => false,
-                'error' => 'GEMINI_API_KEY non configuree.',
-            ];
-        }
+        $heuristic = $this->analyzeHeuristically($cvText, $jobTitle, '');
 
-        $prompt = "Analyse ce CV et donne un score sur 100 pour un poste de {$jobTitle}. "
-            . "Retourne uniquement un JSON valide avec les cles: score, summary, recommendation, strengths, weaknesses.\n\n"
-            . mb_substr($cvText, 0, 12000);
-
-        $url = sprintf(
-            'https://generativelanguage.googleapis.com/v1beta/models/%s:generateContent?key=%s',
-            rawurlencode($this->geminiModel),
-            rawurlencode($this->geminiApiKey)
-        );
-
-        try {
-            $response = $this->httpClient->request('POST', $url, [
-                'json' => [
-                    'contents' => [[
-                        'parts' => [[
-                            'text' => $prompt,
-                        ]],
-                    ]],
-                    'generationConfig' => [
-                        'responseMimeType' => 'application/json',
-                        'temperature' => 0.2,
-                    ],
-                ],
-                'timeout' => 30,
-            ]);
-
-            $data = $response->toArray(false);
-            if (isset($data['error']['message'])) {
-                return [
-                    'success' => false,
-                    'error' => 'Gemini API: ' . (string) $data['error']['message'],
-                ];
-            }
-
-            $parts = $data['candidates'][0]['content']['parts'] ?? [];
-            $texts = [];
-            if (is_array($parts)) {
-                foreach ($parts as $part) {
-                    $chunk = (string) ($part['text'] ?? '');
-                    if ($chunk !== '') {
-                        $texts[] = $chunk;
-                    }
-                }
-            }
-            $text = trim(implode("\n", $texts));
-
-            if ($text === '') {
-                $finishReason = (string) ($data['candidates'][0]['finishReason'] ?? '');
-                $feedback = isset($data['promptFeedback']) ? json_encode($data['promptFeedback']) : '';
-                return [
-                    'success' => false,
-                    'error' => 'Reponse Gemini vide. finishReason=' . $finishReason . ' promptFeedback=' . $feedback,
-                ];
-            }
-
-            $json = $this->extractJsonObject($text);
-            if (!is_array($json)) {
-                return [
-                    'success' => false,
-                    'error' => 'Reponse Gemini non exploitable.',
-                ];
-            }
-
-            return [
-                'success' => true,
-                'score' => (int) ($json['score'] ?? 0),
-                'summary' => (string) ($json['summary'] ?? ''),
-                'recommendation' => (string) ($json['recommendation'] ?? ''),
-                'strengths' => (array) ($json['strengths'] ?? []),
-                'weaknesses' => (array) ($json['weaknesses'] ?? []),
-            ];
-        } catch (\Throwable $e) {
-            return [
-                'success' => false,
-                'error' => 'Erreur Gemini: ' . $e->getMessage(),
-            ];
-        }
+        return [
+            'success' => true,
+            'score' => (int) ($heuristic['score'] ?? 0),
+            'summary' => (string) ($heuristic['summary'] ?? ''),
+            'recommendation' => (string) ($heuristic['recommendation'] ?? ''),
+            'strengths' => (array) ($heuristic['strengths'] ?? []),
+            'weaknesses' => (array) ($heuristic['weaknesses'] ?? []),
+            'engine' => 'local_heuristic',
+        ];
     }
 
     private function analyzeWithPythonScript(string $cvPath, string $jobTitle, string $jobDescription): array
@@ -687,12 +625,37 @@ class CvAnalysisService
             $threshold = 0.5;
             $reliabilityScore = null;
             $validationMetrics = [];
+            $trainSamples = 0;
+            $validationSamples = 0;
             if (is_array($stored) && isset($stored['estimator'])) {
                 $estimator = $stored['estimator'];
                 $threshold = (float) ($stored['threshold'] ?? 0.5);
                 $threshold = max(0.25, min(0.8, $threshold));
                 $reliabilityScore = isset($stored['reliability_score']) ? (int) $stored['reliability_score'] : null;
                 $validationMetrics = is_array($stored['metrics'] ?? null) ? $stored['metrics'] : [];
+                $trainSamples = (int) ($stored['train_samples'] ?? 0);
+                $validationSamples = (int) ($stored['validation_samples'] ?? 0);
+            }
+
+            $isReliable = $reliabilityScore !== null
+                && $reliabilityScore >= self::MIN_RELIABLE_SCORE
+                && $trainSamples >= self::MIN_RELIABLE_TRAIN_SAMPLES
+                && $validationSamples >= self::MIN_RELIABLE_VALIDATION_SAMPLES;
+            if (!$isReliable) {
+                return [
+                    'success' => false,
+                    'error' => sprintf(
+                        'Modele CV pas assez fiable pour une decision automatique (fiabilite=%s, train=%d, validation=%d).',
+                        $reliabilityScore === null ? 'n/a' : (string) $reliabilityScore,
+                        $trainSamples,
+                        $validationSamples
+                    ),
+                    'hint' => sprintf(
+                        'Relancez l entrainement avec plus de donnees (cible: >=%d train et >=%d validation).',
+                        self::MIN_RELIABLE_TRAIN_SAMPLES,
+                        self::MIN_RELIABLE_VALIDATION_SAMPLES
+                    ),
+                ];
             }
 
             $features = $this->extractCvFeatures($cvText, $jobTitle, $jobDescription);
@@ -706,8 +669,48 @@ class CvAnalysisService
             $prediction = $acceptedProba >= $threshold ? 'accepted' : 'declined';
 
             $score = max(0, min(100, (int) round($acceptedProba * 100)));
-            $heuristic = $this->analyzeHeuristically($cvText, $jobTitle, $jobDescription);
             $signals = $this->extractCvSignals($cvText, $jobTitle, $jobDescription);
+            $matchedKeywords = (array) ($signals['matched_job_keywords'] ?? []);
+            $experienceYears = (int) ($signals['experience_years_detected'] ?? 0);
+            $languages = (array) ($signals['languages_detected'] ?? []);
+            $education = (array) ($signals['education_signals'] ?? []);
+
+            $strengths = [];
+            if ($acceptedProba >= $threshold) {
+                $strengths[] = 'Probabilite elevee de profil accepte selon le modele entraine.';
+            }
+            if (count($matchedKeywords) >= 5) {
+                $strengths[] = 'Bon recouvrement des mots-cles entre CV et offre.';
+            }
+            if ($experienceYears >= 3) {
+                $strengths[] = 'Experience professionnelle detectee suffisante.';
+            }
+            if (count($languages) >= 2) {
+                $strengths[] = 'Profil linguistique diversifie.';
+            }
+            if (count($education) >= 1) {
+                $strengths[] = 'Signaux de formation academique detectes.';
+            }
+            if (empty($strengths)) {
+                $strengths[] = 'Aucun signal fort detecte par le modele.';
+            }
+
+            $weaknesses = [];
+            if ($acceptedProba < $threshold) {
+                $weaknesses[] = 'Probabilite d acceptation inferieure au seuil du modele.';
+            }
+            if (count($matchedKeywords) < 3) {
+                $weaknesses[] = 'Faible correspondance des mots-cles avec l offre.';
+            }
+            if ($experienceYears === 0) {
+                $weaknesses[] = 'Experience explicite non detectee dans le CV.';
+            }
+            if (count($education) === 0) {
+                $weaknesses[] = 'Peu de signaux de formation detectes.';
+            }
+            if (empty($weaknesses)) {
+                $weaknesses[] = 'Aucune faiblesse critique detectee par le modele.';
+            }
 
             return [
                 'success' => true,
@@ -716,8 +719,8 @@ class CvAnalysisService
                 'recommendation' => $score >= 75
                     ? 'Profil solide, entretien recommande.'
                     : ($score >= 55 ? 'Profil moyen, entretien possible selon priorite.' : 'Profil faible pour ce poste.'),
-                'strengths' => (array) ($heuristic['strengths'] ?? []),
-                'weaknesses' => (array) ($heuristic['weaknesses'] ?? []),
+                'strengths' => $strengths,
+                'weaknesses' => $weaknesses,
                 'details' => [
                     'prediction' => $prediction,
                     'accepted_probability' => round($acceptedProba * 100, 2),

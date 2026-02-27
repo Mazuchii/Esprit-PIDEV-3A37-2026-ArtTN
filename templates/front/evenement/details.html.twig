@@ -4,7 +4,7 @@
 
 {% block body %}
 <style>
-    /* BANNIÈRE HÉROS */
+    /* BANNI�^RE H�?ROS */
     .event-hero {
         height: 50vh;
         background: linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.7)),
@@ -90,7 +90,7 @@
         margin: 0 0 10px 0;
     }
 
-    /* BOUTON RÉSERVER */
+    /* BOUTON R�?SERVER */
     .btn-book {
         display: block;
         width: fit-content;
@@ -115,7 +115,7 @@
 <div class="event-hero">
     <div class="hero-content">
         <h1>{{ evenement.titre }}</h1>
-        <p>Une expérience immersive au cœur de l'Art</p>
+        <p>Une expérience immersive au c�"ur de l'Art</p>
     </div>
 </div>
 
@@ -123,10 +123,10 @@
     <div class="glass-card-details">
         
         <div class="info-bar">
-            <div class="info-item"><span>LIEU</span><strong>📍 {{ evenement.lieu }}</strong></div>
-            <div class="info-item"><span>DATE</span><strong>📅 {{ evenement.dateEvenement|date('d/m/Y') }}</strong></div>
-            <div class="info-item"><span>PRIX</span><strong>💰 {{ evenement.prix }} TND</strong></div>
-            <div class="info-item"><span>PLACES</span><strong>👥 {{ places_disponibles }}</strong></div>
+            <div class="info-item"><span>LIEU</span><strong>�Y"� {{ evenement.lieu }}</strong></div>
+            <div class="info-item"><span>DATE</span><strong>�Y". {{ evenement.dateEvenement|date('d/m/Y') }}</strong></div>
+            <div class="info-item"><span>PRIX</span><strong>�Y'� {{ evenement.prix }} TND</strong></div>
+            <div class="info-item"><span>PLACES</span><strong>�Y'� {{ places_disponibles }}</strong></div>
         </div>
 
         <h2 style="font-family: 'Playfair Display'; color: var(--marron); text-align: center; margin-bottom: 50px;">
@@ -162,16 +162,16 @@
        {# Dans ton fichier details.html.twig #}
 {% if places_disponibles > 0 %}
 <a href="{{ path('app_reservation_new', {'id': evenement.id}) }}" class="btn-book">
-    RÉSERVER MA PLACE
+    R�?SERVER MA PLACE
 </a>
 {% else %}
 <div class="btn-book" style="background: #ccc; cursor: not-allowed;">
-    ÉVÉNEMENT COMPLET
+    �?V�?NEMENT COMPLET
 </div>
 {% endif %}
         
         <div style="text-align: center; margin-top: 30px;">
-            <a href="{{ path('app_evenement_front') }}" style="color: #999; text-decoration: none;">← Retourner au catalogue</a>
+            <a href="{{ path('app_evenement_front') }}" style="color: #999; text-decoration: none;">�?� Retourner au catalogue</a>
         </div>
     </div>
 </div>

@@ -152,7 +152,7 @@ class ModerationService
         $reasons = [];
         $mlAnalysis = null;
 
-        // 1. VÉRIFICATION PRIORITAIRE: Mots interdits (blacklist)
+        // 1. V�?RIFICATION PRIORITAIRE: Mots interdits (blacklist)
         $blacklistMatches = $this->detectBlacklistWords($text);
         if (!empty($blacklistMatches)) {
             // Si mots interdits trouvés, rejet immédiat

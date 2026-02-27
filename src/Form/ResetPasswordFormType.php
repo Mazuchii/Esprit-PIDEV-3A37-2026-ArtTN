@@ -33,7 +33,7 @@ class ResetPasswordFormType extends AbstractType
             ])
             ->add('plainPassword', PasswordType::class, [
                 'label' => 'Nouveau mot de passe',
-                'attr' => ['class' => 'form-control', 'placeholder' => '••••••••'],
+                'attr' => ['class' => 'form-control', 'placeholder' => '�?��?��?��?��?��?��?��?�'],
                 'constraints' => [
                     new NotBlank(['message' => 'Veuillez saisir un mot de passe.']),
                     new Length([

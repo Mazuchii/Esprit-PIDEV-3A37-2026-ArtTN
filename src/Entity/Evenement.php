@@ -121,10 +121,17 @@ class Evenement
     #[ORM\Column(length: 255)]
     private ?string $adresse = null;
 
+    /**
+     * @var Collection<int, Pack>
+     */
+    #[ORM\OneToMany(targetEntity: Pack::class, mappedBy: 'evenement', orphanRemoval: true)]
+    private Collection $packs;
+
     public function __construct()
     {
         $this->reservations = new ArrayCollection();
         $this->reservation = new ArrayCollection();
+        $this->packs = new ArrayCollection();
     }
 
     public function getId(): ?int
@@ -327,6 +334,35 @@ class Evenement
     public function setAdresse(string $adresse): static
     {
         $this->adresse = $adresse;
+
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, Pack>
+     */
+    public function getPacks(): Collection
+    {
+        return $this->packs;
+    }
+
+    public function addPack(Pack $pack): static
+    {
+        if (!$this->packs->contains($pack)) {
+            $this->packs->add($pack);
+            $pack->setEvenement($this);
+        }
+
+        return $this;
+    }
+
+    public function removePack(Pack $pack): static
+    {
+        if ($this->packs->removeElement($pack)) {
+            if ($pack->getEvenement() === $this) {
+                $pack->setEvenement(null);
+            }
+        }
 
         return $this;
     }

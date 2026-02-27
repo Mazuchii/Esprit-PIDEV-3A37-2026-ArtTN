@@ -5,7 +5,7 @@
 {% block body %}
 <div class="dashboard-container">
     <div class="dashboard-header">
-        <h1 class="dashboard-title">🛡️ Comptes frauduleux détectés par IA</h1>
+        <h1 class="dashboard-title">�Y>�️ Comptes frauduleux détectés par IA</h1>
         <p class="dashboard-subtitle">Gestion des inscriptions suspectes</p>
     </div>
 
@@ -17,21 +17,21 @@
         </div>
         <div class="glass-section-card" style="padding: 20px; text-align: center; background: rgba(231, 76, 60, 0.1);">
             <div style="font-size: 2.5rem; color: #e74c3c;">{{ stats.fraud }}</div>
-            <div style="color: #e74c3c;">⚠️ Suspects</div>
+            <div style="color: #e74c3c;">�s�️ Suspects</div>
         </div>
         <div class="glass-section-card" style="padding: 20px; text-align: center; background: rgba(46, 204, 113, 0.1);">
             <div style="font-size: 2.5rem; color: #2ecc71;">{{ stats.clean }}</div>
-            <div style="color: #2ecc71;">✅ Légitimes</div>
+            <div style="color: #2ecc71;">�o. Légitimes</div>
         </div>
     </div>
 
     <!-- Liste des comptes frauduleux -->
     <div class="glass-section-card">
--        <h2 class="management-title">🔴 Comptes suspects ({{ fraud_users|length }})</h2>
+-        <h2 class="management-title">�Y"� Comptes suspects ({{ fraud_users|length }})</h2>
         
         {% if fraud_users is empty %}
             <div style="text-align: center; padding: 50px;">
-                <span style="font-size: 4rem;">🛡️</span>
+                <span style="font-size: 4rem;">�Y>�️</span>
                 <p style="font-size: 1.2rem; color: #27ae60; margin-top: 20px;">
                     Aucun compte frauduleux détecté pour le moment.
                 </p>
@@ -45,7 +45,7 @@
                             <th style="padding: 16px 12px; text-align: left; font-weight: 600; font-size: 0.9rem; text-transform: uppercase; letter-spacing: 0.5px;">Email</th>
                             <th style="padding: 16px 12px; text-align: left; font-weight: 600; font-size: 0.9rem; text-transform: uppercase; letter-spacing: 0.5px;">Nom / Prénom</th>
                             <th style="padding: 16px 12px; text-align: left; font-weight: 600; font-size: 0.9rem; text-transform: uppercase; letter-spacing: 0.5px;">Téléphone</th>
-                            <th style="padding: 16px 12px; text-align: left; font-weight: 600; font-size: 0.9rem; text-transform: uppercase; letter-spacing: 0.5px;">Âge</th>
+                            <th style="padding: 16px 12px; text-align: left; font-weight: 600; font-size: 0.9rem; text-transform: uppercase; letter-spacing: 0.5px;">�,ge</th>
                             <th style="padding: 16px 12px; text-align: left; font-weight: 600; font-size: 0.9rem; text-transform: uppercase; letter-spacing: 0.5px;">Score risque</th>
                             <th style="padding: 16px 12px; text-align: left; font-weight: 600; font-size: 0.9rem; text-transform: uppercase; letter-spacing: 0.5px;">Détecté le</th>
                             <th style="padding: 16px 12px; text-align: center; font-weight: 600; font-size: 0.9rem; text-transform: uppercase; letter-spacing: 0.5px;">Actions</th>
@@ -57,12 +57,12 @@
                             <td style="padding: 14px 12px; font-weight: 500; color: #2c3e50;">#{{ user.id }}</td>
                             <td style="padding: 14px 12px; color: #34495e; word-break: break-all;">{{ user.email }}</td>
                             <td style="padding: 14px 12px; font-weight: 500; color: #2c3e50;">{{ user.nom }} {{ user.prenom }}</td>
-                            <td style="padding: 14px 12px; color: #7f8c8d;">{{ user.telephone ?? '—' }}</td>
+                            <td style="padding: 14px 12px; color: #7f8c8d;">{{ user.telephone ?? '�?"' }}</td>
                             <td style="padding: 14px 12px; color: #34495e;">
                                 {% if user.dateNaissance %}
                                     {{ user.dateNaissance|date('d/m/Y') }}
                                 {% else %}
-                                    <span style="color: #95a5a6;">—</span>
+                                    <span style="color: #95a5a6;">�?"</span>
                                 {% endif %}
                             </td>
                             <td style="padding: 14px 12px;">
@@ -72,13 +72,13 @@
                                             {% if user.fraudScore > 70 %}#e74c3c
                                             {% elseif user.fraudScore > 40 %}#f39c12
                                             {% else %}#27ae60{% endif %};">
-                                            {% if user.fraudScore > 70 %}🚨
-                                            {% elseif user.fraudScore > 40 %}⚠️
-                                            {% else %}✅{% endif %}
+                                            {% if user.fraudScore > 70 %}�Ys�
+                                            {% elseif user.fraudScore > 40 %}�s�️
+                                            {% else %}�o.{% endif %}
                                             {{ user.fraudScore }}%
                                         </span>
                                         <span style="font-size: 0.8rem; color: #7f8c8d; text-transform: uppercase; font-weight: 500;">
-                                            {% if user.fraudScore > 70 %}Élevé
+                                            {% if user.fraudScore > 70 %}�?levé
                                             {% elseif user.fraudScore > 40 %}Moyen
                                             {% else %}Faible{% endif %}
                                         </span>
@@ -97,11 +97,11 @@
                             <td style="padding: 14px 12px; color: #7f8c8d; font-size: 0.9rem;">{{ user.fraudCheckedAt|date('d/m/Y H:i') }}</td>
                             <td style="padding: 14px 12px; text-align: center;">
                                 <form method="post" action="{{ path('app_admin_delete_fraud', {'id': user.id}) }}"
-                                      onsubmit="return confirm('⚠️ Supprimer définitivement ce compte frauduleux ?');"
+                                      onsubmit="return confirm('�s�️ Supprimer définitivement ce compte frauduleux ?');"
                                       style="display: inline;">
                                     <input type="hidden" name="_token" value="{{ csrf_token('delete_fraud_' ~ user.id) }}">
                                     <button type="submit" style="background: linear-gradient(135deg, #e74c3c, #c0392b); color: white; border: none; padding: 8px 16px; border-radius: 6px; cursor: pointer; font-weight: 500; font-size: 0.9rem; transition: all 0.3s ease; box-shadow: 0 2px 4px rgba(231, 76, 60, 0.3);" onmouseover="this.style.transform='translateY(-2px)'; this.style.boxShadow='0 4px 8px rgba(231, 76, 60, 0.4)'" onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 2px 4px rgba(231, 76, 60, 0.3)'">
-                                        🗑️ Supprimer
+                                        �Y-'️ Supprimer
                                     </button>
                                 </form>
                             </td>
@@ -116,10 +116,10 @@
     <!-- Liens de navigation -->
     <div style="text-align: center; margin-top: 30px; display: flex; gap: 15px; justify-content: center;">
         <a href="{{ path('app_dashboard_moderation') }}" class="sort-button" style="background: linear-gradient(135deg, #f39c12, #e67e22);">
-            🛡️ Modération Forum
+            �Y>�️ Modération Forum
         </a>
         <a href="{{ path('app_dashboard') }}" class="sort-button">
-            ← Retour au tableau de bord
+            �?� Retour au tableau de bord
         </a>
     </div>
 </div>

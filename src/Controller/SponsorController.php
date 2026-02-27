@@ -4,6 +4,8 @@ namespace App\Controller;
 
 use App\Entity\Sponsor;
 use App\Form\SponsorType;
+use App\Repository\EvenementRepository;
+use App\Repository\PackRepository;
 use App\Repository\SponsorRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Dompdf\Dompdf;
@@ -14,7 +16,6 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Validator\Validator\ValidatorInterface;
-use Symfony\Component\Form\FormError;
 
 #[Route('/sponsor')]
 final class SponsorController extends AbstractController
@@ -58,27 +59,50 @@ final class SponsorController extends AbstractController
     }
 
     #[Route('/new', name: 'app_sponsor_new', methods: ['GET', 'POST'])]
-    public function new(Request $request, EntityManagerInterface $entityManager, ValidatorInterface $validator): Response
+    public function new(
+        Request $request,
+        EntityManagerInterface $entityManager,
+        EvenementRepository $evenementRepository,
+        PackRepository $packRepository
+    ): Response
     {
         $sponsor = new Sponsor();
         $form = $this->createForm(SponsorType::class, $sponsor);
         $form->handleRequest($request);
 
-        if ($form->isSubmitted()) {
-            // Manually validate the entity using ValidatorInterface for server-side validation
-            $violations = $validator->validate($sponsor);
+        $evenementId = $request->query->getInt('evenement');
+        $packId = $request->query->getInt('pack');
+        $donLibre = filter_var($request->query->get('libre', false), FILTER_VALIDATE_BOOL);
 
-            if (count($violations) === 0) {
-                $entityManager->persist($sponsor);
-                $entityManager->flush();
-
-                return $this->redirectToRoute('app_don_new', [], Response::HTTP_SEE_OTHER);
-            } else {
-                // Add violations to the form for display
-                foreach ($violations as $violation) {
-                    $form->get($violation->getPropertyPath())->addError(new FormError($violation->getMessage()));
-                }
+        if ($form->isSubmitted() && $form->isValid()) {
+            if ($sponsor->getDateCreation() === null) {
+                $sponsor->setDateCreation(new \DateTimeImmutable('now'));
             }
+
+            if ($sponsor->getStatut() === null || trim($sponsor->getStatut()) === '') {
+                $sponsor->setStatut('actif');
+            }
+
+            $entityManager->persist($sponsor);
+            $entityManager->flush();
+
+            $redirectParams = [
+                'sponsor' => $sponsor->getId(),
+            ];
+
+            if ($evenementId > 0 && $evenementRepository->find($evenementId) !== null) {
+                $redirectParams['evenement'] = $evenementId;
+            }
+
+            if ($packId > 0 && !$donLibre && $packRepository->find($packId) !== null) {
+                $redirectParams['pack'] = $packId;
+            }
+
+            if ($donLibre) {
+                $redirectParams['libre'] = '1';
+            }
+
+            return $this->redirectToRoute('app_don_new', $redirectParams, Response::HTTP_SEE_OTHER);
         }
 
         return $this->render('sponsor/new.html.twig', [

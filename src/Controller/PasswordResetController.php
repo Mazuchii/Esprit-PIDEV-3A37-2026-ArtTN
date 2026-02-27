@@ -112,7 +112,7 @@ class PasswordResetController extends AbstractController
         $email = (new Email())
             ->from('yesmine.chourou@esprit.tn')
             ->to($user->getEmail())
-            ->subject('🔐 Code de réinitialisation - Art.tn')
+            ->subject('�Y"� Code de réinitialisation - Art.tn')
             ->html($this->renderView('emails/reset_code.html.twig', [
                 'user' => $user,
                 'code' => $code

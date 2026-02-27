@@ -25,14 +25,14 @@ class TrainFraudDetectorCommand extends Command
     {
         $io = new SymfonyStyle($input, $output);
         
-        $io->title('🧠 Entraînement du modèle IA - Détection de fraude');
+        $io->title('�Y�� Entraînement du modèle IA - Détection de fraude');
         
         $io->section('Chargement du dataset...');
         
         try {
             $result = $this->fraudDetectionService->train();
             
-            $io->success('✅ Modèle entraîné avec succès !');
+            $io->success('�o. Modèle entraîné avec succès !');
             $io->table(['Métrique', 'Valeur'], [
                 ['Exemples', $result['samples']],
                 ['Précision', $result['accuracy'] . '%']
@@ -41,7 +41,7 @@ class TrainFraudDetectorCommand extends Command
             return Command::SUCCESS;
             
         } catch (\Exception $e) {
-            $io->error('❌ Erreur : ' . $e->getMessage());
+            $io->error('�O Erreur : ' . $e->getMessage());
             return Command::FAILURE;
         }
     }

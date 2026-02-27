@@ -29,7 +29,7 @@ class PasswordReset
     #[ORM\Column]
     private ?\DateTimeImmutable $createdAt = null;
 
-    // ✅ CONSTRUCTEUR AJOUTÉ ICI
+    // �o. CONSTRUCTEUR AJOUT�? ICI
     public function __construct()
     {
         $this->createdAt = new \DateTimeImmutable();

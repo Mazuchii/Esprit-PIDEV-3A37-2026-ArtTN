@@ -88,12 +88,12 @@ class ForumModerateCommand extends Command
                     $processed++;
                     if ($result['status'] === 'approved') {
                         $approved++;
-                        $io->text('✓ Post #' . $post->getId() . ' APPROVED (score: ' . $result['score'] . ')');
+                        $io->text('�o" Post #' . $post->getId() . ' APPROVED (score: ' . $result['score'] . ')');
                     } elseif ($result['status'] === 'rejected') {
                         $rejected++;
-                        $io->text('✗ Post #' . $post->getId() . ' REJECTED (score: ' . $result['score'] . ')');
+                        $io->text('�o- Post #' . $post->getId() . ' REJECTED (score: ' . $result['score'] . ')');
                     } else {
-                        $io->text('• Post #' . $post->getId() . ' PENDING (score: ' . $result['score'] . ')');
+                        $io->text('�?� Post #' . $post->getId() . ' PENDING (score: ' . $result['score'] . ')');
                     }
                 } catch (\Exception $e) {
                     $errors++;
@@ -133,12 +133,12 @@ class ForumModerateCommand extends Command
                     $processed++;
                     if ($result['status'] === 'approved') {
                         $approved++;
-                        $io->text('✓ Comment #' . $comment->getId() . ' APPROVED (score: ' . $result['score'] . ')');
+                        $io->text('�o" Comment #' . $comment->getId() . ' APPROVED (score: ' . $result['score'] . ')');
                     } elseif ($result['status'] === 'rejected') {
                         $rejected++;
-                        $io->text('✗ Comment #' . $comment->getId() . ' REJECTED (score: ' . $result['score'] . ')');
+                        $io->text('�o- Comment #' . $comment->getId() . ' REJECTED (score: ' . $result['score'] . ')');
                     } else {
-                        $io->text('• Comment #' . $comment->getId() . ' PENDING (score: ' . $result['score'] . ')');
+                        $io->text('�?� Comment #' . $comment->getId() . ' PENDING (score: ' . $result['score'] . ')');
                     }
                 } catch (\Exception $e) {
                     $errors++;

@@ -1,4 +1,4 @@
-﻿{% extends 'base.html.twig' %}
+{% extends 'base.html.twig' %}
 
 {% block title %}Détails de la candidature - Art.tn{% endblock %}
 
@@ -39,7 +39,7 @@
 
         .cv-grid {
             display: grid;
-            grid-template-columns: 1.35fr 1fr;
+            grid-template-columns: 1fr;
             gap: 20px;
         }
 
@@ -301,116 +301,6 @@
                 </ul>
             </div>
 
-            {% if cv_analysis is defined %}
-            <div class="cv-card">
-                <h3>Analyse CV IA</h3>
-
-                {% if cv_analysis.success %}
-                    <div class="cv-score">
-                        <strong>{{ cv_analysis.score }}</strong><span>/100</span>
-                    </div>
-                    {% set score = cv_analysis.score|default(0) %}
-                    {% if score >= 70 %}
-                        <span class="cv-pill cv-pill-ok">Profil fort</span>
-                    {% elseif score >= 55 %}
-                        <span class="cv-pill cv-pill-mid">Profil moyen</span>
-                    {% else %}
-                        <span class="cv-pill cv-pill-bad">Profil faible</span>
-                    {% endif %}
-
-                    <div class="cv-chip-list">
-                        <span class="cv-chip">Extraction: {{ cv_analysis.extraction_method|default('n/a') }}</span>
-                        <span class="cv-chip">Moteur: {{ cv_analysis.engine|default('n/a') }}</span>
-                        <span class="cv-chip">Texte: {{ cv_analysis.text_length|default(0) }} chars</span>
-                        {% if cv_analysis.signals is defined and cv_analysis.signals.cv_fingerprint is defined %}
-                            <span class="cv-chip">Fingerprint: {{ cv_analysis.signals.cv_fingerprint }}</span>
-                        {% endif %}
-                    </div>
-
-                    <p class="cv-block-title">Résumé</p>
-                    <p>{{ cv_analysis.summary|default('Aucun résumé') }}</p>
-                    <p><strong>Recommandation:</strong> {{ cv_analysis.recommendation|default('Aucune recommandation') }}</p>
-
-                    {% if cv_analysis.details is defined and cv_analysis.details is not empty %}
-                        <p class="cv-block-title">Détail de scoring</p>
-                        {% if cv_analysis.details.score_components is defined %}
-                            <ul class="cv-list">
-                                {% for label, value in cv_analysis.details.score_components %}
-                                    <li><strong>{{ label|replace({'_': ' '})|capitalize }}:</strong> {{ value }}</li>
-                                {% endfor %}
-                            </ul>
-                        {% endif %}
-
-                        {% if cv_analysis.details.skill_groups_found is defined and cv_analysis.details.skill_groups_found is not empty %}
-                            <p class="cv-block-title">Familles de compétences détectées</p>
-                            <ul class="cv-list">
-                                {% for group in cv_analysis.details.skill_groups_found %}
-                                    <li>{{ group|capitalize }}</li>
-                                {% endfor %}
-                            </ul>
-                        {% endif %}
-
-                        {% if cv_analysis.details.matched_job_keywords is defined %}
-                            <p class="cv-block-title">Mots-clés du poste trouvés ({{ cv_analysis.details.job_core_terms_covered_count|default(0) }}/{{ cv_analysis.details.job_core_terms_count|default(0) }})</p>
-                            <p style="margin: 0 0 8px 0; color: #555;">
-                                {{ cv_analysis.details.matched_job_keywords|join(', ')|default('Aucun') }}
-                            </p>
-                        {% endif %}
-
-                        {% if cv_analysis.details.missing_job_keywords is defined and cv_analysis.details.missing_job_keywords is not empty %}
-                            <p class="cv-block-title">Mots-clés manquants</p>
-                            <p style="margin: 0 0 8px 0; color: #8a6d3b;">
-                                {{ cv_analysis.details.missing_job_keywords|join(', ') }}
-                            </p>
-                        {% endif %}
-
-                        <p class="cv-block-title">Langues détectées</p>
-                        <p style="margin: 0 0 8px 0; color: #555;">
-                            {{ cv_analysis.details.languages_detected|default([])|join(', ')|default('Non détecté') }}
-                        </p>
-
-                        <p class="cv-block-title">Formation (signaux détectés)</p>
-                        <p style="margin: 0 0 8px 0; color: #555;">
-                            {{ cv_analysis.details.education_signals|default([])|join(', ')|default('Non détecté') }}
-                        </p>
-
-                        <p class="cv-block-title">Expérience détectée</p>
-                        <p style="margin: 0 0 8px 0; color: #555;">
-                            {{ cv_analysis.details.experience_years_detected|default(0) }} an(s){% if cv_analysis.details.experience_mentions is defined and cv_analysis.details.experience_mentions is not empty %} - mentions: {{ cv_analysis.details.experience_mentions|join(', ') }}{% endif %}
-                        </p>
-                    {% endif %}
-
-                    <p class="cv-block-title">Forces</p>
-                    <ul class="cv-list">
-                        {% for item in cv_analysis.strengths|default([]) %}
-                            <li>{{ item }}</li>
-                        {% else %}
-                            <li>Aucune force détectée.</li>
-                        {% endfor %}
-                    </ul>
-
-                    <p class="cv-block-title">Points à améliorer</p>
-                    <ul class="cv-list">
-                        {% for item in cv_analysis.weaknesses|default([]) %}
-                            <li>{{ item }}</li>
-                        {% else %}
-                            <li>Aucun point bloquant détecté.</li>
-                        {% endfor %}
-                    </ul>
-
-                    {% if cv_analysis.warning is defined %}
-                        <p style="margin: 8px 0; color: #8a6d3b;">
-                            <i class="fas fa-exclamation-triangle"></i> {{ cv_analysis.warning }}
-                        </p>
-                    {% endif %}
-                {% else %}
-                    <p style="margin: 8px 0; color: #a94442; font-weight: 600;">
-                        <i class="fas fa-times-circle"></i>
-                        {{ cv_analysis.error|default('Analyse impossible.') }}
-                    </p>
-                {% endif %}
-            </div>
-            {% endif %}
         </div>
 
         <div class="cv-actions">

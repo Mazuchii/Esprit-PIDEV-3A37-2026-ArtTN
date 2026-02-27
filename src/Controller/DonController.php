@@ -3,8 +3,12 @@
 namespace App\Controller;
 
 use App\Entity\Don;
+use App\Entity\Pack;
 use App\Form\DonType;
 use App\Repository\DonRepository;
+use App\Repository\EvenementRepository;
+use App\Repository\PackRepository;
+use App\Repository\SponsorRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
@@ -46,13 +50,60 @@ final class DonController extends AbstractController
     }
 
     #[Route('/new', name: 'app_don_new', methods: ['GET', 'POST'])]
-    public function new(Request $request, EntityManagerInterface $entityManager, ValidatorInterface $validator): Response
+    public function new(
+        Request $request,
+        EntityManagerInterface $entityManager,
+        ValidatorInterface $validator,
+        EvenementRepository $evenementRepository,
+        PackRepository $packRepository,
+        SponsorRepository $sponsorRepository
+    ): Response
     {
         $don = new Don();
-        $form = $this->createForm(DonType::class, $don);
+
+        $evenementId = $request->query->getInt('evenement');
+        $packId = $request->query->getInt('pack');
+        $sponsorId = $request->query->getInt('sponsor');
+        $donLibre = filter_var($request->query->get('libre', false), FILTER_VALIDATE_BOOL);
+
+        if ($evenementId > 0) {
+            $evenement = $evenementRepository->find($evenementId);
+            if ($evenement !== null) {
+                $don->setEvenement($evenement);
+            }
+        }
+
+        if ($packId > 0 && !$donLibre) {
+            $pack = $packRepository->find($packId);
+            if ($pack !== null) {
+                if ($don->getEvenement() === null || $pack->getEvenement()?->getId() === $don->getEvenement()?->getId()) {
+                    $don->setPack($pack);
+                    $don->setMontant((float) $pack->getMontant());
+                    $don->setEvenement($pack->getEvenement());
+                }
+            }
+        }
+
+        if ($sponsorId > 0) {
+            $sponsor = $sponsorRepository->find($sponsorId);
+            if ($sponsor !== null) {
+                $don->setSponsor($sponsor);
+            }
+        }
+
+        $form = $this->createForm(DonType::class, $don, [
+            'allow_pack_selection' => !$donLibre && $packId === 0,
+            'evenement' => $don->getEvenement(),
+        ]);
         $form->handleRequest($request);
 
         if ($form->isSubmitted()) {
+            if ($don->getPack() instanceof Pack) {
+                // Un pack impose son montant.
+                $don->setMontant((float) $don->getPack()->getMontant());
+                $don->setEvenement($don->getPack()->getEvenement());
+            }
+
             // Manually validate the entity using ValidatorInterface for server-side validation
             $violations = $validator->validate($don);
 
@@ -64,7 +115,12 @@ final class DonController extends AbstractController
             } else {
                 // Add violations to the form for display
                 foreach ($violations as $violation) {
-                    $form->get($violation->getPropertyPath())->addError(new FormError($violation->getMessage()));
+                    $field = $violation->getPropertyPath();
+                    if ($form->has($field)) {
+                        $form->get($field)->addError(new FormError($violation->getMessage()));
+                    } else {
+                        $form->addError(new FormError($violation->getMessage()));
+                    }
                 }
             }
         }
@@ -72,6 +128,8 @@ final class DonController extends AbstractController
         return $this->render('don/new.html.twig', [
             'don' => $don,
             'form' => $form,
+            'don_libre' => $donLibre,
+            'pack_selectionne' => $don->getPack(),
         ]);
     }
 
@@ -106,7 +164,9 @@ final class DonController extends AbstractController
     #[Route('/{id}/edit', name: 'app_don_edit', methods: ['GET', 'POST'])]
     public function edit(Request $request, Don $don, EntityManagerInterface $entityManager): Response
     {
-        $form = $this->createForm(DonType::class, $don);
+        $form = $this->createForm(DonType::class, $don, [
+            'evenement' => $don->getEvenement(),
+        ]);
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
@@ -118,6 +178,8 @@ final class DonController extends AbstractController
         return $this->render('don/edit.html.twig', [
             'don' => $don,
             'form' => $form,
+            'don_libre' => false,
+            'pack_selectionne' => $don->getPack(),
         ]);
     }
 

@@ -35,8 +35,6 @@ services:
             $projectDir: '%kernel.project_dir%'
             $pythonBinary: '%env(string:PYTHON_BINARY)%'
             $cvAnalyzerScript: '%kernel.project_dir%/scripts/cv_analyzer.py'
-            $geminiApiKey: '%env(string:GEMINI_API_KEY)%'
-            $geminiModel: '%env(string:GEMINI_MODEL)%'
 
     # Enregistrement explicite du LoginListener
     App\Security\LoginListener:

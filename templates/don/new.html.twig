@@ -8,6 +8,12 @@
             <h2 class="category-section-title">Faire un Don</h2>
         </div>
 
+        {% if don_libre|default(false) %}
+            <div class="free-donation-badge">
+                Mode don libre: vous pouvez saisir le montant de votre choix.
+            </div>
+        {% endif %}
+
         {{ include('don/_form.html.twig') }}
 
         <div class="form-navigation">
@@ -15,7 +21,7 @@
                 <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                     <path d="M19 12H5M12 19L5 12L12 5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
                 </svg>
-                Retour à la liste
+                Retour a la liste
             </a>
         </div>
     </div>
@@ -30,6 +36,16 @@
             margin-top: 30px;
             padding-top: 20px;
             border-top: 1px solid rgba(79, 46, 20, 0.1);
+        }
+
+        .free-donation-badge {
+            margin-bottom: 20px;
+            background: rgba(255, 255, 255, 0.75);
+            border: 1px solid rgba(79, 46, 20, 0.2);
+            border-radius: 12px;
+            padding: 12px 14px;
+            color: var(--marron);
+            font-weight: 600;
         }
 
         .btn-navigation {
@@ -65,3 +81,4 @@
         }
     </style>
 {% endblock %}
+

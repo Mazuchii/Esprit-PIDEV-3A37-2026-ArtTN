@@ -53,7 +53,7 @@ class Reservation
                 maxMessage: 'Le nom ne peut pas dépasser 100 caractères.'
             ),
             new Assert\Regex(
-                pattern: '/^[a-zA-ZÀ-ÿ\s\'-]+$/',
+                pattern: '/^[a-zA-Z�?-ÿ\s\'-]+$/',
                 message: 'Le nom ne peut contenir que des lettres, espaces, apostrophes et tirets.'
             )
         ]
@@ -72,7 +72,7 @@ class Reservation
                 maxMessage: 'Le prénom ne peut pas dépasser 100 caractères.'
             ),
             new Assert\Regex(
-                pattern: '/^[a-zA-ZÀ-ÿ\s\'-]+$/',
+                pattern: '/^[a-zA-Z�?-ÿ\s\'-]+$/',
                 message: 'Le prénom ne peut contenir que des lettres, espaces, apostrophes et tirets.'
             )
         ]
@@ -121,7 +121,7 @@ class Reservation
 
     /**
      * @var Collection<int, Siege>
-     * AJOUT DU CASCADE PERSIST POUR LA COHÉRENCE
+     * AJOUT DU CASCADE PERSIST POUR LA COH�?RENCE
      */
     #[ORM\OneToMany(targetEntity: Siege::class, mappedBy: 'reservation', cascade: ['persist'])]
     private Collection $siegesSelectionnes;

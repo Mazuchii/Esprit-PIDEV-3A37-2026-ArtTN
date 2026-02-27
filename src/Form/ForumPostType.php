@@ -39,7 +39,7 @@ class ForumPostType extends AbstractType
             ->add('postContent', TextareaType::class, [
                 'label' => 'Contenu',
                 'attr' => [
-                    'placeholder' => 'Partagez vos pensées, questions ou lien vers votre œuvre...',
+                    'placeholder' => 'Partagez vos pensées, questions ou lien vers votre �"uvre...',
                     'rows' => 10,
                     'class' => 'form-control'
                 ],

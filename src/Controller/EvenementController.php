@@ -84,7 +84,7 @@ class EvenementController extends AbstractController
     }
 
     /**
-     * AJOUTÉ : Méthode manquante qui causait l'erreur
+     * AJOUT�? : Méthode manquante qui causait l'erreur
      */
     #[Route('/{id}/details', name: 'app_evenement_details', methods: ['GET'])]
     public function details(Evenement $evenement, EntityManagerInterface $em): Response
@@ -108,7 +108,7 @@ class EvenementController extends AbstractController
     }
 
     /**
-     * PARTIE ADMIN - Tableau de bord avec PRÉDICTION IA
+     * PARTIE ADMIN - Tableau de bord avec PR�?DICTION IA
      */
     #[Route('/admin/dashboard', name: 'app_evenement_dashboard', methods: ['GET', 'POST'])]
     public function dashboard(
@@ -144,7 +144,7 @@ class EvenementController extends AbstractController
             $evenement->setCreatedBy($this->getUser());
             $em->persist($evenement);
             $em->flush();
-            $this->addFlash('success', 'Événement créé avec succès!');
+            $this->addFlash('success', '�?vénement créé avec succès!');
             return $this->redirectToRoute('app_evenement_dashboard');
         }
 
@@ -166,7 +166,7 @@ class EvenementController extends AbstractController
             $capacite = $evt->getNbPlaces();
             $tauxRemplissage = ($capacite > 0) ? ($totalReserved / $capacite) : 0;
 
-            // LOGIQUE DE PRÉDICTION
+            // LOGIQUE DE PR�?DICTION
             $prediction = "Stable";
             $aiClass = "secondary";
             $recommandation = "Maintenir la stratégie actuelle.";
@@ -176,7 +176,7 @@ class EvenementController extends AbstractController
                 $aiClass = "danger";
                 $recommandation = "Succès massif ! Envisagez une deuxième date.";
             } elseif ($tauxRemplissage >= 0.5) {
-                $prediction = "SUCCÈS PRÉDIT";
+                $prediction = "SUCC�^S PR�?DIT";
                 $aiClass = "warning";
                 $recommandation = "Forte demande. Boostez la communication.";
             }
@@ -413,9 +413,9 @@ class EvenementController extends AbstractController
             $entityManager->flush();
             
             // Add flash message for dashboard
-            $this->addFlash('success', 'Événement "' . $titre . '" créé avec succès!');
+            $this->addFlash('success', '�?vénement "' . $titre . '" créé avec succès!');
             
-            return $this->json(['success' => true, 'message' => 'Événement créé avec succès']);
+            return $this->json(['success' => true, 'message' => '�?vénement créé avec succès']);
         } catch (\Exception $e) {
             error_log('Error saving event: ' . $e->getMessage());
             error_log('Stack trace: ' . $e->getTraceAsString());
@@ -579,9 +579,9 @@ class EvenementController extends AbstractController
             $entityManager->flush();
             
             // Add flash message for dashboard
-            $this->addFlash('success', 'Événement "' . $titre . '" modifié avec succès!');
+            $this->addFlash('success', '�?vénement "' . $titre . '" modifié avec succès!');
             
-            return $this->json(['success' => true, 'message' => 'Événement modifié avec succès']);
+            return $this->json(['success' => true, 'message' => '�?vénement modifié avec succès']);
         } catch (\Exception $e) {
             error_log('Error updating event: ' . $e->getMessage());
             return $this->json(['success' => false, 'errors' => ['_form' => ['message' => 'Erreur serveur: ' . $e->getMessage(), 'field' => 'Formulaire']]], 400);
@@ -658,11 +658,11 @@ class EvenementController extends AbstractController
             $entityManager->flush();
             
             // Add flash message for dashboard
-            $this->addFlash('success', 'Événement supprimé avec succès!');
+            $this->addFlash('success', '�?vénement supprimé avec succès!');
             
             return $this->json([
                 'success' => true,
-                'message' => 'Événement supprimé avec succès'
+                'message' => '�?vénement supprimé avec succès'
             ]);
         }
         

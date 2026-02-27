@@ -1,4 +1,4 @@
-﻿{% extends 'base.html.twig' %}
+{% extends 'base.html.twig' %}
 
 {% block title %}Tableau de Bord{% endblock %}
 
@@ -8,19 +8,19 @@
 <div class="sidebar">
     <ul class="sidebar-menu">
         <li><a href="{{ path('app_dashboard', {'section': 'users'}) }}" class="{% if section == 'users' %}active{% endif %}"><i class="fas fa-users"></i> Gestion des Utilisateurs</a></li>
-        <li><a href="{{ path('app_dashboard', {'section': 'events'}) }}" class="{% if section == 'events' %}active{% endif %}"><i class="fas fa-calendar-alt"></i> Gestion des ï¿½vÃ©nements et RÃ©servations</a></li>
+        <li><a href="{{ path('app_dashboard', {'section': 'events'}) }}" class="{% if section == 'events' %}active{% endif %}"><i class="fas fa-calendar-alt"></i> Gestion des événements et Réservations</a></li>
         <li><a href="{{ path('app_dashboard', {'section': 'produit'}) }}" class="{% if section == 'produit' %}active{% endif %}"><i class="fas fa-box"></i> Gestion des Produits</a></li>
         <li><a href="{{ path('app_dashboard', {'section': 'forum'}) }}" class="{% if section == 'forum' %}active{% endif %}"><i class="fas fa-comments"></i> Gestion du Forum</a></li>
         <li><a href="{{ path('app_dashboard', {'section': 'candidatures'}) }}" class="{% if section == 'candidatures' %}active{% endif %}"><i class="fas fa-briefcase"></i> Gestion des Candidatures</a></li>
         <li><a href="{{ path('app_dashboard', {'section': 'sponsor'}) }}" class="{% if section == 'sponsor' %}active{% endif %}"><i class="fas fa-handshake"></i> Gestion de Sponsor</a></li>
         <li>
             <a href="{{ path('app_dashboard_moderation') }}" class="{% if section == 'moderation' %}active{% endif %}">
-                <i class="fas fa-shield-alt"></i> ï¿½Y>ï¿½ï¸ ModÃ©ration Forum
+                <i class="fas fa-shield-alt"></i> Modération Forum
             </a>
         </li>
         <li>
             <a href="{{ path('app_dashboard_fraud') }}" class="{% if section == 'fraud' %}active{% endif %}">
-                <i class="fas fa-user-shield"></i> ï¿½Y>ï¿½ï¸ Comptes frauduleux
+                <i class="fas fa-user-shield"></i> Comptes frauduleux
             </a>
         </li>
     </ul>
@@ -32,9 +32,9 @@
     <ul class="dashboard-nav-links">
         {% if app.user %}
             <li><span class="nav-link">Bienvenue, {{ app.user.prenom }}</span></li>
-            <li><a href="{{ path('app_dashboard_create_admin') }}" title="CrÃ©er un administrateur"><i class="fas fa-user-plus"></i></a></li>
+            <li><a href="{{ path('app_dashboard_create_admin') }}" title="Créer un administrateur"><i class="fas fa-user-plus"></i></a></li>
             <li><a href="{{ path('app_profile') }}" title="Modifier le profil"><i class="fas fa-user-edit"></i></a></li>
-            <li><a href="{{ path('app_logout') }}" title="Se dÃ©connecter"><i class="fas fa-sign-out-alt"></i></a></li>
+            <li><a href="{{ path('app_logout') }}" title="Se déconnecter"><i class="fas fa-sign-out-alt"></i></a></li>
         {% endif %}
     </ul>
 </nav>
@@ -583,6 +583,37 @@
     background: #dc3545;
     color: white;
 }
+.matching-wrap {
+    min-width: 180px;
+}
+.matching-bar {
+    width: 100%;
+    height: 10px;
+    background: #f1e5d5;
+    border-radius: 999px;
+    overflow: hidden;
+    border: 1px solid #e6d1b2;
+}
+.matching-fill {
+    height: 100%;
+    border-radius: 999px;
+}
+.matching-high {
+    background: linear-gradient(90deg, #1f9d55, #2bb673);
+}
+.matching-mid {
+    background: linear-gradient(90deg, #e2a93b, #f0b84d);
+}
+.matching-low {
+    background: linear-gradient(90deg, #d9534f, #e77471);
+}
+.matching-text {
+    display: inline-block;
+    margin-top: 6px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: #5b432d;
+}
 .btn-admin.btn-success {
     background: #28a745;
     color: white;
@@ -649,14 +680,14 @@
     {# Flash Messages #}
     {% for message in app.flashes('success') %}
         <div class="alert alert-success" style="background: #d4edda; color: #155724; padding: 15px 20px; border-radius: 10px; border: 1px solid #c3e6cb; margin-bottom: 20px; display: flex; align-items: center; gap: 10px;">
-            <span style="font-size: 1.5rem;">ï¿½o.</span>
+            <span style="font-size: 1.5rem;"></span>
             <span style="font-weight: 600;">{{ message }}</span>
         </div>
     {% endfor %}
     
     {% for message in app.flashes('error') %}
         <div class="alert alert-error" style="background: #f8d7da; color: #721c24; padding: 15px 20px; border-radius: 10px; border: 1px solid #f5c6cb; margin-bottom: 20px; display: flex; align-items: center; gap: 10px;">
-            <span style="font-size: 1.5rem;">ï¿½O</span>
+            <span style="font-size: 1.5rem;"></span>
             <span style="font-weight: 600;">{{ message }}</span>
         </div>
     {% endfor %}
@@ -665,26 +696,26 @@
     <div class="table-header-flex">
     <div>
         <a href="{{ path('app_dashboard_users_pdf') }}" class="btn-new" style="background: #dc3545; margin-right: 10px;" target="_blank">
-            ï¿½Y"" Exporter PDF
+             Exporter PDF
         </a>
     </div>
     <div style="display: flex; align-items: center; gap: 20px;">
         <small style="color: #8d7558; font-weight: bold;">{{ regularUsers|length + admins|length }} utilisateur(s) au total</small>
-        <a href="{{ path('app_dashboard_create_admin') }}" class="btn-new">ï¿½z. CrÃ©er un admin</a>
+        <a href="{{ path('app_dashboard_create_admin') }}" class="btn-new"> Créer un admin</a>
     </div>
 </div>
 <div class="table-header-flex">
     <div>
         
         <a href="{{ path('app_dashboard_users_stats') }}" class="btn-new" style="background: #17a2b8;">
-            ï¿½Y"S Statistiques
+             Statistiques
         </a>
     </div>
     
 </div>
 
     <div class="glass-section-card">
-        <h2 class="management-title">ï¿½Y'ï¿½ Gestion des Utilisateurs</h2>
+        <h2 class="management-title">Gestion des Utilisateurs</h2>
 
         <div class="search-sort-container">
             <a href="{{ path('app_dashboard', {'section': 'users', 'search': search, 'sort': sort == 'asc' ? 'desc' : 'asc'}) }}" class="sort-button-left">
@@ -693,13 +724,13 @@
 
             <form method="get" class="search-form">
                 <input type="hidden" name="section" value="users">
-                <input type="text" name="search" class="search-input" placeholder="Rechercher par email, nom, prÃ©nom, tÃ©lÃ©phone ou adresse" value="{{ search }}">
+                <input type="text" name="search" class="search-input" placeholder="Rechercher par email, nom, prénom, téléphone ou adresse" value="{{ search }}">
                 <button type="submit" class="search-button">Rechercher</button>
             </form>
         </div>
 
         <!-- Regular Users Table -->
-        <h3 style="color: var(--marron); margin-top: 40px; margin-bottom: 20px;">ï¿½Y'ï¿½ Utilisateurs Normaux</h3>
+        <h3 style="color: var(--marron); margin-top: 40px; margin-bottom: 20px;">Utilisateurs Normaux</h3>
         <div class="users-table-container">
             {% if regularUsers is not empty %}
             <table class="users-table">
@@ -708,8 +739,8 @@
                         <th>ID</th>
                         <th>Email</th>
                         <th>Nom</th>
-                        <th>PrÃ©nom</th>
-                        <th>TÃ©lÃ©phone</th>
+                        <th>Prénom</th>
+                        <th>Téléphone</th>
                         <th>Adresse</th>
                         <th>Actions</th>
                     </tr>
@@ -727,14 +758,14 @@
     <div style="display: flex; gap: 5px; flex-wrap: wrap;">
         {% if user.isBanned() %}
             <span class="badge bg-danger">Banni</span>
-            <a href="{{ path('app_dashboard_unban', {'id': user.id}) }}" class="btn-admin btn-success" style="font-size: 0.75rem; padding: 5px 10px;">ï¿½Y"" DÃ©bannir</a>
+            <a href="{{ path('app_dashboard_unban', {'id': user.id}) }}" class="btn-admin btn-success" style="font-size: 0.75rem; padding: 5px 10px;"> Débannir</a>
         {% else %}
-            <a href="{{ path('app_dashboard_ban', {'id': user.id}) }}" class="btn-admin btn-warning" style="font-size: 0.75rem; padding: 5px 10px;">ï¿½Ysï¿½ Bannir</a>
+            <a href="{{ path('app_dashboard_ban', {'id': user.id}) }}" class="btn-admin btn-warning" style="font-size: 0.75rem; padding: 5px 10px;"> Bannir</a>
         {% endif %}
 
-        <form method="post" action="{{ path('app_dashboard_delete', {'id': user.id}) }}" style="display:inline;" onsubmit="return confirm('ï¿½Stes-vous sÃ»r de vouloir supprimer cet utilisateur ');">
+        <form method="post" action="{{ path('app_dashboard_delete', {'id': user.id}) }}" style="display:inline;" onsubmit="return confirm('Êtes-vous sûr de vouloir supprimer cet utilisateur ');">
             <input type="hidden" name="_token" value="{{ csrf_token('delete_user') }}">
-            <button type="submit" class="btn-admin btn-danger" style="font-size: 0.75rem; padding: 5px 10px;" onclick="this.disabled=true; this.form.submit();">ï¿½Y-'ï¸ Supprimer</button>
+            <button type="submit" class="btn-admin btn-danger" style="font-size: 0.75rem; padding: 5px 10px;" onclick="this.disabled=true; this.form.submit();"> Supprimer</button>
         </form>
     </div>
 </td>
@@ -743,12 +774,12 @@
                 </tbody>
             </table>
             {% else %}
-            <p class="no-users">Aucun utilisateur normal trouvÃ©.</p>
+            <p class="no-users">Aucun utilisateur normal trouvé.</p>
             {% endif %}
         </div>
 
         <!-- Admins Table -->
-        <h3 style="color: var(--marron); margin-top: 40px; margin-bottom: 20px;">ï¿½Y'' Administrateurs</h3>
+        <h3 style="color: var(--marron); margin-top: 40px; margin-bottom: 20px;">Administrateurs</h3>
         <div class="users-table-container">
             {% if admins is not empty %}
             <table class="users-table">
@@ -757,8 +788,8 @@
                         <th>ID</th>
                         <th>Email</th>
                         <th>Nom</th>
-                        <th>PrÃ©nom</th>
-                        <th>TÃ©lÃ©phone</th>
+                        <th>Prénom</th>
+                        <th>Téléphone</th>
                         <th>Adresse</th>
                         <th>Actions</th>
                     </tr>
@@ -780,13 +811,13 @@
                 </tbody>
             </table>
             {% else %}
-            <p class="no-users">Aucun administrateur trouvÃ©.</p>
+            <p class="no-users">Aucun administrateur trouvé.</p>
             {% endif %}
         </div>
     </div>
     {% elseif section == 'events' %}
     <div class="glass-section-card">
-        <h2 class="management-title">ï¿½Y". GÃ©rer les ï¿½vÃ©nements</h2>
+        <h2 class="management-title"> Gérer les événements</h2>
 
         <div class="search-sort-container">
             <a href="{{ path('app_dashboard', {'section': 'events', 'event_sort': event_sort|default('asc') == 'asc' ? 'desc' : 'asc'}) }}" class="sort-button-left">
@@ -794,7 +825,7 @@
             </a>
             <form method="get" class="search-form">
                 <input type="hidden" name="section" value="events">
-                <input type="text" name="event_search" class="search-input" placeholder="Rechercher par nom, catÃ©gorie, lieu ou date" value="{{ event_search|default('') }}">
+                <input type="text" name="event_search" class="search-input" placeholder="Rechercher par nom, catégorie, lieu ou date" value="{{ event_search|default('') }}">
                 <button type="submit" class="search-button">Rechercher</button>
             </form>
         </div>
@@ -802,11 +833,11 @@
         <div class="table-header-flex">
             <div></div>
             <div style="display: flex; align-items: center; gap: 20px;">
-                <small style="color: #8d7558; font-weight: bold;">{{ evenements|length }} Ã©vÃ©nement(s) au total</small>
+                <small style="color: #8d7558; font-weight: bold;">{{ evenements|length }} événement(s) au total</small>
                 <a href="{{ path('app_evenement_dashboard') }}" class="btn-new" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
-                    ï¿½Yï¿½- Dashboard PrÃ©diction IA
+                     Dashboard Prédiction IA
                 </a>
-                <button type="button" class="btn-new" style="border:none;cursor:pointer;" onclick="openEventModal()">ï¿½z. CrÃ©er un ï¿½vÃ©nement</button>
+                <button type="button" class="btn-new" style="border:none;cursor:pointer;" onclick="openEventModal()"> Créer un Événement</button>
             </div>
         </div>
 
@@ -817,7 +848,7 @@
                     <tr>
                         <th>Affiche</th>
                         <th>Titre</th>
-                        <th>DÃ©tails</th>
+                        <th>Détails</th>
                         <th>Prix</th>
                         <th>Places Restantes</th>
                         <th>Analyse IA</th>
@@ -839,31 +870,33 @@
                         </td>
                         <td style="font-weight: bold; text-transform: uppercase; color: #3d2410;">{{ evenement.titre }}</td>
                         <td>
-                            <small>ï¿½Y"ï¿½ {{ evenement.lieu }}</small><br>
+                            <small> {{ evenement.lieu }}</small><br>
                             <small>📅 {{ evenement.dateEvenement ? evenement.dateEvenement|date('d/m/Y H:i') : 'Date non définie' }}</small>
                         </td>
                         <td><strong>{{ evenement.prix }} TND</strong></td>
                         <td>
                             {% if evenement.nbPlaces == 0 %}
-                                <span style="color: #ff6b6b; font-weight: bold; background: #fff1f1; padding: 4px 8px; border-radius: 5px;">ï¿½sï¿½ï¸ COMPLET</span>
+                                <span style="color: #ff6b6b; font-weight: bold; background: #fff1f1; padding: 4px 8px; border-radius: 5px;"> COMPLET</span>
                             {% else %}
                                 <span style="background: #f1f9f1; color: #27ae60; padding: 4px 8px; border-radius: 5px; font-weight: bold;">{{ evenement.nbPlaces }}</span>
                             {% endif %}
                         </td>
                         <td>
                             {% if evenement.nbPlaces < 5 %}
-                                <span style="background: #ff4757; color: white; padding: 5px 12px; border-radius: 20px; font-size: 0.75rem; font-weight: bold;">ï¿½Y"ï¿½ Sold-Out Immortel</span>
+                                <span style="background: #ff4757; color: white; padding: 5px 12px; border-radius: 20px; font-size: 0.75rem; font-weight: bold;"> Sold-Out Immortel</span>
                             {% elseif evenement.nbPlaces < 20 %}
-                                <span style="background: #ffa502; color: white; padding: 5px 12px; border-radius: 20px; font-size: 0.75rem; font-weight: bold;">ï¿½Y"^ SuccÃ¨s PrÃ©dit</span>
+                                <span style="background: #ffa502; color: white; padding: 5px 12px; border-radius: 20px; font-size: 0.75rem; font-weight: bold;"> Succès Prédit</span>
                             {% else %}
-                                <span style="background: #2ed573; color: white; padding: 5px 12px; border-radius: 20px; font-size: 0.75rem; font-weight: bold;">ï¿½o. Tendance Stable</span>
+                                <span style="background: #2ed573; color: white; padding: 5px 12px; border-radius: 20px; font-size: 0.75rem; font-weight: bold;"> Tendance Stable</span>
                             {% endif %}
                         </td>
                         <td>
-                            <div style="display: flex; align-items: center;">
-                                <button type="button" class="btn-action btn-edit" onclick="openEventEditModal({{ evenement.id }})">ï¿½oï¿½ï¸ Modifier</button>
-
-                                <button type="button" class="btn-action btn-delete" onclick="deleteEvent({{ evenement.id }}, '{{ csrf_token('delete' ~ evenement.id) }}')">ï¿½Y-'ï¸</button>
+                            <div style="display: flex; align-items: center; gap: 8px;">
+                                <a href="{{ path('app_dashboard_event_packs', {'id': evenement.id}) }}" class="btn-action btn-edit" style="text-decoration: none;">
+                                    Packs
+                                </a>
+                                <button type="button" class="btn-action btn-edit" onclick="openEventEditModal({{ evenement.id }})"> Modifier</button>
+                                <button type="button" class="btn-action btn-delete" onclick="deleteEvent({{ evenement.id }}, '{{ csrf_token('delete' ~ evenement.id) }}')">Supprimer</button>
                             </div>
                         </td>
                     </tr>
@@ -871,13 +904,13 @@
                 </tbody>
             </table>
             {% else %}
-            <p class="no-users">Aucun Ã©vÃ©nement trouvÃ© dans la base de donnÃ©es.</p>
+            <p class="no-users">Aucun événement trouvé dans la base de données.</p>
             {% endif %}
         </div>
     </div>
 
     <div class="glass-section-card">
-        <h2 class="management-title">ï¿½YZYï¸ GÃ©rer les RÃ©servations</h2>
+        <h2 class="management-title"> Gérer les Réservations</h2>
 
         <div class="search-sort-container">
             <a href="{{ path('app_dashboard', {'section': 'events', 'reservation_search': reservation_search, 'reservation_sort': reservation_sort == 'asc' ? 'desc' : 'asc'}) }}" class="sort-button-left">
@@ -886,7 +919,7 @@
 
             <form method="get" class="search-form">
                 <input type="hidden" name="section" value="events">
-                <input type="text" name="reservation_search" class="search-input" placeholder="Rechercher par nom, prÃ©nom, email, tÃ©lÃ©phone ou Ã©vÃ©nement" value="{{ reservation_search }}">
+                <input type="text" name="reservation_search" class="search-input" placeholder="Rechercher par nom, prénom, email, téléphone ou événement" value="{{ reservation_search }}">
                 <button type="submit" class="search-button">Rechercher</button>
             </form>
         </div>
@@ -895,7 +928,7 @@
             <div>
                
                 <a href="{{ path('app_evenement_dashboard') }}" class="btn-new" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
-                    ï¿½Y"S PrÃ©dictions par ï¿½vÃ©nement
+                     Prédictions par Événement
                 </a>
             </div>
             <div style="background: #f1e9db; color: #3d2410; padding: 10px 20px; border-radius: 12px; font-weight: bold;">
@@ -910,7 +943,7 @@
                     <tr>
                         <th>Billet</th>
                         <th>Informations Client</th>
-                        <th>ï¿½vÃ©nement</th>
+                        <th>Événement</th>
                         <th>Places</th>
                         <th>Total</th>
                         <th>Statut</th>
@@ -925,38 +958,39 @@
                         </td>
                         <td>
                             <div class="client-info">{{ res.name|upper }} {{ res.surname }}</div>
-                            <div class="sub-info">ï¿½Y"ï¿½ {{ res.mail }}</div>
-                            <div class="sub-info">ï¿½Y"z {{ res.tel }}</div>
+                            <div class="sub-info"> {{ res.mail }}</div>
+                            <div class="sub-info"> {{ res.tel }}</div>
                         </td>
                         <td style="font-weight: 600;">{{ res.evenement.titre }}</td>
+                        <td style="text-align: center;">
                         <td style="text-align: center;">
                             <span style="font-size: 1.2rem; font-weight: bold;">{{ res.nbPlaces }}</span>
                         </td>
                         <td><strong style="font-size: 1.1rem; color: #3d2410;">{{ res.prixTotal }} TND</strong></td>
                         <td>
-                            {% if res.statut == 'acceptÃ©e' %}
-                                <span class="status-badge status-confirmed">ConfirmÃ©e</span>
-                            {% elseif res.statut == 'refusÃ©e' %}
-                                <span class="status-badge status-rejected">RefusÃ©e</span>
+                            {% if res.statut == 'acceptée' %}
+                                <span class="status-badge status-confirmed">Confirmée</span>
+                            {% elseif res.statut == 'refusée' %}
+                                <span class="status-badge status-rejected">Refusée</span>
                             {% else %}
                                 <span class="status-badge status-pending">En attente</span>
                             {% endif %}
                         </td>
                         <td>
                             <div style="display: flex; gap: 5px; flex-wrap: wrap;">
-                                {% if res.statut != 'acceptÃ©e' %}
+                                {% if res.statut != 'acceptée' %}
                                     <a href="{{ path('admin_reservation_accepter', {id: res.id}) }}"
                                        class="btn-admin btn-accept"
                                        onclick="return confirm('Confirmer l\'acceptation ')">
-                                       ï¿½o. Accepter
+                                        Accepter
                                     </a>
                                 {% endif %}
 
-                                {% if res.statut != 'refusÃ©e' %}
+                                {% if res.statut != 'refusée' %}
                                     <a href="{{ path('admin_reservation_refuser', {id: res.id}) }}"
                                        class="btn-admin btn-refuse"
                                        onclick="return confirm('Confirmer le refus ')">
-                                       ï¿½O Refuser
+                                        Refuser
                                     </a>
                                 {% endif %}
                             </div>
@@ -966,13 +1000,13 @@
                 </tbody>
             </table>
             {% else %}
-            <p class="no-users">Aucune demande de rÃ©servation reÃ§ue pour le moment.</p>
+            <p class="no-users">Aucune demande de réservation reçue pour le moment.</p>
             {% endif %}
         </div>
     </div>
     {% elseif section == 'produit' %}
     <div class="glass-section-card">
-        <h2 class="management-title">ï¿½Y"ï¿½ GÃ©rer les Produits</h2>
+        <h2 class="management-title"> Gérer les Produits</h2>
 
         <div class="search-sort-container">
             <a href="{{ path('app_dashboard', {'section': 'produit', 'produit_search': produit_search, 'produit_sort': produit_sort == 'asc' ? 'desc' : 'asc'}) }}" class="sort-button-left">
@@ -990,9 +1024,9 @@
             <div></div>
             <div style="display: flex; align-items: center; gap: 20px;">
                 <small style="color: #8d7558; font-weight: bold;">{{ produits|length }} produit(s) au total</small>
-                <a href="{{ path('app_produit_pdf') }}" class="btn-new" style="background: #2E8B57;" target="_blank">ï¿½Y"" PDF</a>
-                <a href="{{ path('app_produit_statistiques') }}" class="btn-new" style="background: #2E8B57;">ï¿½Y"S Statistiques</a>
-<button type="button" class="btn-new" style="border: none; cursor: pointer;" onclick="openProductModal()">ï¿½z. CrÃ©er un Produit</button>
+                <a href="{{ path('app_produit_pdf') }}" class="btn-new" style="background: #2E8B57;" target="_blank"> PDF</a>
+                <a href="{{ path('app_produit_statistiques') }}" class="btn-new" style="background: #2E8B57;"> Statistiques</a>
+<button type="button" class="btn-new" style="border: none; cursor: pointer;" onclick="openProductModal()"> Créer un Produit</button>
             </div>
         </div>
 
@@ -1034,8 +1068,8 @@
                                 </form>
                             </div>
                             <div style="margin-top: 8px;">
-                                <a href="{{ path('app_produit_predict_sales', {'id': produit.id}) }}" class="btn btn-ai" title="Utiliser l'IA pour prÃ©dire les ventes de ce mois">
-                                     PrÃ©diction IA pour la vente de ce mois
+                                <a href="{{ path('app_produit_predict_sales', {'id': produit.id}) }}" class="btn btn-ai" title="Utiliser l'IA pour prédire les ventes de ce mois">
+                                     Prédiction IA pour la vente de ce mois
                                 </a>
                             </div>
                         </td>
@@ -1044,13 +1078,13 @@
                 </tbody>
             </table>
             {% else %}
-            <p class="no-users">Aucun produit trouvÃ© dans la base de donnÃ©es.</p>
+            <p class="no-users">Aucun produit trouvé dans la base de données.</p>
             {% endif %}
         </div>
     </div>
     {% elseif section == 'forum' %}
     <div class="glass-section-card">
-        <h2 class="management-title">ï¿½Y'ï¿½ GÃ©rer le Forum</h2>
+        <h2 class="management-title">Gérer le Forum</h2>
 
         <div class="search-sort-container">
             <a href="{{ path('app_dashboard', {'section': 'forum', 'forum_search': forum_search, 'forum_sort': forum_sort == 'asc' ? 'desc' : 'asc'}) }}" class="sort-button-left">
@@ -1059,14 +1093,14 @@
 
             <form method="get" class="search-form">
                 <input type="hidden" name="section" value="forum">
-                <input type="text" name="forum_search" class="search-input" placeholder="Rechercher par titre, contenu, auteur ou communautÃ©" value="{{ forum_search }}">
+                <input type="text" name="forum_search" class="search-input" placeholder="Rechercher par titre, contenu, auteur ou communauté" value="{{ forum_search }}">
                 <button type="submit" class="search-button">Rechercher</button>
             </form>
         </div>
 
         <div class="table-header-flex">
             <div>
-                <a href="{{ path('app_forum') }}" class="btn-new" style="margin-right: 20px;">ï¿½Y"- Voir le Forum Public</a>
+                <a href="{{ path('app_forum') }}" class="btn-new" style="margin-right: 20px;"> Voir le Forum Public</a>
             </div>
             <div style="background: #f1e9db; color: #3d2410; padding: 10px 20px; border-radius: 12px; font-weight: bold;">
                 Total : {{ forumPosts|length }} posts
@@ -1081,7 +1115,7 @@
                         <th>ID</th>
                         <th>Titre</th>
                         <th>Auteur</th>
-                        <th>CommunautÃ©</th>
+                        <th>Communauté</th>
                         <th>Statut</th>
                         <th>Commentaires</th>
                         <th>Actions</th>
@@ -1100,14 +1134,14 @@
                             {% if post.authorPrenom and post.authorNom %}
                                 {{ post.authorPrenom }} {{ post.authorNom }}
                             {% else %}
-                                Utilisateur supprimÃ©
+                                Utilisateur supprimé
                             {% endif %}
                         </td>
                         <td>
                             {% if post.communityName %}
                                 {{ post.communityName }}
                             {% else %}
-                                CommunautÃ© supprimÃ©e
+                                Communauté supprimée
                             {% endif %}
                         </td>
                         <td style="text-align: center;">
@@ -1126,18 +1160,18 @@
                                 <button onclick="openPostModal({{ post.id }})"
                                         class="btn-admin btn-accept"
                                         style="font-size: 0.75rem; padding: 5px 10px; border: none; cursor: pointer;">
-                                        ï¿½Y'ï¿½ï¸ Voir
+                                        ️ Voir
                                 </button>
                                 {% if post.moderationStatus != 'approved' %}
                                 <a href="{{ path('app_dashboard_forum_moderate_post', {id: post.id, status: 'approved'}) }}"
                                    class="btn-admin"
                                    style="font-size: 0.7rem; padding: 4px 8px; background: #28a745; color: white; text-decoration: none; border-radius: 4px;">
-                                   ï¿½o" Approuver
+                                    Approuver
                                 </a>
                                 {% endif %}
                                 <form method="post" action="{{ path('app_dashboard_forum_delete', {id: post.id}) }}" onsubmit="return confirm('Attention : supprimer ce post ');">
                                     <input type="hidden" name="_token" value="{{ csrf_token('delete_forum_post') }}">
-                                    <button class="btn-admin btn-refuse" style="font-size: 0.75rem; padding: 5px 10px;">ï¿½Y-'ï¸ Supprimer</button>
+                                    <button class="btn-admin btn-refuse" style="font-size: 0.75rem; padding: 5px 10px;"> Supprimer</button>
                                 </form>
                             </div>
                         </td>
@@ -1146,12 +1180,12 @@
                 </tbody>
             </table>
             {% else %}
-            <p class="no-users">Aucun post trouvÃ© dans le forum.</p>
+            <p class="no-users">Aucun post trouvé dans le forum.</p>
             {% endif %}
         </div>
 
         <!-- Approved Comments Table -->
-        <h3 style="color: var(--marron); margin-top: 40px; margin-bottom: 20px;">ï¿½Y'ï¿½ Commentaires ApprouvÃ©s</h3>
+        <h3 style="color: var(--marron); margin-top: 40px; margin-bottom: 20px;">Commentaires Approuvés</h3>
         <div class="users-table-container">
             {% if approvedComments is not empty %}
             <table class="custom-table">
@@ -1178,7 +1212,7 @@
                             {% if comment.authorPrenom and comment.authorNom %}
                                 {{ comment.authorPrenom }} {{ comment.authorNom }}
                             {% else %}
-                                Utilisateur supprimÃ©
+                                Utilisateur supprimé
                             {% endif %}
                         </td>
                         <td>
@@ -1187,22 +1221,22 @@
                                     {{ comment.postTitle[:30] }}...
                                 </a>
                             {% else %}
-                                Post supprimÃ©
+                                Post supprimé
                             {% endif %}
                         </td>
                         <td style="text-align: center;">
-                            <span class="status-badge status-confirmed">ApprouvÃ©</span>
+                            <span class="status-badge status-confirmed">Approuvé</span>
                         </td>
                         <td>
                             <div style="display: flex; gap: 5px; flex-wrap: wrap;">
                                 <a href="{{ path('app_forum_post', {id: comment.postId}) }}"
                                    class="btn-admin btn-accept"
                                    style="font-size: 0.75rem; padding: 5px 10px;">
-                                   ï¿½Y'ï¿½ï¸ Voir
+                                   ️ Voir
                                 </a>
                                 <form method="post" action="{{ path('app_dashboard_forum_comment_delete', {id: comment.id}) }}" onsubmit="return confirm('Attention : supprimer ce commentaire ');">
                                     <input type="hidden" name="_token" value="{{ csrf_token('delete_forum_comment') }}">
-                                    <button class="btn-admin btn-refuse" style="font-size: 0.75rem; padding: 5px 10px;">ï¿½Y-'ï¸ Supprimer</button>
+                                    <button class="btn-admin btn-refuse" style="font-size: 0.75rem; padding: 5px 10px;"> Supprimer</button>
                                 </form>
                             </div>
                         </td>
@@ -1211,7 +1245,7 @@
                 </tbody>
             </table>
             {% else %}
-            <p class="no-users">Aucun commentaire approuvÃ© trouvÃ©.</p>
+            <p class="no-users">Aucun commentaire approuvé trouvé.</p>
             {% endif %}
         </div>
     </div>
@@ -1238,15 +1272,6 @@
                    style="margin-right: 20px; background: #0f6cbf; border: none;">
                     📊 Statistiques
                 </a>
-                <form action="{{ path('app_demande_job_auto_decide_all') }}" method="post" style="display: inline;">
-                    <input type="hidden" name="_token" value="{{ csrf_token('auto_decide_all_candidatures') }}">
-                    <button type="submit"
-                            class="btn-new"
-                            style="background: linear-gradient(135deg, #1f6f4a 0%, #15543a 100%); border-color: #15543a;"
-                            onclick="return confirm('Lancer la décision automatique sur toutes les candidatures ? (Score >= 60: acceptée, sinon refusée)')">
-                        Auto décision IA
-                    </button>
-                </form>
             </div>
             <div style="background: #f1e9db; color: #3d2410; padding: 10px 20px; border-radius: 12px; font-weight: bold;">
                 Total : {{ candidatures|length }} candidatures
@@ -1263,6 +1288,7 @@
                         <th>Poste</th>
                         <th>Salaire</th>
                         <th>Statut</th>
+                        <th>Matching IA</th>
                         <th>CV</th>
                         <th>Actions</th>
                     </tr>
@@ -1289,6 +1315,18 @@
                                 <span class="status-badge status-rejected">Refusée</span>
                             {% else %}
                                 <span class="status-badge status-pending">En attente</span>
+                            {% endif %}
+                        </td>
+                        <td class="matching-wrap">
+                            {% if candidature.matchingScore is not null %}
+                                {% set score = candidature.matchingScore %}
+                                {% set barClass = score >= 70 ? 'matching-high' : (score >= 45 ? 'matching-mid' : 'matching-low') %}
+                                <div class="matching-bar">
+                                    <div class="matching-fill {{ barClass }}" style="width: {{ score }}%;"></div>
+                                </div>
+                                <span class="matching-text">{{ score }}/100</span>
+                            {% else %}
+                                <span style="color: #8d7558; font-size: 0.82rem;">Non calcule</span>
                             {% endif %}
                         </td>
                         <td style="text-align: center;">
@@ -1324,13 +1362,12 @@
                                     </form>
                                 {% endif %}
 
-                                {% if candidature.cvUrl %}
-                                <a href="{{ path('app_demande_job_analyze_cv', {'id': candidature.id}) }}"
-                                   class="btn-admin"
-                                   style="font-size: 0.75rem; padding: 5px 10px; background: linear-gradient(135deg,#234b7a 0%,#1a3658 100%); color: white; border-radius: 8px; text-decoration: none; border: 1px solid #163251;">
-                                    🤖 Analyse CV
-                                </a>
-                                {% endif %}
+                                <form action="{{ path('app_demande_job_refresh_score', {'id': candidature.id}) }}" method="post" style="display: inline;">
+                                    <input type="hidden" name="_token" value="{{ csrf_token('refresh_score' ~ candidature.id) }}">
+                                    <button type="submit" class="btn-admin" style="font-size: 0.75rem; padding: 5px 10px; background: #6b4d2c; color: #fff;">
+                                        IA Score
+                                    </button>
+                                </form>
 
                                 <details style="position: relative;">
                                     <summary class="btn-admin" style="list-style: none; font-size: 0.75rem; padding: 5px 10px; background: #f1e9db; color: #3d2410; border: 1px solid #dbc7a7; border-radius: 8px; cursor: pointer;">
@@ -1359,26 +1396,26 @@
                 </tbody>
             </table>
             {% else %}
-            <p class="no-users">Aucune candidature trouvÃ©e.</p>
+            <p class="no-users">Aucune candidature trouvée.</p>
             {% endif %}
         </div>
     </div>
     {% elseif section == 'sponsor' %}
     <div class="glass-section-card">
-        <h2 class="management-title">ï¿½oï¿½ GÃ©rer les Sponsors</h2>
+        <h2 class="management-title"> Gérer les Sponsors</h2>
 
         <div class="search-sort-container">
             <button onclick="sortSponsorAsc()" class="sort-button-left" style="background: linear-gradient(135deg, #28a745 0%, #1e7e34 100%); border-color: #28a745;">
-                ï¿½Y"^ Tri Croissant
+                 Tri Croissant
             </button>
             <button onclick="sortSponsorDesc()" class="sort-button-left" style="background: linear-gradient(135deg, #fd7e14 0%, #e66a00 100%); border-color: #fd7e14;">
-                ï¿½Y" Tri DÃ©croissant
+                 Tri Décroissant
             </button>
             <button onclick="toggleSearchSponsor()" class="sort-button-left" style="background: linear-gradient(135deg, #17a2b8 0%, #138496 100%); border-color: #17a2b8;">
-                ï¿½Y"ï¿½ Rechercher
+                 Rechercher
             </button>
             <a href="{{ path('app_dashboard', {'section': 'sponsor'}) }}" class="sort-button-left" style="background: linear-gradient(135deg, #6c757d 0%, #5a6268 100%); border-color: #6c757d; text-decoration: none; display: inline-flex; align-items: center;">
-                ï¿½Y"< Voir Liste
+                < Voir Liste
             </a>
             <form method="get" class="search-form" id="sponsor-search-form" style="display: none; margin-left: 10px;">
                 <input type="hidden" name="section" value="sponsor">
@@ -1389,7 +1426,7 @@
 
         <div class="table-header-flex">
             <div>
-                <a href="{{ path('app_sponsor_pdf') }}" class="btn-new" style="margin-right: 20px;">ï¿½Y"" Exporter PDF</a>
+                <a href="{{ path('app_sponsor_pdf') }}" class="btn-new" style="margin-right: 20px;"> Exporter PDF</a>
             </div>
             <div style="background: #f1e9db; color: #3d2410; padding: 10px 20px; border-radius: 12px; font-weight: bold;">
                 Total : {{ sponsors|length }} sponsors
@@ -1414,12 +1451,12 @@
                     <div style="background: #f9f9f9; padding: 12px; border-radius: 8px; margin: 15px 0;">
                         <h4 style="color: var(--marron); margin: 0 0 10px 0; font-size: 1rem;">Dons ({{ sponsor.dons|length }})</h4>
                         {% if sponsor.dons is empty %}
-                            <p style="color: #999; font-size: 0.9rem; margin: 0;">Aucun don trouvÃ©.</p>
+                            <p style="color: #999; font-size: 0.9rem; margin: 0;">Aucun don trouvé.</p>
                         {% else %}
                             {% for don in sponsor.dons %}
                             <div style="background: white; padding: 10px; border-radius: 5px; margin-bottom: 8px; border-left: 3px solid {% if don.status == 'pending' %}#ffc107{% elseif don.status == 'accepted' %}#28a745{% else %}#dc3545{% endif %};">
                                 <div style="font-size: 0.85rem; color: #333;">
-                                    <strong>Montant:</strong> {{ don.montant }} ï¿½,ï¿½ | <strong>Date:</strong> {{ don.dateDon|date('d/m/Y') }}
+                                    <strong>Montant:</strong> {{ don.montant }} DT | <strong>Date:</strong> {{ don.dateDon|date('d/m/Y') }}
                                 </div>
                                 {% if don.objetSponsoring %}
                                     <div style="font-size: 0.85rem; color: #555; margin-top: 3px;">
@@ -1433,13 +1470,13 @@
                                     <form action="{{ path('app_don_accept', {'id': don.id}) }}" method="post" style="flex: 1;">
                                         <input type="hidden" name="_token" value="{{ csrf_token('accept' ~ don.id) }}">
                                         <button type="submit" class="btn-admin btn-accept" style="width: 100%; font-size: 0.75rem; padding: 5px; border: none; cursor: pointer;">
-                                            ï¿½o" Accepter
+                                             Accepter
                                         </button>
                                     </form>
                                     <form action="{{ path('app_don_decline', {'id': don.id}) }}" method="post" style="flex: 1;">
                                         <input type="hidden" name="_token" value="{{ csrf_token('decline' ~ don.id) }}">
                                         <button type="submit" class="btn-admin" style="width: 100%; font-size: 0.75rem; padding: 5px; background: #dc3545; border: none; cursor: pointer; color: white; border-radius: 4px;">
-                                            ï¿½o. Refuser
+                                             Refuser
                                         </button>
                                     </form>
                                 </div>
@@ -1450,14 +1487,14 @@
 
                     <div style="display: flex; gap: 8px;">
                         <a href="{{ path('app_sponsor_show', {'id': sponsor.id}) }}" class="btn-admin btn-accept" style="flex: 1; text-align: center; font-size: 0.8rem; padding: 8px; text-decoration: none;">
-                            ï¿½Y'ï¿½ï¸ Voir
+                            ️ Voir
                         </a>
                     </div>
                 </div>
                 {% endfor %}
             </div>
             {% else %}
-            <p class="no-users">Aucun sponsor trouvÃ©.</p>
+            <p class="no-users">Aucun sponsor trouvé.</p>
             {% endif %}
         </div>
     </div>
@@ -1535,7 +1572,7 @@ function openPostModal(postId) {
     `;
 
     const closeBtn = document.createElement('button');
-    closeBtn.innerHTML = 'ï¿½-';
+    closeBtn.innerHTML = '×';
     closeBtn.style.cssText = `
         position: absolute;
         top: 10px;
@@ -1573,15 +1610,15 @@ function openPostModal(postId) {
 
             modalContent.innerHTML = `
                 <div style="position: relative;">
-                    <button onclick="document.body.removeChild(document.getElementById('post-modal'))" style="position: absolute; top: -10px; right: -10px; background: none; border: none; font-size: 30px; cursor: pointer; color: #666;">ï¿½-</button>
+                    <button onclick="document.body.removeChild(document.getElementById('post-modal'))" style="position: absolute; top: -10px; right: -10px; background: none; border: none; font-size: 30px; cursor: pointer; color: #666;">×</button>
 
                     <div style="display: flex; align-items: center; margin-bottom: 20px;">
                         <div style="width: 50px; height: 50px; background: var(--creme); border-radius: 50%; margin-right: 15px;"></div>
                         <div>
                             <div style="font-weight: bold; color: var(--marron); font-size: 1.1rem;">u/${post.author}</div>
                             <div style="font-size: 0.9rem; color: #777;">
-                                PostÃ© dans <span style="color: var(--creme); font-weight: bold;">${post.community}</span> ï¿½ï¿½
-                                ${post.time_ago} ï¿½ï¿½ ${post.upvotes} points
+                                Posté dans <span style="color: var(--creme); font-weight: bold;">${post.community}</span> •
+                                ${post.time_ago} • ${post.upvotes} points
                             </div>
                         </div>
                     </div>
@@ -1590,11 +1627,11 @@ function openPostModal(postId) {
 
                     <div style="color: #333; line-height: 1.7; font-size: 1.1rem; margin-bottom: 30px;">${post.content}</div>
 
-                    ${post.image  `<div style="margin: 30px 0;"><img src="${post.image}" alt="${post.title}" style="max-width: 100%; border-radius: 10px;"></div>` : ''}
+                    ${post.image ? `<div style="margin: 30px 0;"><img src="${post.image}" alt="${post.title}" style="max-width: 100%; border-radius: 10px;"></div>` : ''}
 
                     <div style="display: flex; gap: 20px; border-top: 1px solid #eee; padding-top: 20px; margin-bottom: 30px;">
-                        <button style="background: none; border: none; cursor: pointer; display: flex; align-items: center; gap: 8px; font-size: 1rem;">ï¿½Y"ï¿½ ${post.upvotes}</button>
-                        <button style="background: none; border: none; cursor: pointer; display: flex; align-items: center; gap: 8px; font-size: 1rem;">ï¿½Y'ï¿½ ${post.comments} commentaires</button>
+                        <button style="background: none; border: none; cursor: pointer; display: flex; align-items: center; gap: 8px; font-size: 1rem;"> ${post.upvotes}</button>
+                        <button style="background: none; border: none; cursor: pointer; display: flex; align-items: center; gap: 8px; font-size: 1rem;">${post.comments} commentaires</button>
                     </div>
 
                     <div style="border-top: 1px solid #eee; padding-top: 20px;">
@@ -1610,8 +1647,8 @@ function openPostModal(postId) {
                                 </div>
                                 <div style="color: #333; line-height: 1.6;">${comment.content}</div>
                                 <div style="display: flex; gap: 15px; margin-top: 15px; font-size: 0.9rem; color: #777;">
-                                    <button style="background: none; border: none; cursor: pointer;">ï¿½Y"ï¿½ ${comment.upvotes}</button>
-                                    <button style="background: none; border: none; cursor: pointer;">ï¿½Y'ï¿½ RÃ©pondre</button>
+                                    <button style="background: none; border: none; cursor: pointer;"> ${comment.upvotes}</button>
+                                    <button style="background: none; border: none; cursor: pointer;">Répondre</button>
                                 </div>
                             </div>
                         `).join('')}
@@ -1799,7 +1836,7 @@ function openCreateAdminModal() {
         <div id="createAdminModal" class="modal-overlay">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h2 class="modal-title">ï¿½Y'' CrÃ©er un nouvel administrateur</h2>
+                    <h2 class="modal-title">Créer un nouvel administrateur</h2>
                     <button class="modal-close" onclick="closeCreateAdminModal()">&times;</button>
                 </div>
 
@@ -1815,36 +1852,36 @@ function openCreateAdminModal() {
                     <div class="form-group">
                         <label for="modal_nom">Nom *</label>
                         <input type="text" id="modal_nom" name="nom" required placeholder="Dupont" minlength="2" maxlength="100">
-                        <div class="form-error" id="nom-error">Le nom doit contenir entre 2 et 100 caractÃ¨res.</div>
+                        <div class="form-error" id="nom-error">Le nom doit contenir entre 2 et 100 caractères.</div>
                     </div>
 
                     <div class="form-group">
-                        <label for="modal_prenom">PrÃ©nom *</label>
+                        <label for="modal_prenom">Prénom *</label>
                         <input type="text" id="modal_prenom" name="prenom" required placeholder="Jean" minlength="2" maxlength="100">
-                        <div class="form-error" id="prenom-error">Le prÃ©nom doit contenir entre 2 et 100 caractÃ¨res.</div>
+                        <div class="form-error" id="prenom-error">Le prénom doit contenir entre 2 et 100 caractères.</div>
                     </div>
 
                     <div class="form-group">
                         <label for="modal_password">Mot de passe *</label>
-                        <input type="password" id="modal_password" name="password" required placeholder="ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½" minlength="8">
-                        <div class="form-error" id="password-error">Le mot de passe doit contenir au moins 8 caractÃ¨res.</div>
+                        <input type="password" id="modal_password" name="password" required placeholder="••••••••" minlength="8">
+                        <div class="form-error" id="password-error">Le mot de passe doit contenir au moins 8 caractères.</div>
                     </div>
 
                     <div class="form-group">
-                        <label for="modal_telephone">TÃ©lÃ©phone *</label>
+                        <label for="modal_telephone">Téléphone *</label>
                         <input type="tel" id="modal_telephone" name="telephone" required placeholder="12345678" pattern="[0-9+\-\s()]{8,20}">
-                        <div class="form-error" id="telephone-error">Veuillez saisir un numÃ©ro de tÃ©lÃ©phone valide.</div>
+                        <div class="form-error" id="telephone-error">Veuillez saisir un numéro de téléphone valide.</div>
                     </div>
 
                     <div class="form-group">
                         <label for="modal_adresse">Adresse</label>
                         <input type="text" id="modal_adresse" name="adresse" placeholder="123 Rue de la Paix" maxlength="100">
-                        <div class="form-error" id="adresse-error">L'adresse ne peut pas dÃ©passer 100 caractÃ¨res.</div>
+                        <div class="form-error" id="adresse-error">L'adresse ne peut pas dépasser 100 caractères.</div>
                     </div>
 
                     <div class="modal-actions">
                         <button type="button" class="btn-modal btn-secondary-modal" onclick="closeCreateAdminModal()">Annuler</button>
-                        <button type="submit" class="btn-modal btn-primary-modal">CrÃ©er Administrateur</button>
+                        <button type="submit" class="btn-modal btn-primary-modal">Créer Administrateur</button>
                     </div>
                 </form>
             </div>
@@ -1894,7 +1931,7 @@ function openCreateAdminModal() {
 
         const submitBtn = form.querySelector('.btn-primary-modal');
         const originalText = submitBtn.textContent;
-        submitBtn.textContent = 'CrÃ©ation en cours...';
+        submitBtn.textContent = 'Création en cours...';
         submitBtn.disabled = true;
 
         setTimeout(() => {
@@ -1957,7 +1994,7 @@ function validateField(field) {
                 errorMessage = 'Le mot de passe est obligatoire.';
             } else if (value.length < 8) {
                 isValid = false;
-                errorMessage = 'Le mot de passe doit contenir au moins 8 caractÃ¨res.';
+                errorMessage = 'Le mot de passe doit contenir au moins 8 caractères.';
             }
             break;
 
@@ -1965,20 +2002,20 @@ function validateField(field) {
             const phoneRegex = /^[0-9+\-\s()]+$/;
             if (!value) {
                 isValid = false;
-                errorMessage = 'Le numÃ©ro de tÃ©lÃ©phone est obligatoire.';
+                errorMessage = 'Le numéro de téléphone est obligatoire.';
             } else if (value.length < 8 || value.length > 20) {
                 isValid = false;
-                errorMessage = 'Le numÃ©ro de tÃ©lÃ©phone doit contenir entre 8 et 20 caractÃ¨res.';
+                errorMessage = 'Le numéro de téléphone doit contenir entre 8 et 20 caractères.';
             } else if (!phoneRegex.test(value)) {
                 isValid = false;
-                errorMessage = 'Le numÃ©ro de tÃ©lÃ©phone n\'est pas valide.';
+                errorMessage = 'Le numéro de téléphone n\'est pas valide.';
             }
             break;
 
         case 'adresse':
             if (value && value.length > 100) {
                 isValid = false;
-                errorMessage = 'L\'adresse ne peut pas dÃ©passer 100 caractÃ¨res.';
+                errorMessage = 'L\'adresse ne peut pas dépasser 100 caractères.';
             }
             break;
     }
@@ -2079,6 +2116,36 @@ function toggleSearchSponsor() {
 <script>
 // ============ EVENT MODAL FUNCTIONS ============
 
+function deleteEvent(eventId, csrfToken) {
+    if (!confirm('Êtes-vous sûr de vouloir supprimer cet événement ?')) {
+        return;
+    }
+
+    const endpointTemplate = '{{ path("app_evenement_delete_ajax", {"id": 0}) }}';
+    const endpoint = endpointTemplate.replace('/0/', '/' + eventId + '/');
+    const body = new URLSearchParams({ _token: csrfToken });
+
+    fetch(endpoint, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8',
+            'X-Requested-With': 'XMLHttpRequest'
+        },
+        body: body.toString()
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data && data.success) {
+            window.location.reload();
+            return;
+        }
+        alert((data && data.message) ? data.message : 'Erreur lors de la suppression de l\'événement.');
+    })
+    .catch(() => {
+        alert('Erreur réseau lors de la suppression de l\'événement.');
+    });
+}
+
 function openEventModal() {
     const modal = document.getElementById('eventModal');
     const content = document.getElementById('eventModalContent');
@@ -2151,7 +2218,7 @@ function initEventForm() {
         
         const formData = new FormData(newForm);
         const isEdit = newForm.id === 'eventEditModalFormElement';
-        const url = isEdit  '/evenement/admin/' + newForm.dataset.eventId + '/edit/submit' : '{{ path("app_evenement_new_submit") }}';
+        const url = isEdit ? ('/evenement/admin/' + newForm.dataset.eventId + '/edit/submit') : '{{ path("app_evenement_new_submit") }}';
         
         console.log('Submitting to:', url);
         
@@ -2167,7 +2234,7 @@ function initEventForm() {
             console.log('Response data:', data);
             if (data.success) {
                 const container = document.getElementById('eventModalContent');
-                container.innerHTML = '<div class="modal-success-message"><div class="modal-success-icon">ï¿½o.</div><h3>' + data.message + '</h3><p>Redirection en cours...</p></div>';
+                container.innerHTML = '<div class="modal-success-message"><div class="modal-success-icon"></div><h3>' + data.message + '</h3><p>Redirection en cours...</p></div>';
                 setTimeout(() => { closeEventModal(); window.location.reload(); }, 1500);
             } else {
                 submitBtn.textContent = originalText;
@@ -2179,11 +2246,11 @@ function initEventForm() {
                     Object.keys(data.errors).forEach(key => {
                         const error = data.errors[key];
                         if (typeof error === 'object' && error.message) {
-                            errorMsg += 'ï¿½ï¿½ ' + error.field + ': ' + error.message + '\n';
+                            errorMsg += '• ' + error.field + ': ' + error.message + '\n';
                         } else if (Array.isArray(error)) {
-                            errorMsg += 'ï¿½ï¿½ ' + key + ': ' + error.join(', ') + '\n';
+                            errorMsg += '• ' + key + ': ' + error.join(', ') + '\n';
                         } else {
-                            errorMsg += 'ï¿½ï¿½ ' + key + ': ' + error + '\n';
+                            errorMsg += '• ' + key + ': ' + error + '\n';
                         }
                     });
                 }
@@ -2269,14 +2336,14 @@ function initProductForm() {
         
         const formData = new FormData(form);
         const isEdit = form.id === 'productEditModalFormElement';
-        const url = isEdit  '/produit/admin/' + form.dataset.productId + '/edit/submit' : '{{ path("app_produit_new_submit") }}';
+        const url = isEdit ? ('/produit/admin/' + form.dataset.productId + '/edit/submit') : '{{ path("app_produit_new_submit") }}';
         
         fetch(url, { method: 'POST', body: formData })
         .then(response => response.json())
         .then(data => {
             if (data.success) {
                 const container = document.getElementById('productModalContent');
-                container.innerHTML = '<div class="modal-success-message"><div class="modal-success-icon">ï¿½o.</div><h3>' + data.message + '</h3><p>Redirection en cours...</p></div>';
+                container.innerHTML = '<div class="modal-success-message"><div class="modal-success-icon"></div><h3>' + data.message + '</h3><p>Redirection en cours...</p></div>';
                 setTimeout(() => { closeProductModal(); window.location.reload(); }, 1500);
             } else {
                 submitBtn.textContent = originalText;
@@ -2301,6 +2368,7 @@ document.addEventListener('keydown', function(e) {
 });
 </script>
 {% endblock %}
+
 
 
 

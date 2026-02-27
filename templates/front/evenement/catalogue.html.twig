@@ -4,7 +4,7 @@
 
 {% block body %}
 <style>
-    /* --- BOUTON MES RÉSERVATIONS --- */
+    /* --- BOUTON MES RESERVATIONS --- */
     .history-container {
         display: flex;
         justify-content: flex-end;
@@ -76,7 +76,7 @@
         font-size: 1.2rem;
     }
 
-    /* --- FILTRES CATÉGORIES --- */
+    /* --- FILTRES CATEGORIES --- */
     .category-nav-pro {
         display: flex;
         justify-content: center;
@@ -125,7 +125,7 @@
         background: var(--marron); color: white;
         border-radius: 50%; width: 60px; height: 60px;
         display: flex; align-items: center; justify-content: center;
-        font-size: 24px; cursor: pointer; z-index: 9999;
+        font-size: 16px; cursor: pointer; z-index: 9999;
         box-shadow: 0 10px 25px rgba(0,0,0,0.3);
         transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
     }
@@ -140,14 +140,14 @@
 
     @keyframes slideUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
 
-    .chatbot-header { 
-        background: var(--marron); color: white; padding: 18px; 
+    .chatbot-header {
+        background: var(--marron); color: white; padding: 18px;
         font-weight: bold; display: flex; justify-content: space-between; align-items: center;
     }
 
-    .chatbot-messages { 
-        flex: 1; padding: 20px; overflow-y: auto; background: #fdfcfb; 
-        display: flex; flex-direction: column; gap: 12px; 
+    .chatbot-messages {
+        flex: 1; padding: 20px; overflow-y: auto; background: #fdfcfb;
+        display: flex; flex-direction: column; gap: 12px;
     }
 
     .chat-input-container { padding: 15px; background: white; border-top: 1px solid #eee; }
@@ -174,23 +174,23 @@
     .bot-msg { align-self: flex-start; background: #fff; color: #444; border: 1px solid #eee; border-bottom-left-radius: 4px; }
 </style>
 
-<h1 class="main-page-title">Événements Culturels</h1>
+<h1 class="main-page-title">Evenements Culturels</h1>
 
 <div class="history-container">
-    <a href="{{ path('app_mes_reservations') }}" class="btn-my-reservations">📋 MES RÉSERVATIONS</a>
+    <a href="{{ path('app_mes_reservations') }}" class="btn-my-reservations">MES RESERVATIONS</a>
 </div>
 
 <div class="filter-wrapper">
     <div class="search-container-pro">
         <form action="{{ path('app_evenement_front') }}" method="get">
-            <input type="text" name="search" class="search-input-pro" placeholder="Rechercher un événement..." value="{{ searchTerm }}">
-            <span class="search-icon-inside">🔍</span>
+            <input type="text" name="search" class="search-input-pro" placeholder="Rechercher un evenement..." value="{{ searchTerm }}">
+            <span class="search-icon-inside">&#128269;</span>
         </form>
     </div>
 
     <div class="category-nav-pro">
         <a href="{{ path('app_evenement_front') }}" class="category-pill {{ currentCategory == 'all' ? 'active' : '' }}">Tous</a>
-        {% for cat in ['Chant', 'Spectacle', 'Théâtre', 'Potterie', 'Art artisanale', 'Danse'] %}
+        {% for cat in ['Chant', 'Spectacle', 'Theatre', 'Potterie', 'Art artisanale', 'Danse'] %}
             <a href="{{ path('app_evenement_front', {'category': cat}) }}" class="category-pill {{ currentCategory == cat ? 'active' : '' }}">{{ cat }}</a>
         {% endfor %}
     </div>
@@ -210,33 +210,33 @@
                     <div style="padding: 20px;">
                         <div style="display: flex; justify-content: space-between; align-items: flex-start;">
                             <small style="color: var(--creme); text-transform: uppercase; font-weight: bold;">{{ evenement.categorie }}</small>
-                            <button class="btn-speech" onclick="lireTexte('Événement : {{ evenement.titre }}. Catégorie : {{ evenement.categorie }}. Lieu : {{ evenement.lieu }}.')">
-                                🔊 ÉCOUTER
+                            <button class="btn-speech" onclick="lireTexte('Evenement : {{ evenement.titre }}. Categorie : {{ evenement.categorie }}. Lieu : {{ evenement.lieu }}.')">
+                                ECOUTER
                             </button>
                         </div>
-                        
+
                         <h3 style="margin: 5px 0; color: var(--marron);">{{ evenement.titre }}</h3>
-                        
+
                         <div style="font-size: 0.85rem; color: #666; margin-bottom: 15px;">
-                            📅 {{ evenement.dateEvenement|date('d/m/Y') }} | 📍 {{ evenement.lieu }} <br>
+                            Date: {{ evenement.dateEvenement|date('d/m/Y') }} | Lieu: {{ evenement.lieu }} <br>
                             {% if places > 10 %}
-                                <span class="stock-badge stock-ok">🎟️ {{ places }} places</span>
+                                <span class="stock-badge stock-ok">{{ places }} places</span>
                             {% elseif places > 0 %}
-                                <span class="stock-badge stock-low">⚠️ {{ places }} places</span>
+                                <span class="stock-badge stock-low">{{ places }} places</span>
                             {% else %}
-                                <span class="stock-badge stock-full">🚫 Complet</span>
+                                <span class="stock-badge stock-full">Complet</span>
                             {% endif %}
                         </div>
-                        
-                        <a href="{{ path('app_evenement_details', {'id': evenement.id}) }}" style="display: block; text-align: center; background: var(--marron); color: white; padding: 12px; border-radius: 12px; text-decoration: none; margin-bottom: 10px; font-weight: bold;">DÉCOUVRIR</a>
-                        
+
+                        <a href="{{ path('app_evenement_details', {'id': evenement.id}) }}" style="display: block; text-align: center; background: var(--marron); color: white; padding: 12px; border-radius: 12px; text-decoration: none; margin-bottom: 10px; font-weight: bold;">DECOUVRIR</a>
+
                         <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
                             {% if places > 0 %}
-                                <a href="{{ path('app_reservation_new', {'id': evenement.id}) }}" style="background: var(--creme); color: var(--marron); text-align: center; padding: 10px; border-radius: 10px; text-decoration: none; font-weight: bold; font-size: 0.8rem;">RÉSERVER</a>
+                                <a href="{{ path('app_reservation_new', {'id': evenement.id}) }}" style="background: var(--creme); color: var(--marron); text-align: center; padding: 10px; border-radius: 10px; text-decoration: none; font-weight: bold; font-size: 0.8rem;">RESERVER</a>
                             {% else %}
                                 <span style="background: #eee; text-align: center; padding: 10px; border-radius: 10px; font-size: 0.8rem; color: #999;">COMPLET</span>
                             {% endif %}
-                            <a href="{{ path('app_don_index') }}" style="background: #8B4513; color: white; text-align: center; padding: 10px; border-radius: 10px; text-decoration: none; font-weight: bold; font-size: 0.8rem;">SPONSOR</a>
+                            <a href="{{ path('app_pack_pricing', {'id': evenement.id}) }}" style="background: #8B4513; color: white; text-align: center; padding: 10px; border-radius: 10px; text-decoration: none; font-weight: bold; font-size: 0.8rem;">SPONSOR</a>
                         </div>
                     </div>
                 </article>
@@ -244,32 +244,32 @@
         </div>
     {% else %}
         <div style="text-align: center; padding: 80px; color: white;">
-            <h2>Aucun résultat trouvé 🎨</h2>
+            <h2>Aucun resultat trouve.</h2>
         </div>
     {% endif %}
 </section>
 
-<div class="chatbot-toggle" onclick="toggleChat()">💬</div>
+<div class="chatbot-toggle" onclick="toggleChat()">AI</div>
 
 <div class="chatbot-box" id="chatbotBox">
     <div class="chatbot-header">
         Assistant Art.TN
         <span onclick="toggleChat()" style="cursor:pointer; font-size: 1.2rem;">&times;</span>
     </div>
-    
+
     <div class="chatbot-messages" id="chatMessages">
         <div class="msg-bubble bot-msg">
-            Bonjour ! Je suis votre guide Art.TN. 😊 <br><br>
+            Bonjour ! Je suis votre guide Art.TN.<br><br>
             Dites-moi ce que vous cherchez : <br>
-            🔹 Une <strong>catégorie</strong> <br>
-            🔹 Une <strong>date</strong> <br>
-            🔹 Un <strong>nom d'événement</strong>.
+            - Une <strong>categorie</strong> <br>
+            - Une <strong>date</strong> <br>
+            - Un <strong>nom d'evenement</strong>.
         </div>
     </div>
-    
+
     <div class="chat-input-container">
         <div class="input-wrapper">
-            <input type="text" id="chatInput" placeholder="Saisissez une catégorie, date ou nom..." autocomplete="off">
+            <input type="text" id="chatInput" placeholder="Saisissez une categorie, date ou nom..." autocomplete="off">
             <button class="send-button" onclick="sendMessage()">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
             </button>

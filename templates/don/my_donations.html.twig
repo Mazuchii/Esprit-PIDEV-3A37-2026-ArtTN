@@ -210,7 +210,7 @@
     <div class="glass-card">
         {% if dons is empty %}
             <div class="empty-message">
-                <div class="empty-icon">💝</div>
+                <div class="empty-icon">�Y'�</div>
                 <p class="empty-text">Vous n'avez pas encore effectué de donation.</p>
                 <a href="{{ path('app_don_new') }}" class="btn-back">Faire une donation</a>
             </div>
@@ -229,17 +229,17 @@
                     </div>
                     
                     <div class="donation-amount">
-                        {{ don.montant }} €
+                        {{ don.montant }} �,�
                     </div>
 
                     <div class="donation-actions">
                         <a href="{{ path('app_don_edit', {'id': don.id}) }}" class="btn-action btn-edit">
-                            ✏️ Modifier
+                            �o�️ Modifier
                         </a>
-                        <form method="post" action="{{ path('app_don_delete', {'id': don.id}) }}" onsubmit="return confirm('Êtes-vous sûr de vouloir supprimer cette donation ?');" style="display: inline;">
+                        <form method="post" action="{{ path('app_don_delete', {'id': don.id}) }}" onsubmit="return confirm('�Stes-vous sûr de vouloir supprimer cette donation ?');" style="display: inline;">
                             <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ don.id) }}">
                             <button type="submit" class="btn-action btn-delete">
-                                🗑️ Supprimer
+                                �Y-'️ Supprimer
                             </button>
                         </form>
                     </div>
@@ -253,14 +253,14 @@
                     {% for don in dons %}
                         {% set total = total + don.montant %}
                     {% endfor %}
-                    {{ total }} €
+                    {{ total }} �,�
                 </p>
             </div>
         {% endif %}
     </div>
 
     <div style="text-align: center;">
-        <a href="{{ path('app_don_index') }}" class="btn-back">← Back</a>
+        <a href="{{ path('app_don_index') }}" class="btn-back">�?� Back</a>
     </div>
 </div>
 

@@ -117,7 +117,7 @@
 </style>
 
 <div class="glass-panel">
-    <a href="{{ path('app_evenement_front') }}" style="color:white; opacity:0.6; text-decoration:none;">← RETOUR</a>
+    <a href="{{ path('app_evenement_front') }}" style="color:white; opacity:0.6; text-decoration:none;">�?� RETOUR</a>
     
     <h1 class="display-title">Mes Réservations</h1>
 
@@ -125,8 +125,8 @@
         {% if reservations|length > 0 %}
             <a href="{{ path('app_reservation_delete_all_history') }}" 
                class="btn-delete-history" 
-               onclick="return confirm('Êtes-vous sûr de vouloir supprimer tout l\'historique de vos réservations ?')">
-                🗑️ Supprimer l'historique
+               onclick="return confirm('�Stes-vous sûr de vouloir supprimer tout l\'historique de vos réservations ?')">
+                �Y-'️ Supprimer l'historique
             </a>
         {% endif %}
     </div>
@@ -135,13 +135,13 @@
         <div class="reservation-ticket">
             <div class="ticket-info">
                 <span class="status-indicator" style="color: {{ res.statut == 'acceptée' ? '#2ecc71' : '#f1c40f' }}">
-                    ● {{ res.statut|upper }}
+                    �-� {{ res.statut|upper }}
                 </span>
                 <h3 style="margin:0; font-size: 1.8rem;">{{ res.evenement.titre }}</h3>
-                <p style="opacity:0.8; margin: 10px 0;">📍 {{ res.evenement.lieu }}</p>
+                <p style="opacity:0.8; margin: 10px 0;">�Y"� {{ res.evenement.lieu }}</p>
                 
                 <div style="margin-top: 15px;">
-                    <span style="color: var(--gold);">👥 {{ res.nbPlaces }} Places :</span>
+                    <span style="color: var(--gold);">�Y'� {{ res.nbPlaces }} Places :</span>
                     {% for siege in res.siegesSelectionnes %}
                         <span class="seat-badge">{{ siege.reference }}</span>
                     {% endfor %}
@@ -156,7 +156,7 @@
                        class="btn-annuler-red" onclick="return confirm('Annuler ?')">Annuler</a>
                 {% elseif res.statut == 'acceptée' %}
                     <a href="{{ path('app_reservation_pdf', {id: res.id}) }}" class="btn-pdf" target="_blank">
-                        <span>📥</span> PDF
+                        <span>�Y"�</span> PDF
                     </a>
                 {% endif %}
             </div>

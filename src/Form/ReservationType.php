@@ -33,7 +33,7 @@ class ReservationType extends AbstractType
                         'maxMessage' => 'Le nom ne peut pas dépasser 100 caractères.'
                     ]),
                     new Regex([
-                        'pattern' => '/^[a-zA-ZÀ-ÿ\s\'-]+$/',
+                        'pattern' => '/^[a-zA-Z�?-ÿ\s\'-]+$/',
                         'message' => 'Le nom ne peut contenir que des lettres, espaces, apostrophes et tirets.'
                     ])
                 ]
@@ -49,7 +49,7 @@ class ReservationType extends AbstractType
                         'maxMessage' => 'Le prénom ne peut pas dépasser 100 caractères.'
                     ]),
                     new Regex([
-                        'pattern' => '/^[a-zA-ZÀ-ÿ\s\'-]+$/',
+                        'pattern' => '/^[a-zA-Z�?-ÿ\s\'-]+$/',
                         'message' => 'Le prénom ne peut contenir que des lettres, espaces, apostrophes et tirets.'
                     ])
                 ]

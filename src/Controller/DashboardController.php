@@ -217,6 +217,7 @@ class DashboardController extends AbstractController
                        ->setParameter('search', '%' . $sponsorSearch . '%');
             }
             $sponsors = $qbSpons->getQuery()->getResult();
+
             $data['sponsors'] = $sponsors;
             $data['sponsor_search'] = $sponsorSearch;
         }

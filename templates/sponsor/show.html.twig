@@ -40,7 +40,7 @@
                     <ul>
                         {% for don in sponsor.dons %}
                         <li>
-                            <strong>{{ don.montant }} €</strong> - {{ don.dateDon|date('d/m/Y') }}
+                            <strong>{{ don.montant }} �,�</strong> - {{ don.dateDon|date('d/m/Y') }}
                             {% if don.objetSponsoring %} - {{ don.objetSponsoring }}{% endif %}
                         </li>
                         {% endfor %}

@@ -35,6 +35,12 @@ class DemandeJob
     #[ORM\Column(type: 'datetime', nullable: true)]
     private ?\DateTimeInterface $rdvDate = null;
 
+    #[ORM\Column(nullable: true)]
+    private ?int $matchingScore = null;
+
+    #[ORM\Column(type: 'datetime_immutable', nullable: true)]
+    private ?\DateTimeImmutable $matchingUpdatedAt = null;
+
     #[ORM\ManyToOne(targetEntity: OfferJob::class, inversedBy: 'demandeJobs')]
     #[Assert\NotNull]
     private ?OfferJob $offre = null;
@@ -107,6 +113,28 @@ class DemandeJob
     public function setStatus(string $status): static
     {
         $this->status = $status;
+        return $this;
+    }
+
+    public function getMatchingScore(): ?int
+    {
+        return $this->matchingScore;
+    }
+
+    public function setMatchingScore(?int $matchingScore): static
+    {
+        $this->matchingScore = $matchingScore;
+        return $this;
+    }
+
+    public function getMatchingUpdatedAt(): ?\DateTimeImmutable
+    {
+        return $this->matchingUpdatedAt;
+    }
+
+    public function setMatchingUpdatedAt(?\DateTimeImmutable $matchingUpdatedAt): static
+    {
+        $this->matchingUpdatedAt = $matchingUpdatedAt;
         return $this;
     }
 

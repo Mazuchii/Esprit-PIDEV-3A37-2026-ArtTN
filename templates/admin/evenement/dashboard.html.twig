@@ -1,6 +1,6 @@
 {% extends 'admin_base.html.twig' %}
 
-{% block title %}Dashboard IA - Gestion des Événements{% endblock %}
+{% block title %}Dashboard IA - Gestion des �?vénements{% endblock %}
 
 {% block body %}
 <style>
@@ -270,14 +270,14 @@
 <div class="admin-table-container">
     <div class="dashboard-header">
         <div>
-            <h1>🤖 Dashboard Prédiction IA</h1>
-            <p style="color: #8d7558; margin-top: 5px;">Analyse智能 des événements avec prédiction de succès</p>
+            <h1>�Y�- Dashboard Prédiction IA</h1>
+            <p style="color: #8d7558; margin-top: 5px;">Analyse�T��f� des événements avec prédiction de succès</p>
         </div>
-<a href="{{ path('app_dashboard', {'section': 'events'}) }}" class="btn-back">← Retour à la liste</a>
+<a href="{{ path('app_dashboard', {'section': 'events'}) }}" class="btn-back">�?� Retour à la liste</a>
     </div>
 
     {# Statistiques des Réservations #}
-    <h3 style="color: #3d2410; margin-bottom: 15px;">📊 Statistiques des Réservations</h3>
+    <h3 style="color: #3d2410; margin-bottom: 15px;">�Y"S Statistiques des Réservations</h3>
     <div class="reservation-stats">
         <div class="res-stat-card res-stat-total">
             <div class="res-stat-value">{{ reservationStats.total }}</div>
@@ -297,10 +297,10 @@
         </div>
     </div>
 
-    {# Statistiques des Événements #}
+    {# Statistiques des �?vénements #}
     <div class="stats-cards">
         <div class="stat-card">
-            <h3>Total Événements</h3>
+            <h3>Total �?vénements</h3>
             <div class="number">{{ total_evenements }}</div>
         </div>
         <div class="stat-card" style="background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);">
@@ -315,7 +315,7 @@
 
    
     {# Liste des événements avec IA #}
-    <h3 style="color: #3d2410; margin-bottom: 15px;">🎯 Prédictions par Événement</h3>
+    <h3 style="color: #3d2410; margin-bottom: 15px;">�YZ� Prédictions par �?vénement</h3>
     {% for stat in stats %}
     <div class="event-card">
         <div class="event-header">
@@ -355,7 +355,7 @@
 
         <div class="ai-prediction">
             <div class="ai-prediction-header">
-                <span>🤖 Analyse IA</span>
+                <span>�Y�- Analyse IA</span>
             </div>
             <div style="background: rgba(255,255,255,0.2); padding: 12px; border-radius: 8px; margin-top: 10px; font-style: italic;">
                 {{ stat.recommandation }}

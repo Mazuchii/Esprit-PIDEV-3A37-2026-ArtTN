@@ -4,7 +4,7 @@
 
 {% block body %}
 <style>
-    /* ===== STYLES GÉNÉRAUX ===== */
+    /* ===== STYLES G�?N�?RAUX ===== */
     * {
         margin: 0;
         padding: 0;
@@ -74,7 +74,7 @@
         transition: all 0.3s ease;
     }
 
-    /* ===== EN-TÊTE ===== */
+    /* ===== EN-T�STE ===== */
     .stats-header {
         margin-bottom: 30px;
     }
@@ -400,7 +400,7 @@
 <div class="sidebar">
     <ul class="sidebar-menu">
         <li><a href="{{ path('app_dashboard', {'section': 'users'}) }}"><i class="fas fa-users"></i> Gestion des Utilisateurs</a></li>
-        <li><a href="{{ path('app_dashboard', {'section': 'events'}) }}"><i class="fas fa-calendar-alt"></i> Événements et Réservations</a></li>
+        <li><a href="{{ path('app_dashboard', {'section': 'events'}) }}"><i class="fas fa-calendar-alt"></i> �?vénements et Réservations</a></li>
         <li><a href="{{ path('app_dashboard', {'section': 'produit'}) }}"><i class="fas fa-box"></i> Gestion des Produits</a></li>
         <li><a href="{{ path('app_dashboard', {'section': 'forum'}) }}"><i class="fas fa-comments"></i> Gestion du Forum</a></li>
         <li><a href="{{ path('app_dashboard', {'section': 'candidatures'}) }}"><i class="fas fa-briefcase"></i> Gestion des Candidatures</a></li>
@@ -412,7 +412,7 @@
 <!-- Contenu principal -->
 <div class="stats-container">
     <div class="stats-header">
-        <h1>📊 Statistiques Art.tn</h1>
+        <h1>�Y"S Statistiques Art.tn</h1>
         <p>Analyse démographique des utilisateurs</p>
     </div>
 
@@ -431,7 +431,7 @@
         
         <div class="stat-card average-age">
             <div class="stat-value">{{ average_age }}</div>
-            <div class="stat-label">Âge moyen</div>
+            <div class="stat-label">�,ge moyen</div>
             <div class="stat-sub">({{ users_with_age }} utilisateurs)</div>
         </div>
         
@@ -444,7 +444,7 @@
     <div class="charts-grid">
         <!-- Répartition par âge -->
         <div class="chart-card">
-            <h2 class="chart-title">📈 Âge des utilisateurs</h2>
+            <h2 class="chart-title">�Y"^ �,ge des utilisateurs</h2>
             
             <table class="stats-table">
                 <thead>
@@ -476,7 +476,7 @@
 
         <!-- Répartition par lieu -->
         <div class="chart-card">
-            <h2 class="chart-title">📍 Localisation</h2>
+            <h2 class="chart-title">�Y"� Localisation</h2>
             
             {% if location_stats is empty %}
                 <p class="empty-message">Aucune donnée disponible</p>

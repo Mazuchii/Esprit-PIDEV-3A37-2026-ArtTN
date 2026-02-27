@@ -45,13 +45,13 @@ class DemandeJobType extends AbstractType
             ->add('lettre_motivation', TextareaType::class, [
                 'label' => 'Lettre de motivation',
                 'required' => false,
-                'attr' => ['rows' => 5, 'placeholder' => 'DÃ©crivez votre motivation...'],
+                'attr' => ['rows' => 5, 'placeholder' => 'D�f©crivez votre motivation...'],
             ])
             ->add('offre', EntityType::class, [
                 'class' => OfferJob::class,
                 'choice_label' => 'titre',
-                'label' => 'Poste visÃ©',
-                'placeholder' => 'SÃ©lectionnez un poste',
+                'label' => 'Poste vis�f©',
+                'placeholder' => 'S�f©lectionnez un poste',
             ])
         ;
     }

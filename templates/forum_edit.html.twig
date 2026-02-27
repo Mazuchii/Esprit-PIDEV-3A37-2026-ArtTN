@@ -7,7 +7,7 @@
     <ul class="nav-links">
         <li><a href="{{ path('app_home') }}">Accueil</a></li>
         <li><a href="{{ path('produits_front') }}">Produits</a></li>
-        <li><a href="{{ path('app_evenement_front') }}">ÉVÉNEMENTS</a></li>
+        <li><a href="{{ path('app_evenement_front') }}">�?V�?NEMENTS</a></li>
         <li><a href="{{ path('app_forum') }}">Forum</a></li>
         <li><a href="#">Offre d'emploi</a></li>
         {% if app.user %}
@@ -63,14 +63,14 @@
     <!-- Retour au post -->
     <div style="margin-bottom: 20px;">
         <a href="{{ path('app_forum_post', {'id': post.id}) }}" style="color: var(--marron); text-decoration: none; display: flex; align-items: center; gap: 5px;">
-            ← Retour au post
+            �?� Retour au post
         </a>
     </div>
 
     <!-- Formulaire de modification -->
     <div style="background: white; border-radius: 10px; padding: 25px;">
         <h1 style="color: var(--marron); margin-top: 0; margin-bottom: 20px; font-size: 1.5rem;">
-            ✏️ Modifier le post
+            �o�️ Modifier le post
         </h1>
 
         {{ form_start(form) }}
@@ -106,7 +106,7 @@
             <div style="display: flex; gap: 15px; justify-content: space-between; align-items: center;">
                 <button type="button" onclick="deletePost()"
                         style="padding: 10px 20px; background: #dc3545; color: white; border: none; border-radius: 20px; font-weight: bold; cursor: pointer;">
-                    🗑️ Supprimer le post
+                    �Y-'️ Supprimer le post
                 </button>
                 <div style="display: flex; gap: 15px;">
                     <a href="{{ path('app_forum_post', {'id': post.id}) }}"
@@ -126,7 +126,7 @@
 
 <script>
 function deletePost() {
-    showDeleteConfirm('Êtes-vous sûr de vouloir supprimer ce post ? Cette action est irréversible.').then((result) => {
+    showDeleteConfirm('�Stes-vous sûr de vouloir supprimer ce post ? Cette action est irréversible.').then((result) => {
         if (result.isConfirmed) {
             fetch('{{ path('app_forum_post_delete', {'id': post.id}) }}', {
                 method: 'POST',
