@@ -599,12 +599,8 @@ class ProduitController extends AbstractController
                 $entityManager->persist($newCart);
                 $entityManager->flush();
 
-// If payment URL exists, redirect to payment
-                if ($paymentUrl) {
-                    return $this->redirect($paymentUrl);
-                }
-
                 // Stay on cart page to show success message
+                // The payment link has been sent via email
                 return $this->redirectToRoute('app_produit_cart');
             } else {
                 $this->addFlash('error', 'Votre panier est vide.');
