@@ -1,0 +1,233 @@
+<style>
+    .modal-product-form-container {
+        padding: 20px;
+    }
+    
+    .modal-product-title {
+        font-family: 'Playfair Display', serif;
+        font-size: 1.5rem;
+        color: var(--marron);
+        margin-bottom: 25px;
+        border-bottom: 2px solid var(--creme);
+        display: inline-block;
+        text-align: center;
+        width: 100%;
+    }
+    
+    .modal-form-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 20px;
+    }
+    
+    .modal-full-width {
+        grid-column: span 2;
+    }
+    
+    .modal-field-group {
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+        margin-bottom: 15px;
+    }
+    
+    .modal-field-group label {
+        font-weight: 700;
+        color: var(--marron);
+        font-size: 0.8rem;
+        text-transform: uppercase;
+    }
+    
+    .modal-field-group input,
+    .modal-field-group select,
+    .modal-field-group textarea {
+        padding: 12px;
+        border: 1px solid var(--beige);
+        border-radius: 8px;
+        background: rgba(255,255,255,0.9);
+        width: 100%;
+        box-sizing: border-box;
+        font-size: 1rem;
+    }
+    
+    .modal-field-group input:focus,
+    .modal-field-group select:focus,
+    .modal-field-group textarea:focus {
+        outline: none;
+        border-color: var(--marron);
+        box-shadow: 0 0 0 3px rgba(79, 46, 20, 0.1);
+    }
+    
+    .modal-field-error {
+        color: #d9534f;
+        font-size: 0.75rem;
+        font-weight: bold;
+        margin-top: 2px;
+    }
+    
+    .modal-alert-error {
+        background: #f8d7da;
+        color: #721c24;
+        padding: 15px;
+        border-radius: 10px;
+        border: 1px solid #f5c6cb;
+        margin-bottom: 20px;
+    }
+    
+    .modal-form-actions {
+        display: flex;
+        justify-content: space-between;
+        gap: 15px;
+        margin-top: 25px;
+        padding-top: 20px;
+        border-top: 1px solid var(--beige);
+    }
+    
+    .modal-btn-submit {
+        background: linear-gradient(135deg, var(--marron) 0%, #3D2210 100%);
+        color: white;
+        border: none;
+        padding: 15px 40px;
+        font-weight: 800;
+        text-transform: uppercase;
+        cursor: pointer;
+        transition: 0.3s;
+        border-radius: 10px;
+        flex: 1;
+    }
+    
+    .modal-btn-submit:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(79, 46, 20, 0.3);
+    }
+    
+    .modal-btn-cancel {
+        background: #6c757d;
+        color: white;
+        border: none;
+        padding: 15px 30px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: 0.3s;
+        border-radius: 10px;
+    }
+    
+    .modal-btn-cancel:hover {
+        background: #5a6268;
+        transform: translateY(-2px);
+    }
+    
+    .modal-loading {
+        text-align: center;
+        padding: 50px;
+    }
+    
+    .modal-spinner {
+        border: 4px solid #f3f3f3;
+        border-top: 4px solid var(--marron);
+        border-radius: 50%;
+        width: 40px;
+        height: 40px;
+        animation: spin 1s linear infinite;
+        margin: 0 auto 20px;
+    }
+    
+    @keyframes spin {
+        0% { transform: rotate(0deg); }
+        100% { transform: rotate(360deg); }
+    }
+    
+    .modal-success-message {
+        background: #d4edda;
+        color: #155724;
+        padding: 20px;
+        border-radius: 10px;
+        border: 1px solid #c3e6cb;
+        text-align: center;
+    }
+    
+    .modal-success-icon {
+        font-size: 3rem;
+        margin-bottom: 10px;
+    }
+    
+    @media (max-width: 600px) {
+        .modal-form-grid {
+            grid-template-columns: 1fr;
+        }
+        
+        .modal-full-width {
+            grid-column: span 1;
+        }
+        
+        .modal-form-actions {
+            flex-direction: column;
+        }
+    }
+</style>
+
+<div class="modal-product-form-container" id="productModalForm">
+    {% if modal_type == 'new' %}
+        <h2 class="modal-product-title">�YZ� Créer un Nouveau Produit</h2>
+    {% else %}
+        <h2 class="modal-product-title">�o�️ Modifier le Produit</h2>
+    {% endif %}
+    
+    {# Form start #}
+    {{ form_start(form, {
+        'attr': {
+            'id': modal_type == 'edit' ? 'productEditModalFormElement' : 'productModalFormElement',
+            'data-product-id': modal_type == 'edit' ? produit.id : '',
+            'enctype': 'multipart/form-data',
+            'novalidate': 'novalidate'
+        }
+    }) }}
+    
+    {# Global errors #}
+    {% if not form.vars.valid %}
+        <div class="modal-alert-error">
+            <strong>Attention :</strong> Le formulaire contient des erreurs qui empêchent l'enregistrement.
+        </div>
+    {% endif %}
+    
+    <div class="modal-form-grid">
+        <div class="modal-field-group">
+            {{ form_label(form.nom) }}
+            {{ form_widget(form.nom) }}
+            <div class="modal-field-error">{{ form_errors(form.nom) }}</div>
+        </div>
+        
+        <div class="modal-field-group">
+            {{ form_label(form.prix) }}
+            {{ form_widget(form.prix) }}
+            <div class="modal-field-error">{{ form_errors(form.prix) }}</div>
+        </div>
+        
+        <div class="modal-field-group modal-full-width">
+            {{ form_label(form.description) }}
+            {{ form_widget(form.description, {'attr': {'rows': 4}}) }}
+            <div class="modal-field-error">{{ form_errors(form.description) }}</div>
+        </div>
+        
+        <div class="modal-field-group modal-full-width">
+            {{ form_label(form.image) }}
+            {{ form_widget(form.image) }}
+            <div class="modal-field-error">{{ form_errors(form.image) }}</div>
+        </div>
+    </div>
+    
+    <div class="modal-form-actions">
+        <button type="button" class="modal-btn-cancel" onclick="{% if modal_type == 'edit' %}closeProductModal(){% else %}closeProductModal(){% endif %}">Annuler</button>
+        <button type="submit" class="modal-btn-submit" id="productSubmitBtn">
+            {% if modal_type == 'new' %}
+                Créer le Produit
+            {% else %}
+                Enregistrer les Modifications
+            {% endif %}
+        </button>
+    </div>
+    
+    {# CSRF token and other hidden fields #}
+    {{ form_rest(form) }}
+    {{ form_end(form) }}
+</div>

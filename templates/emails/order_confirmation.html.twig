@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Confirmation de Commande - Art.tn</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f5f5f5;
+            margin: 0;
+            padding: 0;
+        }
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            background-color: #ffffff;
+        }
+        .header {
+            background: linear-gradient(135deg, #3d2410 0%, #5a3a1a 100%);
+            padding: 30px;
+            text-align: center;
+        }
+        .header h1 {
+            color: #ffffff;
+            margin: 0;
+            font-size: 28px;
+        }
+        .content {
+            padding: 30px;
+        }
+        .order-info {
+            background-color: #f9f9f9;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        .order-info h2 {
+            color: #3d2410;
+            margin-top: 0;
+            font-size: 20px;
+        }
+        .order-number {
+            font-size: 18px;
+            font-weight: bold;
+            color: #333;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        th {
+            background-color: #3d2410;
+            color: white;
+            padding: 12px;
+            text-align: left;
+        }
+        td {
+            padding: 12px;
+            border-bottom: 1px solid #eee;
+        }
+        tr:last-child td {
+            border-bottom: none;
+        }
+        .total-row {
+            font-weight: bold;
+            background-color: #f5f5f5;
+        }
+        .payment-button {
+            display: block;
+            width: 100%;
+            max-width: 300px;
+            margin: 30px auto;
+            padding: 15px 30px;
+            background: linear-gradient(135deg, #6351ce 0%, #7c3aed 100%);
+            color: white;
+            text-align: center;
+            text-decoration: none;
+            border-radius: 50px;
+            font-size: 18px;
+            font-weight: bold;
+        }
+        .payment-button:hover {
+            background: linear-gradient(135deg, #7c3aed 0%, #6351ce 100%);
+        }
+        .footer {
+            background-color: #f5f5f5;
+            padding: 20px;
+            text-align: center;
+            color: #666;
+            font-size: 14px;
+        }
+        .warning {
+            background-color: #fff3cd;
+            border: 1px solid #ffc107;
+            border-radius: 4px;
+            padding: 15px;
+            margin-top: 20px;
+            color: #856404;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎨 Art.tn - Confirmation de Commande</h1>
+        </div>
+        
+        <div class="content">
+            <p>Bonjour <strong>{{ user.nom }}</strong>,</p>
+            
+            <p>Nous vous remercions pour votre commande ! Voici le récapitulatif :</p>
+            
+            <div class="order-info">
+                <h2>Détails de la Commande</h2>
+                <p><strong>Numéro de commande :</strong> <span class="order-number">{{ orderNumber }}</span></p>
+                <p><strong>Date :</strong> {{ "now"|date("d/m/Y à H:i") }}</p>
+            </div>
+            
+            <table>
+                <thead>
+                    <tr>
+                        <th>Produit</th>
+                        <th>Quantité</th>
+                        <th>Prix</th>
+                        <th>Total</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in items %}
+                    <tr>
+                        <td>{{ item.name }}</td>
+                        <td>{{ item.quantity }}</td>
+                        <td>{{ item.price|number_format(2, ',', ' ') }} TND</td>
+                        <td>{{ (item.price * item.quantity)|number_format(2, ',', ' ') }} TND</td>
+                    </tr>
+                    {% endfor %}
+                    <tr class="total-row">
+                        <td colspan="3" style="text-align: right;"><strong>Total à payer :</strong></td>
+                        <td><strong>{{ total|number_format(2, ',', ' ') }} TND</strong></td>
+                    </tr>
+                </tbody>
+            </table>
+            
+            {% if paymentUrl %}
+            <div style="text-align: center; margin-top: 30px;">
+                <p>Cliquez sur le bouton ci-dessous pour procéder au paiement :</p>
+                <a href="{{ paymentUrl }}" class="payment-button">
+                    💳 Payer {{ total|number_format(2, ',', ' ') }} TND
+                </a>
+                <p style="margin-top: 15px; font-size: 12px; color: #666;">
+                    Ou copiez ce lien : {{ paymentUrl }}
+                </p>
+            </div>
+            
+            <div class="warning">
+                ⚠️ <strong>Important :</strong> Ce lien de paiement expire dans 24 heures. Veuillez procéder au paiement dans les meilleurs délais.
+            </div>
+            {% endif %}
+            
+            <div style="margin-top: 30px;">
+                <h3>Informations importantes :</h3>
+                <ul>
+                    <li>Le paiement est sécurisé par Stripe</li>
+                    <li>Vous recevrez une confirmation par email après le paiement</li>
+                    <li>Pour toute question, contactez-nous à support@art.tn</li>
+                </ul>
+            </div>
+        </div>
+        
+        <div class="footer">
+            <p>© 2024 Art.tn - Votre galerie d'art en ligne</p>
+            <p>Cet email a été envoyé à {{ user.email }}</p>
+        </div>
+    </div>
+</body>
+</html>

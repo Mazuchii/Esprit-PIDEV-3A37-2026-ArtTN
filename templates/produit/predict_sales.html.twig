@@ -1,0 +1,304 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Prédiction des Ventes - {{ produit.nom }}{% endblock %}
+
+{% block body %}
+
+<!-- Sidebar -->
+<div class="sidebar">
+    <ul class="sidebar-menu">
+        <li><a href="{{ path('app_dashboard', {'section': 'users'}) }}" class="{% if 'users' == 'users' %}active{% endif %}"><i class="fas fa-users"></i> Gestion des Utilisateurs</a></li>
+        <li><a href="{{ path('app_dashboard', {'section': 'events'}) }}" class="{% if 'events' == 'events' %}active{% endif %}"><i class="fas fa-calendar-alt"></i> Gestion des �?vénements et Réservations</a></li>
+        <li><a href="{{ path('app_dashboard', {'section': 'produit'}) }}" class="{% if 'produit' == 'produit' %}active{% endif %}"><i class="fas fa-box"></i> Gestion des Produits</a></li>
+        <li><a href="{{ path('app_dashboard', {'section': 'forum'}) }}" class="{% if 'forum' == 'forum' %}active{% endif %}"><i class="fas fa-comments"></i> Gestion du Forum</a></li>
+        <li><a href="{{ path('app_dashboard', {'section': 'candidatures'}) }}" class="{% if 'candidatures' == 'candidatures' %}active{% endif %}"><i class="fas fa-briefcase"></i> Gestion des Candidatures</a></li>
+        <li><a href="{{ path('app_dashboard', {'section': 'sponsor'}) }}" class="{% if 'sponsor' == 'sponsor' %}active{% endif %}"><i class="fas fa-handshake"></i> Gestion de Sponsor</a></li>
+        <li>
+    <a href="{{ path('app_dashboard_fraud') }}" class="{% if 'fraud' == 'fraud' %}active{% endif %}">
+        <i class="fas fa-shield-alt"></i> �Y>�️ Comptes frauduleux
+    </a>
+</li>
+    </ul>
+</div>
+
+<!-- Custom Navbar -->
+<nav class="dashboard-navbar">
+    <a href="/" class="nav-logo">Art<span>.tn</span></a>
+    <ul class="dashboard-nav-links">
+        {% if app.user %}
+            <li><span class="nav-link">Bienvenue, {{ app.user.prenom }}</span></li>
+            <li><a href="{{ path('app_dashboard_create_admin') }}" title="Créer un administrateur"><i class="fas fa-user-plus"></i></a></li>
+            <li><a href="{{ path('app_profile') }}" title="Modifier le profil"><i class="fas fa-user-edit"></i></a></li>
+            <li><a href="{{ path('app_logout') }}" title="Se déconnecter"><i class="fas fa-sign-out-alt"></i></a></li>
+        {% endif %}
+    </ul>
+</nav>
+
+<style>
+/* Sidebar Styles */
+.sidebar {
+    position: fixed;
+    left: 0;
+    top: 80px; /* Below navbar */
+    height: calc(100vh - 80px);
+    width: 250px;
+    background: linear-gradient(135deg, var(--marron) 0%, #3D2210 100%);
+    color: white;
+    padding: 20px 0;
+    box-shadow: 2px 0 10px rgba(0,0,0,0.1);
+    z-index: 999;
+}
+
+.sidebar-menu {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.sidebar-menu li {
+    margin: 10px 0;
+}
+
+.sidebar-menu a {
+    display: block;
+    padding: 15px 25px;
+    color: white;
+    text-decoration: none;
+    font-size: 1rem;
+    font-weight: 600;
+    transition: all 0.3s ease;
+    border-left: 4px solid transparent;
+}
+
+.sidebar-menu a:hover, .sidebar-menu a.active {
+    background: rgba(255, 255, 255, 0.1);
+    border-left-color: var(--creme);
+    color: var(--creme);
+}
+
+.sidebar-menu a i {
+    margin-right: 10px;
+    font-size: 1.2rem;
+}
+
+/* Custom Navbar for Dashboard */
+.dashboard-navbar {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    height: 80px;
+    background: white;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0 5%;
+    box-shadow: 0 2px 15px rgba(0,0,0,0.1);
+    z-index: 1000;
+}
+
+.dashboard-nav-links {
+    display: flex; gap: 30px; list-style: none; margin: 0; padding: 0; align-items: center;
+}
+
+.dashboard-nav-links a {
+    text-decoration: none; color: var(--marron);
+    font-size: 0.9rem; font-weight: 600;
+}
+
+.dashboard-nav-links a i {
+    font-size: 1.2rem;
+    margin-right: 5px;
+}
+
+.dashboard-nav-links .nav-link {
+    color: var(--marron);
+    font-size: 0.9rem; font-weight: 600;
+}
+
+/* Main Content Adjustment */
+.dashboard-container {
+    margin-left: 250px; /* Sidebar width */
+    margin-top: 80px;
+    padding: 20px;
+}
+
+.prediction-container {
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 20px;
+    background: white;
+    border-radius: 10px;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+}
+
+.prediction-header {
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+.prediction-header h1 {
+    color: var(--marron);
+    font-family: 'Playfair Display', serif;
+    font-size: 2.5rem;
+    margin-bottom: 10px;
+}
+
+.product-info {
+    background: #f8f9fa;
+    padding: 20px;
+    border-radius: 8px;
+    margin-bottom: 30px;
+}
+
+.product-info h3 {
+    color: var(--marron);
+    margin-bottom: 15px;
+}
+
+.prediction-result {
+    background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+    color: white;
+    padding: 30px;
+    border-radius: 10px;
+    text-align: center;
+    margin-bottom: 20px;
+}
+
+.prediction-result.success {
+    background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+}
+
+.prediction-result.error {
+    background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 100%);
+    color: #721c24;
+}
+
+.prediction-metrics {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 20px;
+    margin-top: 20px;
+}
+
+.metric-card {
+    background: white;
+    padding: 20px;
+    border-radius: 8px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    text-align: center;
+}
+
+.metric-card h4 {
+    color: var(--marron);
+    margin-bottom: 10px;
+    font-size: 1.1rem;
+}
+
+.metric-value {
+    font-size: 2rem;
+    font-weight: bold;
+    color: #28a745;
+}
+
+.btn-back {
+    display: inline-block;
+    padding: 12px 25px;
+    background: var(--marron);
+    color: white;
+    text-decoration: none;
+    border-radius: 5px;
+    margin-top: 20px;
+    transition: background 0.3s;
+}
+
+.btn-back:hover {
+    background: #5d3a1a;
+}
+
+@media (max-width: 768px) {
+    .search-sort-container {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .search-input {
+        margin-bottom: 10px;
+    }
+
+    .search-button {
+        margin-left: 0;
+        width: 100%;
+    }
+
+    .sort-button {
+        width: 100%;
+        text-align: center;
+    }
+
+    .users-table-container {
+        padding: 20px;
+    }
+
+    .users-table th,
+    .users-table td {
+        padding: 12px 8px;
+        font-size: 0.85rem;
+    }
+
+    /* Responsive pour les nouveaux boutons - AJOUT�? */
+    .admin-buttons-container {
+        flex-direction: column;
+        align-items: center;
+    }
+
+    .admin-button {
+        width: 90%;
+        max-width: 300px;
+        padding: 18px 20px;
+        font-size: 1rem;
+    }
+}
+</style>
+
+<div class="dashboard-container">
+    <div class="prediction-container">
+        <div class="prediction-header">
+            <h1>Prédiction des Ventes</h1>
+            <p>Analyse prédictive pour le produit sélectionné</p>
+        </div>
+
+        <div class="product-info">
+            <h3>Informations du Produit</h3>
+            <p><strong>ID:</strong> {{ produit.id }}</p>
+            <p><strong>Nom:</strong> {{ produit.nom }}</p>
+            <p><strong>Prix:</strong> {{ produit.prix }} DT</p>
+            <p><strong>Description:</strong> {{ produit.description }}</p>
+            {% if produit.image %}
+                <p><strong>Image:</strong> <img src="{{ asset('images/' ~ produit.image) }}" alt="{{ produit.nom }}" style="max-width: 150px; max-height: 150px; border-radius: 5px;"></p>
+            {% endif %}
+        </div>
+
+        {% if prediction.success %}
+            <div class="prediction-result success">
+                <h2>Prédiction Réussie</h2>
+                <p><strong>Ventes Prédites pour {{ prediction.nom_mois }}:</strong> {{ prediction.predicted_sales }}</p>
+            </div>
+
+
+        {% else %}
+            <div class="prediction-result error">
+                <h2>Erreur de Prédiction</h2>
+                <p><strong>Message:</strong> {{ prediction.error }}</p>
+                {% if prediction.message %}
+                    <p><strong>Détails:</strong> {{ prediction.message }}</p>
+                {% endif %}
+            </div>
+        {% endif %}
+
+        <div style="text-align: center;">
+            <a href="{{ path('app_produit_show', {'id': produit.id}) }}" class="btn-back">Retour au Produit</a>
+            <a href="{{ path('app_dashboard', {'section': 'produit'}) }}" class="btn-back">Retour à la Liste</a>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

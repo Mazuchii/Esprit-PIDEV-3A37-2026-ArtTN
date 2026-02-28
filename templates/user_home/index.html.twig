@@ -1,0 +1,20 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Accueil Utilisateur - Art.tn{% endblock %}
+
+{% block body %}
+<div class="page-container" style="display: flex; align-items: center; justify-content: center; height: calc(100vh - 100px);">
+    {% for message in app.flashes('success') %}
+        <div class="alert alert-success">
+            {{ message }}
+        </div>
+    {% endfor %}
+    {% for message in app.flashes('error') %}
+        <div class="alert alert-danger">
+            {{ message }}
+        </div>
+    {% endfor %}
+
+    <h1 class="main-page-title" style="text-align: center;">Bienvenue sur Art.tn</h1>
+</div>
+{% endblock %}

@@ -1,0 +1,145 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Offre {{ offer_job.titre }} - Art.tn{% endblock %}
+
+{% block body %}
+<style>
+.offer-show-wrap {
+    max-width: 980px;
+    margin: 0 auto;
+}
+.offer-panel {
+    background: rgba(255, 255, 255, 0.94);
+    border: 1px solid rgba(140, 113, 76, 0.25);
+    border-radius: 16px;
+    padding: 22px;
+}
+.offer-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+}
+.offer-ref {
+    background: #4f2e14;
+    color: #fff;
+    border-radius: 999px;
+    padding: 6px 12px;
+    font-size: 0.82rem;
+    font-weight: 700;
+}
+.offer-stats {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(130px, 1fr));
+    gap: 10px;
+    margin: 16px 0;
+}
+.offer-stat {
+    background: #f2e7d4;
+    color: #3d2410;
+    border-radius: 10px;
+    padding: 10px;
+    font-weight: 700;
+}
+.offer-actions {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 16px;
+}
+.action-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    border: 1px solid transparent;
+    border-radius: 10px;
+    padding: 9px 14px;
+    font-size: 0.88rem;
+    font-weight: 700;
+    text-decoration: none;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+.action-btn:hover {
+    transform: translateY(-1px);
+}
+.action-btn-primary {
+    background: #4f2e14;
+    color: #fff;
+    border-color: #4f2e14;
+}
+.action-btn-view {
+    background: #fff;
+    color: #3d2410;
+    border-color: #ccb191;
+}
+.action-btn-edit {
+    background: #f2e7d4;
+    color: #3d2410;
+    border-color: #dbc3a5;
+}
+.action-btn-delete {
+    background: #fff2f0;
+    color: #aa2e25;
+    border-color: #e7b8b2;
+}
+@media (max-width: 768px) {
+    .offer-stats {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+
+<h1 class="main-page-title">Fiche de l'offre</h1>
+
+<div class="offer-show-wrap">
+    <div class="offer-panel">
+        <div class="offer-head">
+            <h2 style="margin: 0; color: #3d2410;">{{ offer_job.titre }}</h2>
+            <span class="offer-ref">Ref #{{ offer_job.id }}</span>
+        </div>
+
+        {% for message in app.flashes('success') %}
+            <div style="background: #d4edda; color: #155724; padding: 12px; border-radius: 8px; margin-bottom: 12px;">
+                {{ message }}
+            </div>
+        {% endfor %}
+
+        <div style="background: #fff7ea; border: 1px solid #efdcc0; border-radius: 12px; padding: 14px; color: #4f2e14; line-height: 1.65; white-space: pre-line;">
+            {{ offer_job.description }}
+        </div>
+
+        <div class="offer-stats">
+            <div class="offer-stat">Salaire: {{ offer_job.salaire ? offer_job.salaire ~ ' DT' : 'A negocier' }}</div>
+            <div class="offer-stat">Candidatures: {{ offer_job.demandeJobs|length }}</div>
+        </div>
+
+        <div class="offer-actions">
+            <a href="{{ path('app_offer_job_index') }}" class="action-btn action-btn-view">Retour a la liste</a>
+
+            {% if is_granted('ROLE_ADMIN') %}
+                <a href="{{ path('app_offer_job_edit', {'id': offer_job.id}) }}" class="action-btn action-btn-edit">Modifier</a>
+                <form method="post" action="{{ path('app_offer_job_delete', {'id': offer_job.id}) }}" onsubmit="return confirm('Supprimer cette offre ?');" style="display: inline;">
+                    <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ offer_job.id) }}">
+                    <button type="submit" class="action-btn action-btn-delete">Supprimer</button>
+                </form>
+            {% else %}
+                {% if is_granted('IS_AUTHENTICATED') %}
+                    {% if user_application %}
+                        <span class="offer-stat" style="background: #eaf8ef; color: #1f6f4a;">Vous avez deja postule</span>
+                        <a href="{{ path('app_demande_job_show', {'id': user_application.id}) }}" class="action-btn action-btn-view">Voir ma candidature</a>
+                        <a href="{{ path('app_demande_job_edit', {'id': user_application.id}) }}" class="action-btn action-btn-edit">Modifier ma candidature</a>
+                    {% else %}
+                        <a href="{{ path('app_demande_job_new', {'offre_id': offer_job.id}) }}" class="action-btn action-btn-primary">Postuler</a>
+                    {% endif %}
+                {% else %}
+                    <a href="{{ path('app_login') }}" class="action-btn action-btn-primary">Se connecter pour postuler</a>
+                {% endif %}
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

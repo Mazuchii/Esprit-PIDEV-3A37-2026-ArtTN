@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        body {
+            font-family: 'Poppins', Arial, sans-serif;
+            background-color: #f4f4f4;
+            margin: 0;
+            padding: 0;
+        }
+        .container {
+            max-width: 600px;
+            margin: 20px auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        .header {
+            background: linear-gradient(135deg, #4F2E14 0%, #3D2210 100%);
+            padding: 30px;
+            text-align: center;
+        }
+        .header h1 {
+            font-family: 'Playfair Display', serif;
+            font-style: italic;
+            color: white;
+            margin: 0;
+            font-size: 2.5rem;
+            text-shadow: 2px 2px 10px rgba(0,0,0,0.3);
+        }
+        .content {
+            padding: 40px;
+            text-align: center;
+        }
+        .greeting {
+            color: #4F2E14;
+            font-size: 1.3rem;
+            margin-bottom: 20px;
+        }
+        .code-container {
+            background: linear-gradient(135deg, #EFBE54 0%, #D0D488 100%);
+            padding: 25px;
+            border-radius: 15px;
+            margin: 30px 0;
+        }
+        .code {
+            font-size: 48px;
+            font-weight: 800;
+            color: #4F2E14;
+            letter-spacing: 8px;
+            font-family: monospace;
+            text-shadow: 1px 1px 0 rgba(255,255,255,0.5);
+        }
+        .expiry {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 10px;
+            color: #dc3545;
+            font-weight: 600;
+            margin: 20px 0;
+        }
+        .footer {
+            background: #f8f9fa;
+            padding: 20px;
+            text-align: center;
+            color: #666;
+            font-size: 12px;
+            border-top: 1px solid #eee;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Art.tn</h1>
+        </div>
+        
+        <div class="content">
+            <div class="greeting">
+                Bonjour {{ user.prenom }} {{ user.nom }} !
+            </div>
+            
+            <p style="font-size: 16px; line-height: 1.6; color: #333;">
+                Vous avez demandé la réinitialisation de votre mot de passe.
+                <br>Voici votre code de vérification :
+            </p>
+            
+            <div class="code-container">
+                <div class="code">{{ code }}</div>
+            </div>
+            
+            <div class="expiry">
+                ⏰ Ce code expirera dans 15 minutes
+            </div>
+            
+            <p style="font-size: 14px; color: #666;">
+                Si vous n'êtes pas à l'origine de cette demande, ignorez cet email.
+                <br>Votre mot de passe actuel reste inchangé.
+            </p>
+            
+            <a href="{{ url('app_reset_password') }}" style="background: #4F2E14; color: white; padding: 12px 30px; text-decoration: none; border-radius: 25px; display: inline-block; margin-top: 20px; font-weight: 600;">
+                Réinitialiser mon mot de passe
+            </a>
+        </div>
+        
+        <div class="footer">
+            <p>Art.tn - Votre musée numérique</p>
+            <p>© {{ 'now'|date('Y') }} Art.tn. Tous droits réservés.</p>
+        </div>
+    </div>
+</body>
+</html>
