@@ -123,4 +123,84 @@ class ForumVoteRepository extends ServiceEntityRepository
 
         return $result;
     }
+
+    /**
+     * Batch get vote counts (upvotes and downvotes) for multiple posts in one query
+     * Returns array with post_id as key and ['upvotes' => int, 'downvotes' => int] as value
+     */
+    public function getVoteCountsForPosts(array $postIds): array
+    {
+        if (empty($postIds)) {
+            return [];
+        }
+
+        // Get upvote counts
+        $upvotes = $this->createQueryBuilder('v')
+            ->select('p.id as post_id, COUNT(v.id) as cnt')
+            ->join('v.post', 'p')
+            ->where('p.id IN (:postIds)')
+            ->andWhere('v.voteType = 1')
+            ->setParameter('postIds', $postIds)
+            ->groupBy('p.id')
+            ->getQuery()
+            ->getResult();
+
+        // Get downvote counts
+        $downvotes = $this->createQueryBuilder('v')
+            ->select('p.id as post_id, COUNT(v.id) as cnt')
+            ->join('v.post', 'p')
+            ->where('p.id IN (:postIds)')
+            ->andWhere('v.voteType = -1')
+            ->setParameter('postIds', $postIds)
+            ->groupBy('p.id')
+            ->getQuery()
+            ->getResult();
+
+        // Combine results
+        $result = [];
+        foreach ($postIds as $id) {
+            $result[$id] = ['upvotes' => 0, 'downvotes' => 0];
+        }
+
+        foreach ($upvotes as $row) {
+            $result[$row['post_id']]['upvotes'] = (int) $row['cnt'];
+        }
+
+        foreach ($downvotes as $row) {
+            $result[$row['post_id']]['downvotes'] = (int) $row['cnt'];
+        }
+
+        return $result;
+    }
+
+    /**
+     * Get vote score for multiple posts in one query
+     * Returns array with post_id as key and score (upvotes - downvotes) as value
+     */
+    public function getVoteScoresForPosts(array $postIds): array
+    {
+        if (empty($postIds)) {
+            return [];
+        }
+
+        $results = $this->createQueryBuilder('v')
+            ->select('p.id as post_id, COALESCE(SUM(v.voteType), 0) as score')
+            ->join('v.post', 'p')
+            ->where('p.id IN (:postIds)')
+            ->setParameter('postIds', $postIds)
+            ->groupBy('p.id')
+            ->getQuery()
+            ->getResult();
+
+        $scores = [];
+        foreach ($postIds as $id) {
+            $scores[$id] = 0;
+        }
+
+        foreach ($results as $row) {
+            $scores[$row['post_id']] = (int) $row['score'];
+        }
+
+        return $scores;
+    }
 }

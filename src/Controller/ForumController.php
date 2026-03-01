@@ -6,6 +6,7 @@ use App\Entity\FollowedCommunity;
 use App\Entity\ForumComment;
 use App\Entity\ForumCommunity;
 use App\Entity\ForumPost;
+use App\Repository\ForumCommunityRepository;
 use App\Entity\ForumVote;
 use App\Entity\ModerationLog;
 use App\Entity\User;
@@ -17,18 +18,15 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Annotation\Route;
-use Symfony\Component\Validator\Validator\ValidatorInterface;
 
 class ForumController extends AbstractController
 {
     private EntityManagerInterface $entityManager;
-    private ValidatorInterface $validator;
     private ModerationService $moderationService;
 
-    public function __construct(EntityManagerInterface $entityManager, ValidatorInterface $validator, ModerationService $moderationService)
+    public function __construct(EntityManagerInterface $entityManager, ModerationService $moderationService)
     {
         $this->entityManager = $entityManager;
-        $this->validator = $validator;
         $this->moderationService = $moderationService;
     }
 
@@ -57,8 +55,11 @@ class ForumController extends AbstractController
         $session = $request->getSession();
         $savedPostIds = $session->get('saved_posts', []);
 
-        // Communautés populaires depuis la DB
-        $communities = $this->entityManager->getRepository(ForumCommunity::class)->findAll();
+        // Communautés populaires depuis la DB - limited for performance
+        $communityRepo = $this->entityManager->getRepository(ForumCommunity::class);
+        $communities = $communityRepo instanceof ForumCommunityRepository 
+            ? $communityRepo->findPopularCommunities(10) 
+            : $communityRepo->findAll();
         $popularCommunities = [];
         foreach ($communities as $community) {
             $popularCommunities[] = [
@@ -107,7 +108,6 @@ class ForumController extends AbstractController
             return $this->redirectToRoute('app_forum_new');
         }
         
-        error_log('User: ' . $user->getEmail());
 
         $post = new ForumPost();
         $form = $this->createForm(ForumPostType::class, $post);
@@ -129,7 +129,7 @@ class ForumController extends AbstractController
                 }
 
                 // Configurer le post
-                $post->setPostAuthor($user);
+                $post->setPostAuthor($user instanceof User ? $user : null);
                 $post->setPostCommunity($community);
                 $post->setPostVoteScore(0);
                 $post->setPostCommentCount(0);
@@ -265,7 +265,7 @@ class ForumController extends AbstractController
         // Créer le commentaire
         $comment = new ForumComment();
         $comment->setCommentContent($content);
-        $comment->setCommentAuthor($user);
+        $comment->setCommentAuthor($user instanceof User ? $user : null);
         $comment->setCommentPost($post);
         $comment->setCommentVoteScore(0);
         $comment->setCommentCreatedAt(new \DateTimeImmutable());
@@ -395,6 +395,26 @@ class ForumController extends AbstractController
         ]);
     }
 
+    #[Route('/forum/comments/{postId}', name: 'app_forum_get_comments', methods: ['GET'])]
+    public function getCommentsAjax(int $postId): Response
+    {
+        // Verify post exists
+        $post = $this->entityManager->getRepository(ForumPost::class)->find($postId);
+        
+        if (!$post) {
+            return $this->json(['error' => 'Post non trouvé'], 404);
+        }
+
+        // Get comments - ONLY APPROVED COMMENTS
+        $comments = $this->getComments($postId);
+
+        return $this->json([
+            'success' => true,
+            'comments' => $comments,
+            'count' => count($comments),
+        ]);
+    }
+
     #[Route('/forum/post/{id}/edit', name: 'app_forum_post_edit')]
     public function editPost(int $id, Request $request): Response
     {
@@ -447,11 +467,14 @@ class ForumController extends AbstractController
                 $this->addFlash('success', 'Post modifié avec succès.');
             }
 
-            return $this->redirectToRoute('app_forum');
+        return $this->redirectToRoute('app_forum');
         }
 
-        // Get all communities for the dropdown
-        $communities = $this->entityManager->getRepository(ForumCommunity::class)->findAll();
+        // Get all communities for the dropdown - limited for performance
+        $communityRepo = $this->entityManager->getRepository(ForumCommunity::class);
+        $communities = $communityRepo instanceof ForumCommunityRepository 
+            ? $communityRepo->findAllForDropdown() 
+            : $communityRepo->findAll();
         $communityOptions = [];
         foreach ($communities as $community) {
             $communityOptions[] = $community->getCommunityName();
@@ -521,8 +544,11 @@ class ForumController extends AbstractController
             return $this->redirectToRoute('app_forum');
         }
 
-        // Get all communities for the dropdown
-        $communities = $this->entityManager->getRepository(ForumCommunity::class)->findAll();
+        // Get all communities for the dropdown - limited for performance
+        $communityRepo = $this->entityManager->getRepository(ForumCommunity::class);
+        $communities = $communityRepo instanceof ForumCommunityRepository 
+            ? $communityRepo->findAllForDropdown() 
+            : $communityRepo->findAll();
         $communityOptions = [];
         foreach ($communities as $community) {
             $communityOptions[] = $community->getCommunityName();
@@ -776,7 +802,7 @@ class ForumController extends AbstractController
         }
 
         // Check if user already voted on this post
-        $existingVote = $voteRepository->findByUserAndPost($user, $post);
+        $existingVote = $voteRepository->findByUserAndPost($user instanceof User ? $user : null, $post);
         
         $voteType = $type === 'up' ? 1 : -1;
 
@@ -787,7 +813,7 @@ class ForumController extends AbstractController
         } else {
             // No existing vote - add the new vote
             $vote = new ForumVote();
-            $vote->setUser($user);
+            $vote->setUser($user instanceof User ? $user : null);
             $vote->setPost($post);
             $vote->setVoteType($voteType);
             $this->entityManager->persist($vote);
@@ -826,20 +852,22 @@ class ForumController extends AbstractController
             return $this->json(['success' => false, 'message' => 'Non authentifié.']);
         }
 
-        $postIds = $request->query->get('post_ids', []);
+        $postIdsParam = $request->query->get('post_ids');
         
         // Handle both array and comma-separated string formats
-        if (is_string($postIds)) {
-            $postIds = array_map('intval', explode(',', $postIds));
-        } elseif (is_array($postIds)) {
-            $postIds = array_map('intval', $postIds);
+        if (is_string($postIdsParam)) {
+            $postIds = array_map('intval', explode(',', $postIdsParam));
+        } elseif (is_array($postIdsParam)) {
+            $postIds = array_map('intval', $postIdsParam);
+        } else {
+            $postIds = [];
         }
         
         if (empty($postIds) || !is_array($postIds)) {
             return $this->json(['success' => true, 'votes' => []]);
         }
 
-        $votes = $voteRepository->getUserVotesForPosts($user, $postIds);
+        $votes = $voteRepository->getUserVotesForPosts($user instanceof User ? $user : null, $postIds);
         
         // Convert to string format for frontend
         $formattedVotes = [];
@@ -859,34 +887,45 @@ class ForumController extends AbstractController
         $session = $request->getSession();
         $savedPostIds = $session->get('saved_posts', []);
 
-        $savedPosts = [];
-        $user = $this->getUser();
-        
-        // Get user votes if logged in
-        $userVotes = [];
-        if ($user) {
+        if (empty($savedPostIds)) {
+            $savedPosts = [];
+        } else {
+            // Optimized: Fetch all posts in one query with eager loading
+            $posts = $this->entityManager->getRepository(ForumPost::class)
+                ->createQueryBuilder('p')
+                ->leftJoin('p.postAuthor', 'a')
+                ->leftJoin('p.postCommunity', 'c')
+                ->addSelect('a', 'c')
+                ->where('p.id IN (:postIds)')
+                ->setParameter('postIds', $savedPostIds)
+                ->getQuery()
+                ->getResult();
+
+            // Batch get comment counts - single query
+            $postRepository = $this->entityManager->getRepository(ForumPost::class);
+            $commentCounts = $postRepository->getCommentCountsBatch($savedPostIds);
+
+            // Batch get vote counts - single query for all posts
             $voteRepository = $this->entityManager->getRepository(ForumVote::class);
-            $userVotes = $voteRepository->getUserVotesForPosts($user, $savedPostIds);
-        }
-        
-        foreach ($savedPostIds as $postId) {
-            $post = $this->entityManager->getRepository(ForumPost::class)->find($postId);
-            if ($post) {
+            $voteCounts = $voteRepository->getVoteCountsForPosts($savedPostIds);
+
+            // Get user votes if logged in - single query for all posts
+            $user = $this->getUser();
+            $userVotes = [];
+            if ($user) {
+                $userVotes = $voteRepository->getUserVotesForPosts($user instanceof User ? $user : null, $savedPostIds);
+            }
+
+            $savedPosts = [];
+            foreach ($posts as $post) {
+                $postId = $post->getId();
                 $author = $post->getPostAuthor();
                 $community = $post->getPostCommunity();
-                $approvedCommentCount = $this->countApprovedComments($post->getId());
-                $comments = $this->getComments($post->getId());
-                
-                // Get vote counts from repository
-                $voteRepository = $this->entityManager->getRepository(ForumVote::class);
-                $upvotes = $voteRepository->countUpvotes($post);
-                $downvotes = $voteRepository->countDownvotes($post);
-                
-                // Get user vote for this post
-                $userVote = isset($userVotes[$post->getId()]) ? ($userVotes[$post->getId()] === 1 ? 'up' : 'down') : null;
-                
+                $votes = $voteCounts[$postId] ?? ['upvotes' => 0, 'downvotes' => 0];
+                $userVote = isset($userVotes[$postId]) ? ($userVotes[$postId] === 1 ? 'up' : 'down') : null;
+
                 $savedPosts[] = [
-                    'id' => $post->getId(),
+                    'id' => $postId,
                     'title' => $post->getPostTitle(),
                     'content' => $post->getPostContent(),
                     'author' => $author ? $author->getPrenom() . ' ' . $author->getNom() : 'Utilisateur',
@@ -895,19 +934,22 @@ class ForumController extends AbstractController
                     'community' => $community ? $community->getCommunityName() : 'Communauté',
                     'community_color' => '#EFBE54',
                     'time_ago' => $this->timeAgo($post->getPostCreatedAt()),
-                    'upvotes' => $upvotes,
-                    'downvotes' => $downvotes,
-                    'score' => $upvotes - $downvotes,
-                    'comments' => $approvedCommentCount,
+                    'upvotes' => $votes['upvotes'],
+                    'downvotes' => $votes['downvotes'],
+                    'score' => $votes['upvotes'] - $votes['downvotes'],
+                    'comments' => $commentCounts[$postId] ?? 0,
                     'image' => $post->getPostImageUrl(),
-                    'comments_list' => $comments,
+                    'comments_list' => [], // Only load on demand
                     'user_vote' => $userVote,
                 ];
             }
         }
 
-        // Communautés populaires depuis la DB
-        $communities = $this->entityManager->getRepository(ForumCommunity::class)->findAll();
+        // Communautés populaires depuis la DB - limited for performance
+        $communityRepo = $this->entityManager->getRepository(ForumCommunity::class);
+        $communities = $communityRepo instanceof ForumCommunityRepository 
+            ? $communityRepo->findPopularCommunities(10) 
+            : $communityRepo->findAll();
         $popularCommunities = [];
         foreach ($communities as $community) {
             $popularCommunities[] = [
@@ -965,7 +1007,7 @@ class ForumController extends AbstractController
         } else {
             // Follow - create new relationship
             $followedCommunity = new FollowedCommunity();
-            $followedCommunity->setUser($user);
+            $followedCommunity->setUser($user instanceof User ? $user : null);
             $followedCommunity->setCommunity($communityEntity);
             $followedCommunity->setFollowedAt(new \DateTimeImmutable());
             
@@ -980,19 +1022,16 @@ class ForumController extends AbstractController
         }
     }
 
-    private function getPostsFromDB(string $filter, Request $request, ?User $user = null): array
+    private function getPostsFromDB(string $filter, Request $request, ?\Symfony\Component\Security\Core\User\UserInterface $user = null): array
     {
-        // Base query - ONLY APPROVED POSTS
-        $qb = $this->entityManager->createQueryBuilder()
-            ->select('p')
-            ->from(ForumPost::class, 'p')
-            ->leftJoin('p.postAuthor', 'a')
-            ->leftJoin('p.postCommunity', 'c')
-            ->where('p.moderationStatus = :approved')
-            ->setParameter('approved', 'approved');
+        $postRepository = $this->entityManager->getRepository(ForumPost::class);
+        $voteRepository = $this->entityManager->getRepository(ForumVote::class);
 
-        // Filter by followed communities if "suivi" filter
+        // Get posts based on filter - using optimized repository methods
+        $postsData = [];
+        
         if ($filter === 'suivi' && $user) {
+            // Get followed communities
             $followedCommunities = $this->entityManager->getRepository(FollowedCommunity::class)
                 ->findBy(['user' => $user]);
             
@@ -1001,68 +1040,64 @@ class ForumController extends AbstractController
                 $communityIds[] = $fc->getCommunity()->getId();
             }
             
-            if (!empty($communityIds)) {
-                $qb->andWhere('c.id IN (:communityIds)')
-                   ->setParameter('communityIds', $communityIds);
-            } else {
-                // User follows no communities - return empty array
+            if (empty($communityIds)) {
                 return [];
             }
+            
+            $postsData = $postRepository->findApprovedPostsByCommunities($communityIds);
+        } else {
+            $postsData = $postRepository->findApprovedPostsWithCounts(null, null, $filter);
         }
 
-        $posts = $qb->getQuery()->getResult();
+        if (empty($postsData)) {
+            return [];
+        }
 
-        // Get user votes if logged in
+        // Extract post IDs for batch queries
+        $postIds = array_map(fn($data) => $data['post']->getId(), $postsData);
+
+        // Batch get vote counts - single query for all posts
+        $voteCounts = $voteRepository->getVoteCountsForPosts($postIds);
+        
+        // Get user votes if logged in - single query for all posts
         $userVotes = [];
         $user = $this->getUser();
         if ($user) {
-            $postIds = array_map(fn($post) => $post->getId(), $posts);
-            $voteRepository = $this->entityManager->getRepository(ForumVote::class);
-            $userVotes = $voteRepository->getUserVotesForPosts($user, $postIds);
+            $userVotes = $voteRepository->getUserVotesForPosts($user instanceof User ? $user : null, $postIds);
         }
 
+        // Format posts - now using pre-fetched data
         $formattedPosts = [];
-        foreach ($posts as $post) {
-            $comments = $this->getComments($post->getId());
-            $approvedCommentCount = $this->countApprovedComments($post->getId());
-            $author = $post->getPostAuthor();
-            
-            // Get vote counts from repository
-            $voteRepository = $this->entityManager->getRepository(ForumVote::class);
-            $upvotes = $voteRepository->countUpvotes($post);
-            $downvotes = $voteRepository->countDownvotes($post);
-            
-            $userVote = isset($userVotes[$post->getId()]) ? ($userVotes[$post->getId()] === 1 ? 'up' : 'down') : null;
+        foreach ($postsData as $data) {
+            $post = $data['post'];
+            $postId = $post->getId();
+            $votes = $voteCounts[$postId] ?? ['upvotes' => 0, 'downvotes' => 0];
+            $userVote = isset($userVotes[$postId]) ? ($userVotes[$postId] === 1 ? 'up' : 'down') : null;
             
             $formattedPosts[] = [
-                'id' => $post->getId(),
+                'id' => $postId,
                 'title' => $post->getPostTitle(),
-                'author' => $author ? $author->getPrenom() . ' ' . $author->getNom() : 'Utilisateur',
-                'author_id' => $author ? $author->getId() : null,
-                'author_avatar' => $author ? substr($author->getPrenom(), 0, 1) . substr($author->getNom(), 0, 1) : 'U',
-                'community' => $post->getPostCommunity() ? $post->getPostCommunity()->getCommunityName() : 'Communauté',
-                'community_color' => '#EFBE54', // TODO: Couleur par communauté
+                'author' => $data['author_name'],
+                'author_id' => $data['author_id'],
+                'author_avatar' => $data['author_avatar'],
+                'community' => $data['community_name'],
+                'community_color' => $data['community_color'],
                 'time_ago' => $this->timeAgo($post->getPostCreatedAt()),
-                'upvotes' => $upvotes,
-                'downvotes' => $downvotes,
-                'score' => $upvotes - $downvotes,
-                'comments' => $approvedCommentCount,
+                'upvotes' => $votes['upvotes'],
+                'downvotes' => $votes['downvotes'],
+                'score' => $votes['upvotes'] - $votes['downvotes'],
+                'comments' => $data['comment_count'],
                 'content' => $post->getPostContent(),
                 'image' => $post->getPostImageUrl(),
                 'user_vote' => $userVote,
                 'saved' => false,
-                'comments_list' => $comments,
+                'comments_list' => [], // Only load on demand
             ];
         }
 
-        // Filtrer selon le type
-        if ($filter === 'recent') {
-            usort($formattedPosts, fn($a, $b) => $b['id'] <=> $a['id']);
-        } elseif ($filter === 'populaire') {
+        // Sort in memory if needed (for popular filter)
+        if ($filter === 'populaire') {
             usort($formattedPosts, fn($a, $b) => $b['upvotes'] <=> $a['upvotes']);
-        } elseif ($filter === 'suivi') {
-            // Pour suivi, trier par récent
-            usort($formattedPosts, fn($a, $b) => $b['id'] <=> $a['id']);
         }
 
         return $formattedPosts;

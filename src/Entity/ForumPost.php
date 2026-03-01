@@ -72,7 +72,7 @@ class ForumPost
     private Collection $votes;
 
     #[ORM\Column(length: 20, options: ['default' => 'pending'])]
-    private ?string $moderationStatus = 'pending';
+    private string $moderationStatus = 'pending';
 
     #[ORM\Column(type: Types::FLOAT, nullable: true)]
     private ?float $moderationScore = null;
