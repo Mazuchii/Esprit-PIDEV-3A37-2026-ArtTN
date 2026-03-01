@@ -24,22 +24,22 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[Assert\NotBlank(message: "L'email est obligatoire.")]
     #[Assert\Email(message: "L'email '{{ value }}' n'est pas valide.")]
     #[Assert\Length(max: 180, maxMessage: "L'email ne peut pas dépasser {{ limit }} caractères.")]
-    private ?string $email = null;
+    private string $email; // Plus de ? (non-nullable)
 
     /**
      * @var string The hashed password
      */
     #[ORM\Column]
-    private ?string $password = null;
+    private string $password; // Plus de ? (non-nullable)
 
     #[ORM\Column(length: 100, nullable: true)]
     #[Assert\Length(min: 2, max: 100, minMessage: "Le nom doit contenir au moins {{ limit }} caractères.", maxMessage: "Le nom ne peut pas dépasser {{ limit }} caractères.")]
-    #[Assert\Regex(pattern: "/^[a-zA-Z�?-ÿ\s'-]+$/", message: "Le nom ne peut contenir que des lettres, espaces, apostrophes et tirets.")]
+    #[Assert\Regex(pattern: "/^[a-zA-ZÀ-ÿ\s'-]+$/", message: "Le nom ne peut contenir que des lettres, espaces, apostrophes et tirets.")]
     private ?string $nom = null;
 
     #[ORM\Column(length: 100, nullable: true)]
     #[Assert\Length(min: 2, max: 100, minMessage: "Le prénom doit contenir au moins {{ limit }} caractères.", maxMessage: "Le prénom ne peut pas dépasser {{ limit }} caractères.")]
-    #[Assert\Regex(pattern: "/^[a-zA-Z�?-ÿ\s'-]+$/", message: "Le prénom ne peut contenir que des lettres, espaces, apostrophes et tirets.")]
+    #[Assert\Regex(pattern: "/^[a-zA-ZÀ-ÿ\s'-]+$/", message: "Le prénom ne peut contenir que des lettres, espaces, apostrophes et tirets.")]
     private ?string $prenom = null;
 
     #[ORM\Column(type: Types::DATE_MUTABLE, nullable: true)]
@@ -108,7 +108,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     private ?\DateTimeInterface $fraudCheckedAt = null;
 
     #[ORM\Column(type: 'boolean', options: ['default' => true])]
-    private ?bool $isActive = true;
+    private bool $isActive = true; // Plus de ? (non-nullable) avec valeur par défaut
 
     /**
      * @var Collection<int, Ban>
@@ -123,7 +123,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         $this->forumPosts = new ArrayCollection();
         $this->forumComments = new ArrayCollection();
         $this->passwordResets = new ArrayCollection();
-        $this->bans = new ArrayCollection();  // �?� IMPORTANT : initialiser la collection
+        $this->bans = new ArrayCollection();
     }
 
     public function getId(): ?int
@@ -131,7 +131,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         return $this->id;
     }
 
-    public function getEmail(): ?string
+    public function getEmail(): string // Plus de ?
     {
         return $this->email;
     }
@@ -150,7 +150,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
      */
     public function getUserIdentifier(): string
     {
-        return (string) $this->email;
+        return $this->email;
     }
 
     /**
@@ -181,7 +181,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     /**
      * @see PasswordAuthenticatedUserInterface
      */
-    public function getPassword(): ?string
+    public function getPassword(): string // Plus de ?
     {
         return $this->password;
     }
@@ -198,7 +198,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         return $this->plainPassword;
     }
 
-    public function setPlainPassword(string $plainPassword): static
+    public function setPlainPassword(?string $plainPassword): static
     {
         $this->plainPassword = $plainPassword;
 
@@ -218,7 +218,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         return $this->nom;
     }
 
-    public function setNom(string $nom): static
+    public function setNom(?string $nom): static
     {
         $this->nom = $nom;
 
@@ -230,7 +230,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         return $this->prenom;
     }
 
-    public function setPrenom(string $prenom): static
+    public function setPrenom(?string $prenom): static
     {
         $this->prenom = $prenom;
 
@@ -440,12 +440,12 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         return $this;
     }
 
-    public function isActive(): ?bool
+    public function isActive(): bool // Plus de ?
     {
         return $this->isActive;
     }
 
-    public function setIsActive(?bool $isActive): static
+    public function setIsActive(bool $isActive): static // Type plus strict
     {
         $this->isActive = $isActive;
         return $this;

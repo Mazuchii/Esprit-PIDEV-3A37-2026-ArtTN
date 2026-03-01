@@ -47,6 +47,8 @@ public function login(AuthenticationUtils $authenticationUtils, Request $request
     public function clearBannedSession(SessionInterface $session): Response
     {
         $session->remove('banned_user');
+        // Invalider la session utilisateur pour forcer la déconnexion
+        $session->invalidate();
         return $this->redirectToRoute('app_login');
     }
 }

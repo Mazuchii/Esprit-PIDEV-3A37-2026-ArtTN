@@ -15,21 +15,20 @@ class PasswordReset
 
     #[ORM\ManyToOne(inversedBy: 'passwordResets')]
     #[ORM\JoinColumn(nullable: false)]
-    private ?User $user = null;
+    private ?User $user = null; // User peut être null si la relation le permet
 
     #[ORM\Column(length: 6)]
-    private ?string $code = null;
+    private string $code; // Plus de ? (non-nullable)
 
     #[ORM\Column]
-    private ?\DateTimeImmutable $expiresAt = null;
+    private \DateTimeImmutable $expiresAt; // Plus de ? (non-nullable)
 
     #[ORM\Column(type: 'boolean', options: ['default' => false])]
-    private ?bool $isUsed = false;
+    private bool $isUsed = false; // Plus de ? (non-nullable)
 
     #[ORM\Column]
-    private ?\DateTimeImmutable $createdAt = null;
+    private \DateTimeImmutable $createdAt; // Plus de ? (non-nullable)
 
-    // �o. CONSTRUCTEUR AJOUT�? ICI
     public function __construct()
     {
         $this->createdAt = new \DateTimeImmutable();
@@ -48,7 +47,7 @@ class PasswordReset
         return !$this->isUsed && $this->expiresAt > new \DateTimeImmutable();
     }
 
-    // Getters et Setters...
+    // Getters et Setters corrigés
     public function getId(): ?int
     {
         return $this->id;
@@ -65,7 +64,7 @@ class PasswordReset
         return $this;
     }
 
-    public function getCode(): ?string
+    public function getCode(): string // Plus de ? dans le return type
     {
         return $this->code;
     }
@@ -76,7 +75,7 @@ class PasswordReset
         return $this;
     }
 
-    public function getExpiresAt(): ?\DateTimeImmutable
+    public function getExpiresAt(): \DateTimeImmutable // Plus de ?
     {
         return $this->expiresAt;
     }
@@ -87,7 +86,7 @@ class PasswordReset
         return $this;
     }
 
-    public function isUsed(): ?bool
+    public function isUsed(): bool // Plus de ?
     {
         return $this->isUsed;
     }
@@ -98,7 +97,7 @@ class PasswordReset
         return $this;
     }
 
-    public function getCreatedAt(): ?\DateTimeImmutable
+    public function getCreatedAt(): \DateTimeImmutable // Plus de ?
     {
         return $this->createdAt;
     }

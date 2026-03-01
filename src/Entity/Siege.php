@@ -22,11 +22,11 @@ class Siege
     #[ORM\Column]
     private ?bool $isOccupied = null;
 
-    #[ORM\ManyToOne(targetEntity: Reservation::class, inversedBy: 'siegesSelectionnes', cascade: ['remove'])]
-    #[ORM\JoinColumn(name: 'reservation_id', referencedColumnName: 'id', nullable: true, onDelete: 'SET NULL')]
+ #[ORM\ManyToOne(targetEntity: Reservation::class, inversedBy: 'siegesSelectionnes', cascade: ['remove'])]
+ #[ORM\JoinColumn(name: 'reservation_id', referencedColumnName: 'id', nullable: true, onDelete: 'SET NULL')]
     private ?Reservation $reservation = null;
 
-    #[ORM\ManyToOne(targetEntity: Evenement::class, inversedBy: 'reservation', cascade: ['remove'])]
+    #[ORM\ManyToOne(targetEntity: Evenement::class, inversedBy: 'reservation')]
     #[ORM\JoinColumn(name: 'evenement_id', referencedColumnName: 'id', nullable: false, onDelete: 'CASCADE')]
     private ?Evenement $evenement = null;
 
