@@ -1,0 +1,33 @@
+{# templates/forum/_moderation_badge.html.twig #}
+
+{% macro moderation_badge(comment) %}
+{% if comment.moderationStatus == 'pending' %}
+<span class="badge badge-warning badge-sm">
+    <i class="fas fa-clock"></i> En attente de modération
+</span>
+{% elseif comment.moderationStatus == 'rejected' %}
+<span class="badge badge-danger badge-sm">
+    <i class="fas fa-times"></i> Rejeté
+</span>
+{% elseif comment.moderationStatus == 'approved' %}
+<span class="badge badge-success badge-sm">
+    <i class="fas fa-check"></i> Approuvé
+</span>
+{% endif %}
+{% endmacro %}
+
+{% macro moderation_score(comment) %}
+{% if comment.moderationScore is not null %}
+<span class="text-muted small">
+    Score IA: {{ comment.moderationScore }}/100
+</span>
+{% endif %}
+{% endmacro %}
+
+{% macro moderation_reason(comment) %}
+{% if comment.moderationReason %}
+<div class="alert alert-info alert-sm mt-1">
+    <small><strong>Raison:</strong> {{ comment.moderationReason }}</small>
+</div>
+{% endif %}
+{% endmacro %}

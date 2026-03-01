@@ -1,0 +1,31 @@
+{# templates/demande_job/_delete_form.html.twig #}
+<style>
+.action-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    border: 1px solid transparent;
+    border-radius: 10px;
+    padding: 9px 14px;
+    font-size: 0.88rem;
+    font-weight: 700;
+    text-decoration: none;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+.action-btn:hover {
+    transform: translateY(-1px);
+}
+.action-btn-delete {
+    background: #fff2f0;
+    color: #aa2e25;
+    border-color: #e7b8b2;
+}
+</style>
+<form method="post" action="{{ path('app_demande_job_delete', {'id': demande_job.id}) }}" onsubmit="return confirm('Etes-vous sur de vouloir supprimer cette fiche ? Cette action est irreversible.');">
+    <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ demande_job.id) }}">
+    <button class="action-btn action-btn-delete" type="submit">
+        <i class="fas fa-trash-alt"></i> Supprimer
+    </button>
+</form>

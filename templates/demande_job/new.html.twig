@@ -1,0 +1,89 @@
+{# templates/demande_job/new.html.twig #}
+{% extends 'base.html.twig' %}
+
+{% block title %}Deposer une candidature - Art.tn{% endblock %}
+
+{% block body %}
+    <style>
+        .action-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            border: 1px solid transparent;
+            border-radius: 10px;
+            padding: 9px 14px;
+            font-size: 0.88rem;
+            font-weight: 700;
+            text-decoration: none;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .action-btn:hover { transform: translateY(-1px); }
+        .action-btn-view {
+            background: #fff;
+            color: #3d2410;
+            border-color: #ccb191;
+        }
+    </style>
+
+    <h1 class="main-page-title">Nouvelle Candidature</h1>
+
+    <div class="glass-section-card" style="padding: 40px;">
+        {% for message in app.flashes('success') %}
+            <div style="background: #d4edda; color: #155724; padding: 15px; border-radius: 8px; margin-bottom: 20px; border-left: 4px solid #28a745;">
+                <i class="fas fa-check-circle"></i> {{ message }}
+            </div>
+        {% endfor %}
+
+        {% for message in app.flashes('warning') %}
+            <div style="background: #fff3cd; color: #856404; padding: 15px; border-radius: 8px; margin-bottom: 20px; border-left: 4px solid #ffc107;">
+                <i class="fas fa-exclamation-triangle"></i> {{ message }}
+            </div>
+        {% endfor %}
+
+        {% for message in app.flashes('error') %}
+            <div style="background: #f8d7da; color: #721c24; padding: 15px; border-radius: 8px; margin-bottom: 20px; border-left: 4px solid #dc3545;">
+                <i class="fas fa-times-circle"></i> {{ message }}
+            </div>
+        {% endfor %}
+
+        <div style="margin-bottom: 30px; border-bottom: 2px solid var(--gold); padding-bottom: 15px;">
+            <h2 style="color: var(--marron); font-family: 'Playfair Display'; margin: 0; font-style: italic;">
+                {% if demande_job.offre %}
+                    Postuler a : <span style="color: #c49555;">{{ demande_job.offre.titre }}</span>
+                {% else %}
+                    Formulaire de candidature
+                {% endif %}
+            </h2>
+            <p style="font-size: 0.85rem; color: #666; margin-top: 5px;">
+                Champs obligatoires controles par le serveur de <strong>art_db</strong>.
+            </p>
+        </div>
+
+        {% if demande_job.offre %}
+            <div style="background: rgba(196, 149, 85, 0.1); border-left: 4px solid var(--gold); padding: 20px; border-radius: 8px; margin-bottom: 30px;">
+                <h3 style="color: var(--marron); margin-top: 0; font-size: 1.1rem;">Details de l'offre</h3>
+                <p style="margin: 8px 0;"><strong>Poste :</strong> {{ demande_job.offre.titre }}</p>
+                <p style="margin: 8px 0;"><strong>Salaire :</strong> {{ demande_job.offre.salaire ? demande_job.offre.salaire ~ ' DT' : 'A negocier' }}</p>
+                <a href="{{ path('app_offer_job_show', {'id': demande_job.offre.id}) }}" style="display: inline-block; margin-top: 10px; color: var(--marron); text-decoration: none; font-weight: bold;">
+                    <i class="fas fa-external-link-alt"></i> Voir l'offre complete
+                </a>
+            </div>
+        {% endif %}
+
+        {{ include('demande_job/_form.html.twig', {'button_label': 'Envoyer ma candidature'}) }}
+
+        <div style="margin-top: 40px; border-top: 1px solid rgba(212, 175, 55, 0.2); padding-top: 30px;">
+            {% if demande_job.offre %}
+                <a href="{{ path('app_offer_job_show', {'id': demande_job.offre.id}) }}" class="action-btn action-btn-view">
+                    <i class="fas fa-arrow-left"></i> Retour a l'offre
+                </a>
+            {% else %}
+                <a href="{{ path('app_offer_job_index') }}" class="action-btn action-btn-view">
+                    <i class="fas fa-arrow-left"></i> Retour aux offres
+                </a>
+            {% endif %}
+        </div>
+    </div>
+{% endblock %}
