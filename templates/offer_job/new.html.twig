@@ -1,0 +1,37 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Nouvelle offre - Art.tn{% endblock %}
+
+{% block body %}
+<style>
+.action-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    border: 1px solid transparent;
+    border-radius: 10px;
+    padding: 9px 14px;
+    font-size: 0.88rem;
+    font-weight: 700;
+    text-decoration: none;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+.action-btn-view {
+    background: #fff;
+    color: #3d2410;
+    border-color: #ccb191;
+}
+</style>
+<h1 class="main-page-title">Publier une offre</h1>
+
+<div class="glass-section-card" style="max-width: 860px; margin: 0 auto;">
+    <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 14px;">
+        <h2 style="margin: 0; color: #3d2410;">Nouvelle offre d'emploi</h2>
+        <a href="{{ path('app_offer_job_index') }}" class="action-btn action-btn-view">Retour aux offres</a>
+    </div>
+
+    {{ include('offer_job/_form.html.twig', {'button_label': 'Publier l\'offre'}) }}
+</div>
+{% endblock %}

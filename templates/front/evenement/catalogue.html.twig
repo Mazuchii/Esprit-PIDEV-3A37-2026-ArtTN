@@ -1,0 +1,323 @@
+{% extends 'base_evenement.html.twig' %}
+
+{% block title %}Art.tn | Catalogue{% endblock %}
+
+{% block body %}
+<style>
+    /* --- BOUTON MES RESERVATIONS --- */
+    .history-container {
+        display: flex;
+        justify-content: flex-end;
+        padding: 0 5%;
+        margin-bottom: 20px;
+    }
+
+    .btn-my-reservations {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 12px 25px;
+        background: rgba(255, 255, 255, 0.1);
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        border-radius: 50px;
+        color: white;
+        text-decoration: none;
+        font-weight: 600;
+        font-size: 0.9rem;
+        transition: all 0.3s ease;
+    }
+
+    /* --- BOUTON LECTURE VOCALE --- */
+    .btn-speech {
+        background: #2ecc71;
+        color: white;
+        border: none;
+        padding: 8px;
+        border-radius: 10px;
+        cursor: pointer;
+        font-weight: bold;
+        font-size: 0.75rem;
+        transition: 0.3s;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 5px;
+    }
+
+    .btn-speech:hover {
+        background: #27ae60;
+        transform: scale(1.02);
+    }
+
+    /* --- BARRE DE RECHERCHE PRINCIPALE --- */
+    .search-container-pro {
+        position: relative;
+        max-width: 650px;
+        margin: 0 auto 30px auto;
+    }
+
+    .search-input-pro {
+        width: 100%;
+        padding: 16px 25px 16px 55px;
+        font-size: 1.1rem;
+        border-radius: 50px;
+        border: 1px solid rgba(255, 255, 255, 0.3);
+        background: rgba(255, 255, 255, 0.12);
+        color: white;
+        outline: none;
+    }
+
+    .search-icon-inside {
+        position: absolute;
+        left: 20px;
+        top: 50%;
+        transform: translateY(-50%);
+        font-size: 1.2rem;
+    }
+
+    /* --- FILTRES CATEGORIES --- */
+    .category-nav-pro {
+        display: flex;
+        justify-content: center;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin-top: 20px;
+    }
+
+    .category-pill {
+        padding: 10px 22px;
+        border-radius: 30px;
+        background: rgba(255, 255, 255, 0.08);
+        color: white;
+        text-decoration: none;
+        font-weight: 600;
+        transition: 0.3s;
+    }
+
+    .category-pill.active { background: var(--creme); color: var(--marron) !important; }
+
+    /* --- GRILLE DE CATALOGUE --- */
+    .main-catalog-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+        gap: 35px;
+        padding: 40px 5%;
+    }
+
+    .event-card {
+        background: white;
+        border-radius: 25px;
+        overflow: hidden;
+        transition: 0.4s;
+    }
+
+    .event-card:hover { transform: translateY(-10px); }
+
+    .stock-badge { font-size: 0.85rem; padding: 4px 10px; border-radius: 8px; margin-top: 5px; display: inline-block; }
+    .stock-ok { background: #e8f5e9; color: #2e7d32; }
+    .stock-low { background: #fff3e0; color: #ef6c00; }
+    .stock-full { background: #ffebee; color: #c62828; }
+
+    /* --- CHATBOT UI PROFESSIONNEL --- */
+    .chatbot-toggle {
+        position: fixed; bottom: 25px; right: 25px;
+        background: var(--marron); color: white;
+        border-radius: 50%; width: 60px; height: 60px;
+        display: flex; align-items: center; justify-content: center;
+        font-size: 16px; cursor: pointer; z-index: 9999;
+        box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+        transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    .chatbot-box {
+        position: fixed; bottom: 100px; right: 25px;
+        width: 350px; height: 520px; background: white;
+        border-radius: 20px; display: none; flex-direction: column;
+        box-shadow: 0 15px 50px rgba(0,0,0,0.2); z-index: 9999; overflow: hidden;
+        animation: slideUp 0.4s ease-out;
+    }
+
+    @keyframes slideUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+
+    .chatbot-header {
+        background: var(--marron); color: white; padding: 18px;
+        font-weight: bold; display: flex; justify-content: space-between; align-items: center;
+    }
+
+    .chatbot-messages {
+        flex: 1; padding: 20px; overflow-y: auto; background: #fdfcfb;
+        display: flex; flex-direction: column; gap: 12px;
+    }
+
+    .chat-input-container { padding: 15px; background: white; border-top: 1px solid #eee; }
+
+    .input-wrapper {
+        display: flex; align-items: center; background: #f1f1f1;
+        padding: 5px 10px; border-radius: 15px; border: 1.5px solid transparent;
+        transition: 0.3s;
+    }
+
+    .input-wrapper:focus-within { background: white; border-color: var(--marron); box-shadow: 0 4px 10px rgba(0,0,0,0.05); }
+
+    .input-wrapper input { flex: 1; border: none; background: transparent; padding: 10px; font-size: 0.9rem; outline: none; }
+
+    .send-button {
+        background: var(--marron); color: white; border: none;
+        width: 38px; height: 38px; border-radius: 12px;
+        display: flex; align-items: center; justify-content: center;
+        cursor: pointer; transition: 0.2s;
+    }
+
+    .msg-bubble { padding: 12px 16px; border-radius: 18px; max-width: 85%; font-size: 0.9rem; line-height: 1.5; }
+    .user-msg { align-self: flex-end; background: var(--marron); color: white; border-bottom-right-radius: 4px; }
+    .bot-msg { align-self: flex-start; background: #fff; color: #444; border: 1px solid #eee; border-bottom-left-radius: 4px; }
+</style>
+
+<h1 class="main-page-title">Evenements Culturels</h1>
+
+<div class="history-container">
+    <a href="{{ path('app_mes_reservations') }}" class="btn-my-reservations">MES RESERVATIONS</a>
+</div>
+
+<div class="filter-wrapper">
+    <div class="search-container-pro">
+        <form action="{{ path('app_evenement_front') }}" method="get">
+            <input type="text" name="search" class="search-input-pro" placeholder="Rechercher un evenement..." value="{{ searchTerm }}">
+            <span class="search-icon-inside">&#128269;</span>
+        </form>
+    </div>
+
+    <div class="category-nav-pro">
+        <a href="{{ path('app_evenement_front') }}" class="category-pill {{ currentCategory == 'all' ? 'active' : '' }}">Tous</a>
+        {% for cat in ['Chant', 'Spectacle', 'Theatre', 'Potterie', 'Art artisanale', 'Danse'] %}
+            <a href="{{ path('app_evenement_front', {'category': cat}) }}" class="category-pill {{ currentCategory == cat ? 'active' : '' }}">{{ cat }}</a>
+        {% endfor %}
+    </div>
+</div>
+
+<section class="admin-content">
+    {% if evenements|length > 0 %}
+        <div class="main-catalog-grid">
+            {% for item in evenements %}
+                {% set evenement = item.evenement %}
+                {% set places = item.places_disponibles %}
+                <article class="event-card">
+                    <div style="position: relative; height: 230px;">
+                        <img src="/uploads/evenements/{{ evenement.image }}" alt="{{ evenement.titre }}" style="width:100%; height:100%; object-fit: cover;">
+                        <span style="position: absolute; bottom: 15px; right: 15px; background: var(--marron); color: white; padding: 5px 12px; border-radius: 10px; font-weight: bold;">{{ evenement.prix }} TND</span>
+                    </div>
+                    <div style="padding: 20px;">
+                        <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+                            <small style="color: var(--creme); text-transform: uppercase; font-weight: bold;">{{ evenement.categorie }}</small>
+                            <button class="btn-speech" onclick="lireTexte('Evenement : {{ evenement.titre }}. Categorie : {{ evenement.categorie }}. Lieu : {{ evenement.lieu }}.')">
+                                ECOUTER
+                            </button>
+                        </div>
+
+                        <h3 style="margin: 5px 0; color: var(--marron);">{{ evenement.titre }}</h3>
+
+                        <div style="font-size: 0.85rem; color: #666; margin-bottom: 15px;">
+                            Date: {{ evenement.dateEvenement|date('d/m/Y') }} | Lieu: {{ evenement.lieu }} <br>
+                            {% if places > 10 %}
+                                <span class="stock-badge stock-ok">{{ places }} places</span>
+                            {% elseif places > 0 %}
+                                <span class="stock-badge stock-low">{{ places }} places</span>
+                            {% else %}
+                                <span class="stock-badge stock-full">Complet</span>
+                            {% endif %}
+                        </div>
+
+                        <a href="{{ path('app_evenement_details', {'id': evenement.id}) }}" style="display: block; text-align: center; background: var(--marron); color: white; padding: 12px; border-radius: 12px; text-decoration: none; margin-bottom: 10px; font-weight: bold;">DECOUVRIR</a>
+
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+                            {% if places > 0 %}
+                                <a href="{{ path('app_reservation_new', {'id': evenement.id}) }}" style="background: var(--creme); color: var(--marron); text-align: center; padding: 10px; border-radius: 10px; text-decoration: none; font-weight: bold; font-size: 0.8rem;">RESERVER</a>
+                            {% else %}
+                                <span style="background: #eee; text-align: center; padding: 10px; border-radius: 10px; font-size: 0.8rem; color: #999;">COMPLET</span>
+                            {% endif %}
+                            <a href="{{ path('app_pack_pricing', {'id': evenement.id}) }}" style="background: #8B4513; color: white; text-align: center; padding: 10px; border-radius: 10px; text-decoration: none; font-weight: bold; font-size: 0.8rem;">SPONSOR</a>
+                        </div>
+                    </div>
+                </article>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div style="text-align: center; padding: 80px; color: white;">
+            <h2>Aucun resultat trouve.</h2>
+        </div>
+    {% endif %}
+</section>
+
+<div class="chatbot-toggle" onclick="toggleChat()">AI</div>
+
+<div class="chatbot-box" id="chatbotBox">
+    <div class="chatbot-header">
+        Assistant Art.TN
+        <span onclick="toggleChat()" style="cursor:pointer; font-size: 1.2rem;">&times;</span>
+    </div>
+
+    <div class="chatbot-messages" id="chatMessages">
+        <div class="msg-bubble bot-msg">
+            Bonjour ! Je suis votre guide Art.TN.<br><br>
+            Dites-moi ce que vous cherchez : <br>
+            - Une <strong>categorie</strong> <br>
+            - Une <strong>date</strong> <br>
+            - Un <strong>nom d'evenement</strong>.
+        </div>
+    </div>
+
+    <div class="chat-input-container">
+        <div class="input-wrapper">
+            <input type="text" id="chatInput" placeholder="Saisissez une categorie, date ou nom..." autocomplete="off">
+            <button class="send-button" onclick="sendMessage()">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
+            </button>
+        </div>
+    </div>
+</div>
+
+<script>
+    function lireTexte(texte) {
+        if (window.speechSynthesis.speaking) { window.speechSynthesis.cancel(); return; }
+        const message = new SpeechSynthesisUtterance(texte);
+        message.lang = 'fr-FR';
+        window.speechSynthesis.speak(message);
+    }
+
+    function toggleChat() {
+        const box = document.getElementById('chatbotBox');
+        box.style.display = (box.style.display === 'flex') ? 'none' : 'flex';
+    }
+
+    function sendMessage() {
+        const input = document.getElementById('chatInput');
+        const text = input.value.trim();
+        if(!text) return;
+
+        const container = document.getElementById('chatMessages');
+        container.innerHTML += `<div class="msg-bubble user-msg">${text}</div>`;
+        input.value = '';
+        container.scrollTop = container.scrollHeight;
+
+        fetch("{{ path('app_chatbot_ask') }}", {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({ message: text })
+        })
+        .then(res => res.json())
+        .then(data => {
+            const reply = data.reply.replace(/\n/g, '<br>');
+            container.innerHTML += `<div class="msg-bubble bot-msg">${reply}</div>`;
+            container.scrollTop = container.scrollHeight;
+        })
+        .catch(() => {
+            container.innerHTML += `<div class="msg-bubble bot-msg" style="color:red">Erreur de connexion.</div>`;
+        });
+    }
+
+    document.getElementById('chatInput').addEventListener('keypress', (e) => {
+        if(e.key === 'Enter') sendMessage();
+    });
+</script>
+{% endblock %}

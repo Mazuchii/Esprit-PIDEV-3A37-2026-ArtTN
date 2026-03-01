@@ -1,0 +1,57 @@
+{# templates/demande_job/_form.html.twig #}
+<style>
+.action-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    border: 1px solid transparent;
+    border-radius: 10px;
+    padding: 9px 14px;
+    font-size: 0.88rem;
+    font-weight: 700;
+    text-decoration: none;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+.action-btn:hover {
+    transform: translateY(-1px);
+}
+.action-btn-primary {
+    background: #4f2e14;
+    color: #fff;
+    border-color: #4f2e14;
+}
+</style>
+
+{{ form_start(form, {'attr': {'enctype': 'multipart/form-data', 'novalidate': 'novalidate'}}) }}
+    <div class="glass-section-card">
+        
+        {% for row in form %}
+            <div class="form-group mb-4">
+                {{ form_label(row) }}
+                {{ form_widget(row) }}
+
+                {% if row.vars.name == 'cv_url' and form.vars.data is not null and form.vars.data.cvUrl %}
+                    <div style="margin-top: 8px; padding: 8px 10px; border-radius: 8px; background: #e8f5e9; border: 1px solid #b7dfb9; color: #1b5e20; font-size: 0.9rem;">
+                        �o. CV déjà ajouté : <strong>{{ form.vars.data.cvUrl }}</strong>
+                        {% if form.vars.data.id %}
+                            · <a href="{{ path('app_demande_job_download_cv', {'id': form.vars.data.id}) }}" style="color: #1b5e20; text-decoration: underline;">Télécharger</a>
+                        {% endif %}
+                    </div>
+                {% endif %}
+                
+                {# C'est ici que s'afficheront tes messages "Please enter a number" ou "Veuillez remplir ce champ" #}
+                <div class="server-error-message" style="color: #d9534f; font-size: 0.85rem; margin-top: 5px; font-weight: bold;">
+                    {{ form_errors(row) }}
+                </div>
+            </div>
+        {% endfor %}
+
+        <div style="margin-top: 20px; text-align: right;">
+            <button class="action-btn action-btn-primary" type="submit">
+                {{ button_label|default('Confirmer la candidature') }}
+            </button>
+        </div>
+    </div>
+{{ form_end(form) }}

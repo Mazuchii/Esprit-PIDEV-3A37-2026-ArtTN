@@ -1,0 +1,168 @@
+{% extends 'base_evenement.html.twig' %}
+
+{% block title %}Mes Billets | Art.tn{% endblock %}
+
+{% block body %}
+<style>
+    :root {
+        --gold: #ffcc5c;
+        --glass-border: rgba(255, 255, 255, 0.15);
+    }
+
+    body {
+        background: linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.6)), 
+                    url('/images/image2.jpg') no-repeat center center fixed;
+        background-size: cover;
+        margin: 0; min-height: 100vh;
+        font-family: 'Segoe UI', Roboto, sans-serif;
+    }
+
+    .glass-panel {
+        background: rgba(15, 15, 15, 0.3);
+        backdrop-filter: blur(25px);
+        -webkit-backdrop-filter: blur(25px);
+        border: 1px solid var(--glass-border);
+        border-radius: 40px;
+        padding: 50px;
+        margin: 60px auto;
+        max-width: 1000px;
+        box-shadow: 0 40px 100px rgba(0, 0, 0, 0.6);
+        color: white;
+    }
+
+    h1.display-title {
+        font-family: 'Playfair Display', serif;
+        color: var(--gold);
+        text-align: center;
+        font-size: 3.5rem;
+        margin-bottom: 30px;
+    }
+
+    .reservation-ticket {
+        background: rgba(255, 255, 255, 0.07);
+        border-radius: 24px;
+        padding: 30px;
+        margin-bottom: 25px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border: 1px solid var(--glass-border);
+        transition: all 0.3s ease;
+    }
+
+    .reservation-ticket:hover {
+        background: rgba(255, 255, 255, 0.12);
+        transform: translateY(-5px);
+    }
+
+    .seat-badge {
+        background: rgba(255, 204, 92, 0.1);
+        color: var(--gold);
+        padding: 5px 12px;
+        border-radius: 8px;
+        border: 1px solid rgba(255, 204, 92, 0.3);
+        font-size: 0.85rem;
+        margin-right: 5px;
+        font-weight: bold;
+    }
+
+    .status-indicator {
+        font-size: 0.75rem;
+        font-weight: 800;
+        letter-spacing: 1px;
+        margin-bottom: 10px;
+        display: block;
+    }
+
+    .price-tag {
+        font-size: 2.5rem;
+        font-weight: 800;
+        margin-bottom: 15px;
+    }
+
+    .btn-annuler-red {
+        background: linear-gradient(135deg, #ff5f6d, #ffc371);
+        color: white; padding: 12px 25px;
+        border-radius: 14px; text-decoration: none; font-weight: bold;
+    }
+
+    .btn-pdf {
+        background: linear-gradient(135deg, var(--gold), #f39c12);
+        color: #1a1a1a; padding: 12px 25px;
+        border-radius: 14px; text-decoration: none; font-weight: bold;
+        display: inline-flex; align-items: center; gap: 8px;
+    }
+
+    .btn-delete-history {
+        background: linear-gradient(135deg, #e74c3c, #c0392b);
+        color: white;
+        padding: 12px 25px;
+        border-radius: 14px;
+        text-decoration: none;
+        font-weight: bold;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        border: none;
+        cursor: pointer;
+        float: right;
+    }
+
+    .header-actions {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 30px;
+    }
+</style>
+
+<div class="glass-panel">
+    <a href="{{ path('app_evenement_front') }}" style="color:white; opacity:0.6; text-decoration:none;">⬅️ RETOUR</a>
+    
+    <h1 class="display-title">Mes Réservations</h1>
+
+    <div class="header-actions">
+        {% if reservations|length > 0 %}
+            <a href="{{ path('app_reservation_delete_all_history') }}" 
+               class="btn-delete-history" 
+               onclick="return confirm('Êtes-vous sûr de vouloir supprimer tout l\'historique de vos réservations ?')">
+                 🗑️ Supprimer l'historique
+            </a>
+        {% endif %}
+    </div>
+
+    {% for res in reservations %}
+        <div class="reservation-ticket">
+            <div class="ticket-info">
+                <span class="status-indicator" style="color: {{ res.statut == 'acceptée' ? '#2ecc71' : '#f1c40f' }}">
+                    ● {{ res.statut|upper }}
+                </span>
+                <h3 style="margin:0; font-size: 1.8rem;">{{ res.evenement.titre }}</h3>
+                <p style="opacity:0.8; margin: 10px 0;">📍 {{ res.evenement.lieu }}</p>
+                
+                <div style="margin-top: 15px;">
+                    <span style="color: var(--gold);">🪑 {{ res.nbPlaces }} Places :</span>
+                    {% for siege in res.siegesSelectionnes %}
+                        <span class="seat-badge">{{ siege.reference }}</span>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <div style="text-align: right;">
+                <div class="price-tag">{{ res.prixTotal }} <span style="font-size: 1rem;">TND</span></div>
+                
+                {% if res.statut == 'en attente' %}
+                    <a href="{{ path('app_reservation_delete', {id: res.id}) }}" 
+                       class="btn-annuler-red" onclick="return confirm('Annuler la réservation ?')">Annuler</a>
+                {% elseif res.statut == 'acceptée' %}
+                    <a href="{{ path('app_reservation_pdf', {id: res.id}) }}" class="btn-pdf" target="_blank">
+                        <span>📄</span> Télécharger PDF
+                    </a>
+                {% endif %}
+            </div>
+        </div>
+    {% else %}
+        <p style="text-align:center; opacity:0.6; padding: 40px;">Vous n'avez aucune réservation pour le moment.</p>
+    {% endfor %}
+</div>
+{% endblock %}

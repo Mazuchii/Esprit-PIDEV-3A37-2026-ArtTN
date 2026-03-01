@@ -1,0 +1,186 @@
+{% extends 'admin_base.html.twig' %}
+
+{% block title %}Rendez-vous Jitsi{% endblock %}
+
+{% block body %}
+<style>
+    .rdv-wrap {
+        max-width: 860px;
+        margin: 0 auto;
+        display: grid;
+        gap: 16px;
+    }
+
+    .rdv-card {
+        background: #fff;
+        border: 1px solid #ecd8ba;
+        border-radius: 16px;
+        box-shadow: 0 10px 24px rgba(61, 36, 16, 0.10);
+        padding: 22px;
+    }
+
+    .rdv-head {
+        display: flex;
+        justify-content: space-between;
+        gap: 14px;
+        align-items: flex-start;
+        flex-wrap: wrap;
+    }
+
+    .rdv-title {
+        margin: 0;
+        color: var(--marron);
+        font-size: 1.7rem;
+    }
+
+    .rdv-sub {
+        margin: 6px 0 0 0;
+        color: #6e5a45;
+        font-size: 0.95rem;
+    }
+
+    .rdv-grid {
+        margin-top: 14px;
+        display: grid;
+        grid-template-columns: 180px 1fr;
+        gap: 10px;
+    }
+
+    .rdv-key {
+        color: #7a674f;
+        font-weight: 700;
+    }
+
+    .rdv-value {
+        color: #3d2410;
+    }
+
+    .rdv-actions {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        margin-top: 12px;
+    }
+
+    .rdv-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 10px 14px;
+        border-radius: 10px;
+        font-weight: 700;
+        text-decoration: none;
+        border: 1px solid transparent;
+    }
+
+    .rdv-btn-jitsi {
+        color: #fff;
+        background: linear-gradient(135deg, #0a6ed1 0%, #0854a0 100%);
+        border-color: #0a5fb8;
+    }
+
+    .rdv-btn-back {
+        color: var(--marron);
+        background: #fff;
+        border-color: #e1c9a4;
+    }
+
+    .rdv-form {
+        margin-top: 6px;
+        display: grid;
+        gap: 10px;
+    }
+
+    .rdv-input {
+        width: 100%;
+        padding: 11px 12px;
+        border: 1px solid #d7c3a6;
+        border-radius: 9px;
+        font: inherit;
+        color: #3d2410;
+        box-sizing: border-box;
+    }
+
+    .rdv-submit {
+        width: fit-content;
+        border: none;
+        cursor: pointer;
+        color: var(--marron);
+        background: var(--gold);
+    }
+
+    .rdv-note {
+        margin-top: 8px;
+        color: #0a6ed1;
+        font-size: 0.93rem;
+        font-weight: 700;
+        background: #e9f4ff;
+        border: 1px solid #cfe5ff;
+        border-radius: 10px;
+        padding: 10px 12px;
+    }
+
+    @media (max-width: 760px) {
+        .rdv-grid {
+            grid-template-columns: 1fr;
+            gap: 6px;
+        }
+    }
+</style>
+
+<div class="rdv-wrap">
+    <section class="rdv-card">
+        <div class="rdv-head">
+            <div>
+                <h1 class="rdv-title">Rendez-vous Jitsi</h1>
+                <p class="rdv-sub">Planifiez un entretien et partagez le lien de réunion au bon moment.</p>
+            </div>
+            <a href="{{ path('app_dashboard', {'section': 'candidatures'}) }}" class="rdv-btn rdv-btn-back">
+                <i class="fas fa-arrow-left"></i> Gestion des candidatures
+            </a>
+        </div>
+
+        <div class="rdv-grid">
+            <div class="rdv-key">Poste</div>
+            <div class="rdv-value"><strong>{{ demandeJob.offre.titre }}</strong></div>
+
+            <div class="rdv-key">Candidat ID</div>
+            <div class="rdv-value">{{ demandeJob.candidatId }}</div>
+
+            <div class="rdv-key">Statut</div>
+            <div class="rdv-value">{{ demandeJob.status|capitalize }}</div>
+        </div>
+
+        <div class="rdv-actions">
+            <a href="{{ jitsiLink }}" target="_blank" class="rdv-btn rdv-btn-jitsi">
+                <i class="fas fa-video"></i> Ouvrir la reunion Jitsi
+            </a>
+        </div>
+    </section>
+
+    <section class="rdv-card">
+        <form method="post" class="rdv-form">
+            <label for="rdv_date" style="font-weight: 700; color: var(--marron);">Date et heure du rendez-vous</label>
+            <input
+                class="rdv-input"
+                type="datetime-local"
+                id="rdv_date"
+                name="rdv_date"
+                required
+                value="{{ rdvDate ? rdvDate|date('Y-m-d\\TH:i') : '' }}"
+            >
+
+            <button type="submit" class="rdv-btn rdv-submit">
+                <i class="fas fa-save"></i> Enregistrer le rendez-vous
+            </button>
+        </form>
+
+        {% if rdvDate %}
+            <div class="rdv-note">
+                <i class="fas fa-calendar-check"></i>
+                Rendez-vous enregistre: {{ rdvDate|date('d/m/Y H:i') }}
+            </div>
+        {% endif %}
+    </section>
+</div>
+{% endblock %}

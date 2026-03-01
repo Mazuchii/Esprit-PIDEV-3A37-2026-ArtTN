@@ -1,0 +1,1508 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <meta charset="UTF-8">
+        <title>Forum - Art.tn | Communauté des artistes</title>
+        <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 128 128%22><text y=%221.2em%22 font-size=%2296%22>🖼️</text></svg>">
+
+        <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;700&family=Playfair+Display:ital,wght@1,700&display=swap" rel="stylesheet">
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+        <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+        <style>
+            :root {
+                --marron: #4F2E14;
+                --beige: #D0D488;
+                --creme: #EFBE54;
+                --glass-white: rgba(255, 255, 255, 0.8);
+            }
+
+            body {
+                margin: 0;
+                min-height: 100vh;
+                font-family: 'Poppins', sans-serif;
+                background: linear-gradient(rgba(208, 212, 136, 0.1), rgba(239, 190, 84, 0.1)),
+                            url("/images/image2.jpg") no-repeat center center fixed;
+                background-size: cover;
+                position: relative;
+                padding-top: 100px;
+            }
+
+            body::before {
+                content: "";
+                position: fixed;
+                top: 0; left: 0; right: 0; bottom: 0;
+                backdrop-filter: blur(2px);
+                -webkit-backdrop-filter: blur(2px);
+                z-index: -1;
+            }
+
+            .main-navbar {
+                position: fixed;
+                top: 0; left: 0; right: 0;
+                height: 80px;
+                background: white;
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                padding: 0 5%;
+                box-shadow: 0 2px 15px rgba(0,0,0,0.1);
+                z-index: 1000;
+            }
+
+            .nav-logo {
+                font-family: 'Playfair Display', serif;
+                font-size: 2.2rem;
+                font-style: italic;
+                color: var(--marron);
+                text-decoration: none;
+                font-weight: 700;
+            }
+
+            .nav-links {
+                display: flex; gap: 30px; list-style: none; margin: 0; padding: 0; align-items: center;
+            }
+
+            .nav-links a {
+                text-decoration: none; color: var(--marron);
+                text-transform: uppercase; font-size: 0.85rem; letter-spacing: 1.5px;
+            }
+
+            .nav-links .user-dropdown {
+                position: relative;
+            }
+
+            .nav-links .user-dropdown:hover .dropdown-menu {
+                display: block;
+            }
+
+            .nav-links .dropdown-menu {
+                position: absolute;
+                top: 100%;
+                left: 50%;
+                transform: translateX(-50%);
+                background: white;
+                border: 1px solid #ddd;
+                border-radius: 4px;
+                box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+                min-width: 150px;
+                display: none;
+                z-index: 1001;
+            }
+
+            .nav-links .dropdown-menu li {
+                list-style: none;
+            }
+
+            .nav-links .dropdown-menu a {
+                display: block;
+                padding: 10px 15px;
+                color: var(--marron);
+                text-decoration: none;
+                font-size: 0.8rem;
+            }
+
+            .nav-links .dropdown-menu a:hover {
+                background: #f8f9fa;
+            }
+
+            .nav-links .user-icon {
+                font-size: 1.2rem;
+                cursor: pointer;
+            }
+
+            .main-page-title, .category-section-title {
+                font-family: 'Playfair Display', serif;
+                font-style: italic;
+                color: white;
+                text-shadow: 3px 3px 12px rgba(0,0,0,0.7);
+                border-left: 8px solid var(--creme);
+                padding-left: 20px;
+                text-transform: none;
+            }
+
+            .main-page-title {
+                font-size: 3.8rem;
+                text-align: center;
+                margin: 50px 0;
+                border-left: none;
+            }
+
+            .category-section-title {
+                font-size: 2.4rem;
+                margin-bottom: 25px;
+            }
+
+            .glass-section-card {
+                background: var(--glass-white);
+                border-radius: 25px;
+                padding: 30px;
+                margin-bottom: 70px;
+                backdrop-filter: blur(15px);
+                -webkit-backdrop-filter: blur(15px);
+                border: 1px solid rgba(255, 255, 255, 0.4);
+                box-shadow: 0 15px 35px rgba(0,0,0,0.15);
+            }
+
+            .page-container { max-width: 1400px; margin: 0 auto; padding: 0 4%; }
+
+            .event-grid-slider { display: flex; gap: 20px; padding: 15px 0; }
+
+            .event-card {
+                flex: 0 0 300px;
+                background: white;
+                border-radius: 12px;
+                overflow: hidden;
+                box-shadow: 0 8px 15px rgba(0,0,0,0.08);
+                transition: 0.3s ease;
+            }
+
+            .event-card:hover { transform: translateY(-8px); }
+
+            .image-container { height: 180px; position: relative; }
+            .image-container img { width: 100%; height: 100%; object-fit: cover; }
+
+            .event-details { padding: 20px; }
+            .event-title {
+                color: var(--marron);
+                font-size: 1rem;
+                font-weight: 700;
+                margin-bottom: 8px;
+                text-transform: uppercase;
+            }
+
+            .btn-discover-link {
+                display: block; text-align: center; padding: 10px;
+                border: 2px solid var(--marron); color: var(--marron);
+                text-decoration: none; font-weight: 700; border-radius: 6px; font-size: 0.8rem;
+            }
+
+            .btn-view-more {
+                display: inline-block; padding: 10px 30px;
+                background: var(--marron); color: white;
+                text-decoration: none; font-weight: 700; border-radius: 50px;
+                border: 2px solid var(--marron); transition: 0.3s;
+            }
+            .btn-view-more:hover { background: transparent; color: var(--marron); }
+
+            .nav-arrow {
+                background: var(--marron); color: white; border: none;
+                width: 40px; height: 40px; border-radius: 50%; cursor: pointer;
+            }
+
+            :root {
+                --primary-color: #4F2E14;
+                --primary-dark: #3D2210;
+                --secondary-color: #EFBE54;
+                --light-bg: #f8f9fa;
+                --dark-text: #333333;
+                --light-text: #666666;
+                --border-color: #e0e0e0;
+                --shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+                --gradient-primary: linear-gradient(135deg, #4F2E14 0%, #3D2210 100%);
+                --gradient-secondary: linear-gradient(135deg, #D0D488 0%, #EFBE54 100%);
+            }
+
+            .modern-form {
+                width: 100%;
+                max-width: 500px;
+                margin: 0 auto;
+            }
+
+            .modern-form .form-group {
+                margin-bottom: 25px;
+            }
+
+            .modern-form .form-label {
+                display: block;
+                margin-bottom: 8px;
+                font-weight: 600;
+                color: var(--dark-text);
+                font-size: 0.95rem;
+                text-transform: uppercase;
+                letter-spacing: 0.5px;
+            }
+
+            .modern-form .form-control {
+                width: 100%;
+                padding: 16px 20px;
+                border: 2px solid var(--border-color);
+                border-radius: 12px;
+                font-size: 1rem;
+                transition: all 0.3s ease;
+                background: #f8f9fa;
+            }
+
+            .modern-form .form-control:focus {
+                outline: none;
+                border-color: var(--primary-color);
+                background: white;
+                box-shadow: 0 0 0 3px rgba(79, 46, 20, 0.1);
+            }
+
+            .modern-form .form-control::placeholder {
+                color: #999;
+            }
+
+            .modern-form .btn-primary {
+                width: 100%;
+                padding: 18px;
+                background: var(--gradient-primary);
+                color: white;
+                border: none;
+                border-radius: 12px;
+                font-size: 1.1rem;
+                font-weight: 600;
+                cursor: pointer;
+                transition: all 0.3s ease;
+                margin-top: 10px;
+                letter-spacing: 0.5px;
+                text-transform: uppercase;
+                box-shadow: 0 4px 15px rgba(79, 46, 20, 0.2);
+            }
+
+            .modern-form .btn-primary:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 10px 20px rgba(79, 46, 20, 0.3);
+            }
+
+            .modern-form .btn-primary:active {
+                transform: translateY(0);
+            }
+
+            .modern-form .alert {
+                background: #ffe6e6;
+                color: #d32f2f;
+                padding: 12px;
+                border-radius: 8px;
+                margin-bottom: 20px;
+                border-left: 4px solid #d32f2f;
+                animation: shake 0.5s ease-in-out;
+            }
+
+            @keyframes shake {
+                0%, 100% { transform: translateX(0); }
+                10%, 30%, 50%, 70%, 90% { transform: translateX(-5px); }
+                20%, 40%, 60%, 80% { transform: translateX(5px); }
+            }
+
+            .modern-form .text-center a {
+                color: var(--primary-color);
+                text-decoration: none;
+                font-weight: 600;
+                transition: color 0.3s ease;
+            }
+
+            .modern-form .text-center a:hover {
+                color: var(--secondary-color);
+                text-decoration: underline;
+            }
+
+            .modern-form .separator {
+                display: flex;
+                align-items: center;
+                text-align: center;
+                margin: 30px 0;
+                color: var(--light-text);
+            }
+
+            .modern-form .separator::before,
+            .modern-form .separator::after {
+                content: '';
+                flex: 1;
+                border-bottom: 1px solid var(--border-color);
+            }
+
+            .modern-form .separator span {
+                padding: 0 15px;
+                font-size: 0.9rem;
+            }
+
+            @keyframes fadeIn {
+                from {
+                    opacity: 0;
+                    transform: translateY(20px);
+                }
+                to {
+                    opacity: 1;
+                    transform: translateY(0);
+                }
+            }
+
+            .modern-form .form-group {
+                animation: fadeIn 0.6s ease-out;
+                animation-fill-mode: both;
+            }
+
+            .modern-form .form-group:nth-child(1) { animation-delay: 0.1s; }
+            .modern-form .form-group:nth-child(2) { animation-delay: 0.2s; }
+            .modern-form .btn-primary { animation-delay: 0.3s; animation: fadeIn 0.6s ease-out; }
+            .modern-form .text-center { animation-delay: 0.4s; animation: fadeIn 0.6s ease-out; }
+
+            .modern-form h3 {
+                text-align: center;
+                margin: 0 auto;
+            }
+        </style>
+    </head>
+    <body>
+                <nav class="main-navbar">
+    <a href="/" class="nav-logo">Art<span>.tn</span></a>
+    <ul class="nav-links">
+        <li><a href="/">Accueil</a></li>
+        <li><a href="/produit/front">Produits</a></li>
+        <li><a href="/evenement/catalogue">ÉVÉNEMENTS</a></li>
+        <li><a href="/forum">Forum</a></li>
+        <li><a href="/offer/job">Offre d'emploi</a></li>
+        
+                    <li class="user-dropdown">
+                <i class="fas fa-user user-icon"></i>
+                <ul class="dropdown-menu">
+                    <li><a href="/login">Connexion</a></li>
+                    <li><a href="/register">Inscription</a></li>
+                </ul>
+            </li>
+            </ul>
+</nav>
+        
+        <div class="page-container">
+            <div class="page-container" style="max-width: 1200px;">
+
+    <!-- Bannière du forum -->
+    <div class="glass-section-card" style="margin-bottom: 20px;">
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+            <div>
+                <h1 style="color: var(--marron); margin: 0; font-size: 2.5rem;">Art.tn Forum</h1>
+                <p style="color: #666; margin: 5px 0 0 0;">Communauté des artistes tunisiens</p>
+            </div>
+            <div style="display: flex; gap: 10px;">
+                <a href="/forum/saved" class="btn-view-more" style="background: var(--marron); border-color: var(--marron);">
+                    📌 Voir sauvegardés
+                </a>
+                <a href="/forum/new" class="btn-view-more" style="background: var(--creme); border-color: var(--creme);">
+                    ➕ Créer un post
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div style="display: flex; gap: 30px;">
+        <!-- COLONNE GAUCHE : Posts (70%) -->
+        <div style="flex: 7;">
+            
+            <!-- Barre de filtres -->
+            <div style="background: white; border-radius: 10px; padding: 15px; margin-bottom: 20px; display: flex; gap: 10px; align-items: center;">
+                <div style="position: relative;">
+                    <input type="text" id="search-input" placeholder="Rechercher des posts..."
+                           style="padding: 8px 35px 8px 12px; border: 1px solid #ddd; border-radius: 20px; font-size: 0.9rem; width: 200px;">
+                    <span style="position: absolute; right: 10px; top: 50%; transform: translateY(-50%); color: #777; font-size: 1rem;">🔍</span>
+                </div>
+                <button onclick="filterPosts('populaire')"
+                        style="background: var(--marron);
+                               color: white;
+                               border: 1px solid var(--marron);
+                               padding: 8px 16px; border-radius: 20px; cursor: pointer; transition: 0.3s;">
+                    🔥 Populaire
+                </button>
+                <button onclick="filterPosts('recent')"
+                        style="background: transparent;
+                               color: var(--marron);
+                               border: 1px solid #ddd;
+                               padding: 8px 16px; border-radius: 20px; cursor: pointer; transition: 0.3s;">
+                    🕐 Récent
+                </button>
+                <button onclick="filterPosts('suivi')"
+                        style="background: transparent;
+                               color: var(--marron);
+                               border: 1px solid #ddd;
+                               padding: 8px 16px; border-radius: 20px; cursor: pointer; transition: 0.3s;">
+                    ⭐ Suivi
+                </button>
+            </div>
+
+            <!-- Liste des posts -->
+                        <div class="post-card" style="background: white; border-radius: 10px; margin-bottom: 15px; padding: 20px; position: relative;">
+                
+                <!-- Score vertical (comme Reddit) -->
+                <div style="position: absolute; left: 15px; top: 20px; display: flex; flex-direction: column; align-items: center; width: 50px; padding: 10px 5px; border-radius: 8px; transition: background-color 0.2s;" data-vote-container="40">
+                    <button onclick="votePost(40, 'up')"
+                            data-upvote="40"
+                            style="background: none; border: none; cursor: pointer; padding: 5px; font-size: 1.4rem; color: #777; transition: all 0.2s; border-radius: 4px;">
+                        ▲
+                    </button>
+
+                    <span data-score="40"
+                          style="font-weight: bold; color: var(--marron); margin: 5px 0; font-size: 1.2rem; transition: color 0.2s;">
+                        3
+                    </span>
+
+                    <button onclick="votePost(40, 'down')"
+                            data-downvote="40"
+                            style="background: none; border: none; cursor: pointer; padding: 5px; font-size: 1.4rem; color: #777; transition: all 0.2s; border-radius: 4px;">
+                        ▼
+                    </button>
+                </div>
+
+                <!-- Contenu du post (décalé à cause du score) -->
+                <div style="margin-left: 50px;">
+                    
+                    <!-- En-tête du post -->
+                    <div style="display: flex; align-items: center; margin-bottom: 15px;">
+                        <div style="width: 35px; height: 35px; background: var(--creme); border-radius: 50%;
+                                    margin-right: 10px; display: flex; align-items: center; justify-content: center;
+                                    color: white; font-weight: bold; font-size: 0.9rem;">
+                            bm
+                        </div>
+                        <div>
+                            <div style="font-weight: bold; color: var(--marron);">
+                                ben zarb malek
+                            </div>
+                            <div style="font-size: 0.8rem; color: #777;">
+                                Posté dans
+                                <span style="color: #EFBE54; font-weight: bold;">
+                                    Art.tn Forum
+                                </span>
+                                • il y a 5 heures
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Titre et contenu -->
+                    <h3 style="margin: 0 0 10px 0; color: #333; font-size: 1.3rem;">
+                        <a href="/forum/post/40" 
+                           style="text-decoration: none; color: inherit;">
+                            Art
+                        </a>
+                    </h3>
+                    
+                                        <div style="margin: 15px 0; max-width: 600px;">
+                        <img src="/images/images-6999b9d791614.jpg" alt="Art" 
+                             style="width: 100%; border-radius: 8px; max-height: 400px; object-fit: cover;">
+                    </div>
+                                        
+                    <p style="color: #555; line-height: 1.6; margin-bottom: 20px;">
+                        Hi guys, i want to share my work with you, i spent so much time in it, please give me your opinion!
+                    </p>
+
+                    <!-- Actions horizontales -->
+                    <div style="display: flex; gap: 20px; color: #777; font-size: 0.9rem;">
+                        <button onclick="toggleComments(40)"
+                                style="background: none; border: none; cursor: pointer; display: flex; align-items: center; gap: 5px;">
+                            💬 1 commentaires
+                        </button>
+                        <button onclick="savePost(40)"
+                                data-save="40"
+                                style="background: none; border: none; cursor: pointer; display: flex; align-items: center; gap: 5px;">
+                            📌 Sauvegarder
+                        </button>
+                                            </div>
+
+                    <!-- Section commentaires (masquée par défaut) -->
+                    <div id="comments-40" style="display: none; margin-top: 20px; padding: 15px; background: #f9f9f9; border-radius: 8px;">
+                        <h4 style="margin: 0 0 15px 0; color: var(--marron); font-size: 1rem;">
+                            Commentaires (1)
+                        </h4>
+
+                                                                                <div style="background: white; border-radius: 8px; padding: 12px; margin-bottom: 10px; border-left: 3px solid var(--creme);">
+                                <div style="display: flex; align-items: center; margin-bottom: 8px;">
+                                    <div style="width: 30px; height: 30px; background: var(--beige); border-radius: 50%; margin-right: 10px; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 0.8rem;">
+                                        bm
+                                    </div>
+                                    <div>
+                                        <div style="font-weight: bold; color: var(--marron); font-size: 0.9rem;">
+                                            ben zarb malek
+                                        </div>
+                                        <div style="font-size: 0.7rem; color: #777;">
+                                            il y a 5 heures
+                                        </div>
+                                    </div>
+                                </div>
+                                <div style="color: #333; line-height: 1.4; font-size: 0.9rem;">
+                                    Wow! this looks soo coool!!
+                                </div>
+                                <div style="display: flex; gap: 10px; margin-top: 8px; font-size: 0.8rem; color: #777;">
+                                    <button style="background: none; border: none; cursor: pointer;">
+                                        🔼 0
+                                    </button>
+                                    <button style="background: none; border: none; cursor: pointer;">
+                                        💬 Répondre
+                                    </button>
+                                </div>
+                            </div>
+                                                    
+                        <!-- Formulaire d'ajout de commentaire -->
+                        <div style="margin-top: 15px; padding: 15px; background: white; border-radius: 8px;">
+                            <h5 style="margin: 0 0 10px 0; color: var(--marron); font-size: 0.9rem;">
+                                Ajouter un commentaire
+                            </h5>
+                            <form onsubmit="submitComment(event, 40)">
+                                <input type="hidden" name="post_id" value="40">
+                                <textarea name="content" placeholder="Votre commentaire..."
+                                          style="width: 100%; height: 60px; padding: 8px; border-radius: 6px; border: 1px solid #ddd; font-family: 'Poppins'; resize: vertical; font-size: 0.9rem;"></textarea>
+                                <div style="text-align: right; margin-top: 8px;">
+                                    <button type="submit" style="background: var(--marron); color: white; border: none; padding: 6px 15px; border-radius: 15px; font-weight: bold; cursor: pointer; font-size: 0.8rem;">
+                                        Commenter
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+                        <div class="post-card" style="background: white; border-radius: 10px; margin-bottom: 15px; padding: 20px; position: relative;">
+                
+                <!-- Score vertical (comme Reddit) -->
+                <div style="position: absolute; left: 15px; top: 20px; display: flex; flex-direction: column; align-items: center; width: 50px; padding: 10px 5px; border-radius: 8px; transition: background-color 0.2s;" data-vote-container="34">
+                    <button onclick="votePost(34, 'up')"
+                            data-upvote="34"
+                            style="background: none; border: none; cursor: pointer; padding: 5px; font-size: 1.4rem; color: #777; transition: all 0.2s; border-radius: 4px;">
+                        ▲
+                    </button>
+
+                    <span data-score="34"
+                          style="font-weight: bold; color: var(--marron); margin: 5px 0; font-size: 1.2rem; transition: color 0.2s;">
+                        1
+                    </span>
+
+                    <button onclick="votePost(34, 'down')"
+                            data-downvote="34"
+                            style="background: none; border: none; cursor: pointer; padding: 5px; font-size: 1.4rem; color: #777; transition: all 0.2s; border-radius: 4px;">
+                        ▼
+                    </button>
+                </div>
+
+                <!-- Contenu du post (décalé à cause du score) -->
+                <div style="margin-left: 50px;">
+                    
+                    <!-- En-tête du post -->
+                    <div style="display: flex; align-items: center; margin-bottom: 15px;">
+                        <div style="width: 35px; height: 35px; background: var(--creme); border-radius: 50%;
+                                    margin-right: 10px; display: flex; align-items: center; justify-content: center;
+                                    color: white; font-weight: bold; font-size: 0.9rem;">
+                            bm
+                        </div>
+                        <div>
+                            <div style="font-weight: bold; color: var(--marron);">
+                                ben zarb malek
+                            </div>
+                            <div style="font-size: 0.8rem; color: #777;">
+                                Posté dans
+                                <span style="color: #EFBE54; font-weight: bold;">
+                                    Peinture Tunisie
+                                </span>
+                                • il y a 6 heures
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Titre et contenu -->
+                    <h3 style="margin: 0 0 10px 0; color: #333; font-size: 1.3rem;">
+                        <a href="/forum/post/34" 
+                           style="text-decoration: none; color: inherit;">
+                            hi everybody
+                        </a>
+                    </h3>
+                    
+                                        
+                    <p style="color: #555; line-height: 1.6; margin-bottom: 20px;">
+                        This is a test post 
+                    </p>
+
+                    <!-- Actions horizontales -->
+                    <div style="display: flex; gap: 20px; color: #777; font-size: 0.9rem;">
+                        <button onclick="toggleComments(34)"
+                                style="background: none; border: none; cursor: pointer; display: flex; align-items: center; gap: 5px;">
+                            💬 0 commentaires
+                        </button>
+                        <button onclick="savePost(34)"
+                                data-save="34"
+                                style="background: none; border: none; cursor: pointer; display: flex; align-items: center; gap: 5px;">
+                            📌 Sauvegarder
+                        </button>
+                                            </div>
+
+                    <!-- Section commentaires (masquée par défaut) -->
+                    <div id="comments-34" style="display: none; margin-top: 20px; padding: 15px; background: #f9f9f9; border-radius: 8px;">
+                        <h4 style="margin: 0 0 15px 0; color: var(--marron); font-size: 1rem;">
+                            Commentaires (0)
+                        </h4>
+
+                                                    <p style="color: #777; font-style: italic; margin: 0;">
+                                Aucun commentaire pour le moment.
+                            </p>
+                        
+                        <!-- Formulaire d'ajout de commentaire -->
+                        <div style="margin-top: 15px; padding: 15px; background: white; border-radius: 8px;">
+                            <h5 style="margin: 0 0 10px 0; color: var(--marron); font-size: 0.9rem;">
+                                Ajouter un commentaire
+                            </h5>
+                            <form onsubmit="submitComment(event, 34)">
+                                <input type="hidden" name="post_id" value="34">
+                                <textarea name="content" placeholder="Votre commentaire..."
+                                          style="width: 100%; height: 60px; padding: 8px; border-radius: 6px; border: 1px solid #ddd; font-family: 'Poppins'; resize: vertical; font-size: 0.9rem;"></textarea>
+                                <div style="text-align: right; margin-top: 8px;">
+                                    <button type="submit" style="background: var(--marron); color: white; border: none; padding: 6px 15px; border-radius: 15px; font-weight: bold; cursor: pointer; font-size: 0.8rem;">
+                                        Commenter
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+                        <div class="post-card" style="background: white; border-radius: 10px; margin-bottom: 15px; padding: 20px; position: relative;">
+                
+                <!-- Score vertical (comme Reddit) -->
+                <div style="position: absolute; left: 15px; top: 20px; display: flex; flex-direction: column; align-items: center; width: 50px; padding: 10px 5px; border-radius: 8px; transition: background-color 0.2s;" data-vote-container="42">
+                    <button onclick="votePost(42, 'up')"
+                            data-upvote="42"
+                            style="background: none; border: none; cursor: pointer; padding: 5px; font-size: 1.4rem; color: #777; transition: all 0.2s; border-radius: 4px;">
+                        ▲
+                    </button>
+
+                    <span data-score="42"
+                          style="font-weight: bold; color: var(--marron); margin: 5px 0; font-size: 1.2rem; transition: color 0.2s;">
+                        0
+                    </span>
+
+                    <button onclick="votePost(42, 'down')"
+                            data-downvote="42"
+                            style="background: none; border: none; cursor: pointer; padding: 5px; font-size: 1.4rem; color: #777; transition: all 0.2s; border-radius: 4px;">
+                        ▼
+                    </button>
+                </div>
+
+                <!-- Contenu du post (décalé à cause du score) -->
+                <div style="margin-left: 50px;">
+                    
+                    <!-- En-tête du post -->
+                    <div style="display: flex; align-items: center; margin-bottom: 15px;">
+                        <div style="width: 35px; height: 35px; background: var(--creme); border-radius: 50%;
+                                    margin-right: 10px; display: flex; align-items: center; justify-content: center;
+                                    color: white; font-weight: bold; font-size: 0.9rem;">
+                            fm
+                        </div>
+                        <div>
+                            <div style="font-weight: bold; color: var(--marron);">
+                                fehri maram
+                            </div>
+                            <div style="font-size: 0.8rem; color: #777;">
+                                Posté dans
+                                <span style="color: #EFBE54; font-weight: bold;">
+                                    Art.tn Forum
+                                </span>
+                                • il y a 3 heures
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Titre et contenu -->
+                    <h3 style="margin: 0 0 10px 0; color: #333; font-size: 1.3rem;">
+                        <a href="/forum/post/42" 
+                           style="text-decoration: none; color: inherit;">
+                            MONALISA IS SO BAD
+                        </a>
+                    </h3>
+                    
+                                        
+                    <p style="color: #555; line-height: 1.6; margin-bottom: 20px;">
+                        WHO EVER MADE MONALISA IS TRASH
+                    </p>
+
+                    <!-- Actions horizontales -->
+                    <div style="display: flex; gap: 20px; color: #777; font-size: 0.9rem;">
+                        <button onclick="toggleComments(42)"
+                                style="background: none; border: none; cursor: pointer; display: flex; align-items: center; gap: 5px;">
+                            💬 0 commentaires
+                        </button>
+                        <button onclick="savePost(42)"
+                                data-save="42"
+                                style="background: none; border: none; cursor: pointer; display: flex; align-items: center; gap: 5px;">
+                            📌 Sauvegarder
+                        </button>
+                                            </div>
+
+                    <!-- Section commentaires (masquée par défaut) -->
+                    <div id="comments-42" style="display: none; margin-top: 20px; padding: 15px; background: #f9f9f9; border-radius: 8px;">
+                        <h4 style="margin: 0 0 15px 0; color: var(--marron); font-size: 1rem;">
+                            Commentaires (0)
+                        </h4>
+
+                                                    <p style="color: #777; font-style: italic; margin: 0;">
+                                Aucun commentaire pour le moment.
+                            </p>
+                        
+                        <!-- Formulaire d'ajout de commentaire -->
+                        <div style="margin-top: 15px; padding: 15px; background: white; border-radius: 8px;">
+                            <h5 style="margin: 0 0 10px 0; color: var(--marron); font-size: 0.9rem;">
+                                Ajouter un commentaire
+                            </h5>
+                            <form onsubmit="submitComment(event, 42)">
+                                <input type="hidden" name="post_id" value="42">
+                                <textarea name="content" placeholder="Votre commentaire..."
+                                          style="width: 100%; height: 60px; padding: 8px; border-radius: 6px; border: 1px solid #ddd; font-family: 'Poppins'; resize: vertical; font-size: 0.9rem;"></textarea>
+                                <div style="text-align: right; margin-top: 8px;">
+                                    <button type="submit" style="background: var(--marron); color: white; border: none; padding: 6px 15px; border-radius: 15px; font-weight: bold; cursor: pointer; font-size: 0.8rem;">
+                                        Commenter
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+                        <div class="post-card" style="background: white; border-radius: 10px; margin-bottom: 15px; padding: 20px; position: relative;">
+                
+                <!-- Score vertical (comme Reddit) -->
+                <div style="position: absolute; left: 15px; top: 20px; display: flex; flex-direction: column; align-items: center; width: 50px; padding: 10px 5px; border-radius: 8px; transition: background-color 0.2s;" data-vote-container="43">
+                    <button onclick="votePost(43, 'up')"
+                            data-upvote="43"
+                            style="background: none; border: none; cursor: pointer; padding: 5px; font-size: 1.4rem; color: #777; transition: all 0.2s; border-radius: 4px;">
+                        ▲
+                    </button>
+
+                    <span data-score="43"
+                          style="font-weight: bold; color: var(--marron); margin: 5px 0; font-size: 1.2rem; transition: color 0.2s;">
+                        0
+                    </span>
+
+                    <button onclick="votePost(43, 'down')"
+                            data-downvote="43"
+                            style="background: none; border: none; cursor: pointer; padding: 5px; font-size: 1.4rem; color: #777; transition: all 0.2s; border-radius: 4px;">
+                        ▼
+                    </button>
+                </div>
+
+                <!-- Contenu du post (décalé à cause du score) -->
+                <div style="margin-left: 50px;">
+                    
+                    <!-- En-tête du post -->
+                    <div style="display: flex; align-items: center; margin-bottom: 15px;">
+                        <div style="width: 35px; height: 35px; background: var(--creme); border-radius: 50%;
+                                    margin-right: 10px; display: flex; align-items: center; justify-content: center;
+                                    color: white; font-weight: bold; font-size: 0.9rem;">
+                            fm
+                        </div>
+                        <div>
+                            <div style="font-weight: bold; color: var(--marron);">
+                                fehri maram
+                            </div>
+                            <div style="font-size: 0.8rem; color: #777;">
+                                Posté dans
+                                <span style="color: #EFBE54; font-weight: bold;">
+                                    Art.tn Forum
+                                </span>
+                                • il y a 3 heures
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Titre et contenu -->
+                    <h3 style="margin: 0 0 10px 0; color: #333; font-size: 1.3rem;">
+                        <a href="/forum/post/43" 
+                           style="text-decoration: none; color: inherit;">
+                            SPAM SPAM SPAM SPAM
+                        </a>
+                    </h3>
+                    
+                                        
+                    <p style="color: #555; line-height: 1.6; margin-bottom: 20px;">
+                        SPAM SPAM SPAM SPAM SPAM SPAM SPAM SPAM SPAM SPAM SPAM SPAM SPAM SPAM SPAM SPAM SPAM SPAM SPAM SPAM
+                    </p>
+
+                    <!-- Actions horizontales -->
+                    <div style="display: flex; gap: 20px; color: #777; font-size: 0.9rem;">
+                        <button onclick="toggleComments(43)"
+                                style="background: none; border: none; cursor: pointer; display: flex; align-items: center; gap: 5px;">
+                            💬 0 commentaires
+                        </button>
+                        <button onclick="savePost(43)"
+                                data-save="43"
+                                style="background: none; border: none; cursor: pointer; display: flex; align-items: center; gap: 5px;">
+                            📌 Sauvegarder
+                        </button>
+                                            </div>
+
+                    <!-- Section commentaires (masquée par défaut) -->
+                    <div id="comments-43" style="display: none; margin-top: 20px; padding: 15px; background: #f9f9f9; border-radius: 8px;">
+                        <h4 style="margin: 0 0 15px 0; color: var(--marron); font-size: 1rem;">
+                            Commentaires (0)
+                        </h4>
+
+                                                    <p style="color: #777; font-style: italic; margin: 0;">
+                                Aucun commentaire pour le moment.
+                            </p>
+                        
+                        <!-- Formulaire d'ajout de commentaire -->
+                        <div style="margin-top: 15px; padding: 15px; background: white; border-radius: 8px;">
+                            <h5 style="margin: 0 0 10px 0; color: var(--marron); font-size: 0.9rem;">
+                                Ajouter un commentaire
+                            </h5>
+                            <form onsubmit="submitComment(event, 43)">
+                                <input type="hidden" name="post_id" value="43">
+                                <textarea name="content" placeholder="Votre commentaire..."
+                                          style="width: 100%; height: 60px; padding: 8px; border-radius: 6px; border: 1px solid #ddd; font-family: 'Poppins'; resize: vertical; font-size: 0.9rem;"></textarea>
+                                <div style="text-align: right; margin-top: 8px;">
+                                    <button type="submit" style="background: var(--marron); color: white; border: none; padding: 6px 15px; border-radius: 15px; font-weight: bold; cursor: pointer; font-size: 0.8rem;">
+                                        Commenter
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+                        <div class="post-card" style="background: white; border-radius: 10px; margin-bottom: 15px; padding: 20px; position: relative;">
+                
+                <!-- Score vertical (comme Reddit) -->
+                <div style="position: absolute; left: 15px; top: 20px; display: flex; flex-direction: column; align-items: center; width: 50px; padding: 10px 5px; border-radius: 8px; transition: background-color 0.2s;" data-vote-container="44">
+                    <button onclick="votePost(44, 'up')"
+                            data-upvote="44"
+                            style="background: none; border: none; cursor: pointer; padding: 5px; font-size: 1.4rem; color: #777; transition: all 0.2s; border-radius: 4px;">
+                        ▲
+                    </button>
+
+                    <span data-score="44"
+                          style="font-weight: bold; color: var(--marron); margin: 5px 0; font-size: 1.2rem; transition: color 0.2s;">
+                        0
+                    </span>
+
+                    <button onclick="votePost(44, 'down')"
+                            data-downvote="44"
+                            style="background: none; border: none; cursor: pointer; padding: 5px; font-size: 1.4rem; color: #777; transition: all 0.2s; border-radius: 4px;">
+                        ▼
+                    </button>
+                </div>
+
+                <!-- Contenu du post (décalé à cause du score) -->
+                <div style="margin-left: 50px;">
+                    
+                    <!-- En-tête du post -->
+                    <div style="display: flex; align-items: center; margin-bottom: 15px;">
+                        <div style="width: 35px; height: 35px; background: var(--creme); border-radius: 50%;
+                                    margin-right: 10px; display: flex; align-items: center; justify-content: center;
+                                    color: white; font-weight: bold; font-size: 0.9rem;">
+                            fm
+                        </div>
+                        <div>
+                            <div style="font-weight: bold; color: var(--marron);">
+                                fehri maram
+                            </div>
+                            <div style="font-size: 0.8rem; color: #777;">
+                                Posté dans
+                                <span style="color: #EFBE54; font-weight: bold;">
+                                    Art.tn Forum
+                                </span>
+                                • il y a 3 heures
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Titre et contenu -->
+                    <h3 style="margin: 0 0 10px 0; color: #333; font-size: 1.3rem;">
+                        <a href="/forum/post/44" 
+                           style="text-decoration: none; color: inherit;">
+                            https://www.facebook.com/?locale=fr_FR
+                        </a>
+                    </h3>
+                    
+                                        
+                    <p style="color: #555; line-height: 1.6; margin-bottom: 20px;">
+                        https://www.facebook.com/?locale=fr_FR
+https://www.facebook.com/?locale=fr_FR
+https://www.facebook.com/?locale=fr_FR
+https://www.facebook.com/?locale=fr_FR
+https://www.facebook.com/?locale=fr_FR
+https://www.facebook.com/?locale=fr_FR
+https://www.facebook.com/?locale=fr_FR
+                    </p>
+
+                    <!-- Actions horizontales -->
+                    <div style="display: flex; gap: 20px; color: #777; font-size: 0.9rem;">
+                        <button onclick="toggleComments(44)"
+                                style="background: none; border: none; cursor: pointer; display: flex; align-items: center; gap: 5px;">
+                            💬 0 commentaires
+                        </button>
+                        <button onclick="savePost(44)"
+                                data-save="44"
+                                style="background: none; border: none; cursor: pointer; display: flex; align-items: center; gap: 5px;">
+                            📌 Sauvegarder
+                        </button>
+                                            </div>
+
+                    <!-- Section commentaires (masquée par défaut) -->
+                    <div id="comments-44" style="display: none; margin-top: 20px; padding: 15px; background: #f9f9f9; border-radius: 8px;">
+                        <h4 style="margin: 0 0 15px 0; color: var(--marron); font-size: 1rem;">
+                            Commentaires (0)
+                        </h4>
+
+                                                    <p style="color: #777; font-style: italic; margin: 0;">
+                                Aucun commentaire pour le moment.
+                            </p>
+                        
+                        <!-- Formulaire d'ajout de commentaire -->
+                        <div style="margin-top: 15px; padding: 15px; background: white; border-radius: 8px;">
+                            <h5 style="margin: 0 0 10px 0; color: var(--marron); font-size: 0.9rem;">
+                                Ajouter un commentaire
+                            </h5>
+                            <form onsubmit="submitComment(event, 44)">
+                                <input type="hidden" name="post_id" value="44">
+                                <textarea name="content" placeholder="Votre commentaire..."
+                                          style="width: 100%; height: 60px; padding: 8px; border-radius: 6px; border: 1px solid #ddd; font-family: 'Poppins'; resize: vertical; font-size: 0.9rem;"></textarea>
+                                <div style="text-align: right; margin-top: 8px;">
+                                    <button type="submit" style="background: var(--marron); color: white; border: none; padding: 6px 15px; border-radius: 15px; font-weight: bold; cursor: pointer; font-size: 0.8rem;">
+                                        Commenter
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+                        <div class="post-card" style="background: white; border-radius: 10px; margin-bottom: 15px; padding: 20px; position: relative;">
+                
+                <!-- Score vertical (comme Reddit) -->
+                <div style="position: absolute; left: 15px; top: 20px; display: flex; flex-direction: column; align-items: center; width: 50px; padding: 10px 5px; border-radius: 8px; transition: background-color 0.2s;" data-vote-container="60">
+                    <button onclick="votePost(60, 'up')"
+                            data-upvote="60"
+                            style="background: none; border: none; cursor: pointer; padding: 5px; font-size: 1.4rem; color: #777; transition: all 0.2s; border-radius: 4px;">
+                        ▲
+                    </button>
+
+                    <span data-score="60"
+                          style="font-weight: bold; color: var(--marron); margin: 5px 0; font-size: 1.2rem; transition: color 0.2s;">
+                        0
+                    </span>
+
+                    <button onclick="votePost(60, 'down')"
+                            data-downvote="60"
+                            style="background: none; border: none; cursor: pointer; padding: 5px; font-size: 1.4rem; color: #777; transition: all 0.2s; border-radius: 4px;">
+                        ▼
+                    </button>
+                </div>
+
+                <!-- Contenu du post (décalé à cause du score) -->
+                <div style="margin-left: 50px;">
+                    
+                    <!-- En-tête du post -->
+                    <div style="display: flex; align-items: center; margin-bottom: 15px;">
+                        <div style="width: 35px; height: 35px; background: var(--creme); border-radius: 50%;
+                                    margin-right: 10px; display: flex; align-items: center; justify-content: center;
+                                    color: white; font-weight: bold; font-size: 0.9rem;">
+                            YC
+                        </div>
+                        <div>
+                            <div style="font-weight: bold; color: var(--marron);">
+                                Yesmine Chourou
+                            </div>
+                            <div style="font-size: 0.8rem; color: #777;">
+                                Posté dans
+                                <span style="color: #EFBE54; font-weight: bold;">
+                                    Art.tn Forum
+                                </span>
+                                • il y a 30 minutes
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Titre et contenu -->
+                    <h3 style="margin: 0 0 10px 0; color: #333; font-size: 1.3rem;">
+                        <a href="/forum/post/60" 
+                           style="text-decoration: none; color: inherit;">
+                            New Test Post
+                        </a>
+                    </h3>
+                    
+                                        
+                    <p style="color: #555; line-height: 1.6; margin-bottom: 20px;">
+                        This is a test post content
+                    </p>
+
+                    <!-- Actions horizontales -->
+                    <div style="display: flex; gap: 20px; color: #777; font-size: 0.9rem;">
+                        <button onclick="toggleComments(60)"
+                                style="background: none; border: none; cursor: pointer; display: flex; align-items: center; gap: 5px;">
+                            💬 0 commentaires
+                        </button>
+                        <button onclick="savePost(60)"
+                                data-save="60"
+                                style="background: none; border: none; cursor: pointer; display: flex; align-items: center; gap: 5px;">
+                            📌 Sauvegarder
+                        </button>
+                                            </div>
+
+                    <!-- Section commentaires (masquée par défaut) -->
+                    <div id="comments-60" style="display: none; margin-top: 20px; padding: 15px; background: #f9f9f9; border-radius: 8px;">
+                        <h4 style="margin: 0 0 15px 0; color: var(--marron); font-size: 1rem;">
+                            Commentaires (0)
+                        </h4>
+
+                                                    <p style="color: #777; font-style: italic; margin: 0;">
+                                Aucun commentaire pour le moment.
+                            </p>
+                        
+                        <!-- Formulaire d'ajout de commentaire -->
+                        <div style="margin-top: 15px; padding: 15px; background: white; border-radius: 8px;">
+                            <h5 style="margin: 0 0 10px 0; color: var(--marron); font-size: 0.9rem;">
+                                Ajouter un commentaire
+                            </h5>
+                            <form onsubmit="submitComment(event, 60)">
+                                <input type="hidden" name="post_id" value="60">
+                                <textarea name="content" placeholder="Votre commentaire..."
+                                          style="width: 100%; height: 60px; padding: 8px; border-radius: 6px; border: 1px solid #ddd; font-family: 'Poppins'; resize: vertical; font-size: 0.9rem;"></textarea>
+                                <div style="text-align: right; margin-top: 8px;">
+                                    <button type="submit" style="background: var(--marron); color: white; border: none; padding: 6px 15px; border-radius: 15px; font-weight: bold; cursor: pointer; font-size: 0.8rem;">
+                                        Commenter
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+        </div>
+
+        <!-- COLONNE DROITE : Sidebar (30%) -->
+        <div style="flex: 3;">
+            
+            <!-- À propos de la communauté -->
+            <div class="glass-section-card" style="margin-bottom: 20px;">
+                <h3 style="color: var(--marron); margin-top: 0;">À propos</h3>
+                <p style="color: #666; font-size: 0.9rem;">
+                    Communauté officielle des artistes tunisiens. Partagez vos œuvres, posez vos questions, 
+                    discutez des expositions et événements artistiques.
+                </p>
+                <div style="margin-top: 20px;">
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 10px;">
+                        <span>Membres</span>
+                        <span style="font-weight: bold; color: var(--marron);">1,254</span>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 10px;">
+                        <span>En ligne</span>
+                        <span style="font-weight: bold; color: var(--creme);">42</span>
+                    </div>
+                    <div style="display: flex; justify-content: space-between;">
+                        <span>Posts aujourd'hui</span>
+                        <span style="font-weight: bold; color: var(--beige);">28</span>
+                    </div>
+                </div>
+                <button onclick="joinCommunity('Art.tn Forum')" 
+                        style="width: 100%; padding: 10px; margin-top: 20px; background: var(--marron); color: white; 
+                               border: none; border-radius: 20px; font-weight: bold; cursor: pointer;">
+                    Rejoindre la communauté
+                </button>
+            </div>
+
+            <!-- Toutes les communautés -->
+            <div class="glass-section-card">
+                <h3 style="color: var(--marron); margin-top: 0;">Toutes les communautés</h3>
+                <div style="margin-top: 15px; max-height: 400px; overflow-y: auto;">
+                                        <div style="display: flex; align-items: center; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid #eee;">
+                        <div style="display: flex; align-items: center; gap: 10px; flex: 1;">
+                            <div style="width: 35px; height: 35px; background: #EFBE54; border-radius: 8px; display: flex; align-items: center; justify-content: center; color: white; font-weight: bold; font-size: 0.9rem;">
+                                A
+                            </div>
+                            <div style="flex: 1;">
+                                <div style="font-weight: bold; color: var(--marron); font-size: 0.95rem;">Art.tn Forum</div>
+                                <div style="font-size: 0.8rem; color: #777;">1k membres</div>
+                            </div>
+                        </div>
+                        <button onclick="joinCommunity('Art.tn Forum')"
+                                data-join="Art.tn Forum"
+                                style="background: none; border: none; color: var(--creme); cursor: pointer; font-weight: bold; font-size: 0.85rem; padding: 5px 10px; border-radius: 15px; transition: background-color 0.3s;"
+                                onmouseover="this.style.backgroundColor='rgba(239, 190, 84, 0.1)'"
+                                onmouseout="this.style.backgroundColor='transparent'">
+                            + Suivre
+                        </button>
+                    </div>
+                                        <div style="display: flex; align-items: center; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid #eee;">
+                        <div style="display: flex; align-items: center; gap: 10px; flex: 1;">
+                            <div style="width: 35px; height: 35px; background: #EFBE54; border-radius: 8px; display: flex; align-items: center; justify-content: center; color: white; font-weight: bold; font-size: 0.9rem;">
+                                P
+                            </div>
+                            <div style="flex: 1;">
+                                <div style="font-weight: bold; color: var(--marron); font-size: 0.95rem;">Peinture Tunisie</div>
+                                <div style="font-size: 0.8rem; color: #777;">1k membres</div>
+                            </div>
+                        </div>
+                        <button onclick="joinCommunity('Peinture Tunisie')"
+                                data-join="Peinture Tunisie"
+                                style="background: none; border: none; color: var(--creme); cursor: pointer; font-weight: bold; font-size: 0.85rem; padding: 5px 10px; border-radius: 15px; transition: background-color 0.3s;"
+                                onmouseover="this.style.backgroundColor='rgba(239, 190, 84, 0.1)'"
+                                onmouseout="this.style.backgroundColor='transparent'">
+                            + Suivre
+                        </button>
+                    </div>
+                                        <div style="display: flex; align-items: center; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid #eee;">
+                        <div style="display: flex; align-items: center; gap: 10px; flex: 1;">
+                            <div style="width: 35px; height: 35px; background: #EFBE54; border-radius: 8px; display: flex; align-items: center; justify-content: center; color: white; font-weight: bold; font-size: 0.9rem;">
+                                S
+                            </div>
+                            <div style="flex: 1;">
+                                <div style="font-weight: bold; color: var(--marron); font-size: 0.95rem;">Sculpture TN</div>
+                                <div style="font-size: 0.8rem; color: #777;">1k membres</div>
+                            </div>
+                        </div>
+                        <button onclick="joinCommunity('Sculpture TN')"
+                                data-join="Sculpture TN"
+                                style="background: none; border: none; color: var(--creme); cursor: pointer; font-weight: bold; font-size: 0.85rem; padding: 5px 10px; border-radius: 15px; transition: background-color 0.3s;"
+                                onmouseover="this.style.backgroundColor='rgba(239, 190, 84, 0.1)'"
+                                onmouseout="this.style.backgroundColor='transparent'">
+                            + Suivre
+                        </button>
+                    </div>
+                                        <div style="display: flex; align-items: center; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid #eee;">
+                        <div style="display: flex; align-items: center; gap: 10px; flex: 1;">
+                            <div style="width: 35px; height: 35px; background: #EFBE54; border-radius: 8px; display: flex; align-items: center; justify-content: center; color: white; font-weight: bold; font-size: 0.9rem;">
+                                A
+                            </div>
+                            <div style="flex: 1;">
+                                <div style="font-weight: bold; color: var(--marron); font-size: 0.95rem;">Art Digital TN</div>
+                                <div style="font-size: 0.8rem; color: #777;">1k membres</div>
+                            </div>
+                        </div>
+                        <button onclick="joinCommunity('Art Digital TN')"
+                                data-join="Art Digital TN"
+                                style="background: none; border: none; color: var(--creme); cursor: pointer; font-weight: bold; font-size: 0.85rem; padding: 5px 10px; border-radius: 15px; transition: background-color 0.3s;"
+                                onmouseover="this.style.backgroundColor='rgba(239, 190, 84, 0.1)'"
+                                onmouseout="this.style.backgroundColor='transparent'">
+                            + Suivre
+                        </button>
+                    </div>
+                                    </div>
+                            </div>
+
+            <!-- Règles du forum -->
+            <div class="glass-section-card" style="margin-top: 20px;">
+                <h3 style="color: var(--marron); margin-top: 0;">📜 Règles</h3>
+                <ol style="color: #666; font-size: 0.9rem; padding-left: 20px;">
+                    <li>Soyez respectueux</li>
+                    <li>Pas de spam ou publicité</li>
+                    <li>Créditez les artistes</li>
+                    <li>Pas de contenu NSFW</li>
+                    <li>Discussions en français ou arabe</li>
+                </ol>
+            </div>
+
+        </div>
+    </div>
+
+</div>
+        </div>
+
+                    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+            <script>
+                function scrollSlider(id, direction) {
+                    const slider = document.getElementById('slider-' + id);
+                    if (slider) {
+                        const amount = 320;
+                        slider.scrollBy({ left: direction * amount, behavior: 'smooth' });
+                    }
+                }
+
+                // Custom confirmation dialog function
+                function showDeleteConfirm(message) {
+                    return Swal.fire({
+                        title: 'Confirmation',
+                        text: message,
+                        icon: 'warning',
+                        showCancelButton: true,
+                        confirmButtonColor: '#d33',
+                        cancelButtonColor: '#3085d6',
+                        confirmButtonText: 'Oui, supprimer',
+                        cancelButtonText: 'Annuler'
+                    });
+                }
+
+                // Success notification
+                function showSuccess(message, title = 'Succès') {
+                    return Swal.fire({
+                        title: title,
+                        text: message,
+                        icon: 'success',
+                        timer: 2000,
+                        showConfirmButton: false
+                    });
+                }
+
+                // Error notification
+                function showError(message, title = 'Erreur') {
+                    return Swal.fire({
+                        title: title,
+                        text: message,
+                        icon: 'error',
+                        confirmButtonText: 'OK'
+                    });
+                }
+
+                // Warning notification
+                function showWarning(message, title = 'Attention') {
+                    return Swal.fire({
+                        title: title,
+                        text: message,
+                        icon: 'warning',
+                        confirmButtonText: 'OK'
+                    });
+                }
+
+                // Info notification
+                function showInfo(message, title = 'Information') {
+                    return Swal.fire({
+                        title: title,
+                        text: message,
+                        icon: 'info',
+                        timer: 3000,
+                        showConfirmButton: false
+                    });
+                }
+            </script>
+        
+<script>
+// Variables globales
+let userVotes = {};
+let userSaved = JSON.parse(localStorage.getItem('forum_saved') || '[]');
+let userJoined = JSON.parse(localStorage.getItem('forum_joined') || '[]');
+
+// Initialize followed communities from server data
+
+
+
+// Fonction de vote
+function votePost(postId, type) {
+    fetch(`/forum/vote/${postId}/${type}`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/x-www-form-urlencoded',
+        }
+    })
+    .then(response => response.json())
+    .then(result => {
+        if (result.success) {
+            // Update UI
+            const upvoteBtn = document.querySelector(`[data-upvote="${postId}"]`);
+            const downvoteBtn = document.querySelector(`[data-downvote="${postId}"]`);
+            const scoreElement = document.querySelector(`[data-score="${postId}"]`);
+            
+            // Update score display
+            if (scoreElement) {
+                scoreElement.textContent = result.score;
+            }
+            
+            // Get vote container for background styling
+            const voteContainer = document.querySelector(`[data-vote-container="${postId}"]`);
+            
+            // Update button colors and styles based on user vote
+            if (result.user_vote === 'up') {
+                // Upvoted state - orange theme
+                upvoteBtn.style.color = '#FF4500';
+                upvoteBtn.style.backgroundColor = 'rgba(255, 69, 0, 0.15)';
+                upvoteBtn.textContent = '▲';
+                downvoteBtn.style.color = '#ccc';
+                downvoteBtn.style.backgroundColor = 'transparent';
+                downvoteBtn.textContent = '▽';
+                if (scoreElement) scoreElement.style.color = '#FF4500';
+                if (voteContainer) voteContainer.style.backgroundColor = 'rgba(255, 69, 0, 0.05)';
+            } else if (result.user_vote === 'down') {
+                // Downvoted state - blue theme
+                upvoteBtn.style.color = '#ccc';
+                upvoteBtn.style.backgroundColor = 'transparent';
+                upvoteBtn.textContent = '△';
+                downvoteBtn.style.color = '#7193FF';
+                downvoteBtn.style.backgroundColor = 'rgba(113, 147, 255, 0.15)';
+                downvoteBtn.textContent = '▼';
+                if (scoreElement) scoreElement.style.color = '#7193FF';
+                if (voteContainer) voteContainer.style.backgroundColor = 'rgba(113, 147, 255, 0.05)';
+            } else {
+                // No vote - reset to neutral
+                upvoteBtn.style.color = '#777';
+                upvoteBtn.style.backgroundColor = 'transparent';
+                upvoteBtn.textContent = '△';
+                downvoteBtn.style.color = '#777';
+                downvoteBtn.style.backgroundColor = 'transparent';
+                downvoteBtn.textContent = '▽';
+                if (scoreElement) scoreElement.style.color = 'var(--marron)';
+                if (voteContainer) voteContainer.style.backgroundColor = 'transparent';
+            }
+            
+            // Store in local variable
+            userVotes[postId] = result.user_vote;
+        } else {
+            showError(result.message || 'Erreur lors du vote');
+        }
+    })
+    .catch(error => {
+        console.error('Erreur:', error);
+        showError('Erreur lors du vote');
+    });
+}
+
+// Sauvegarder un post
+function savePost(postId) {
+    const saveBtn = document.querySelector(`[data-save="${postId}"]`);
+
+    fetch(`/forum/save/${postId}`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/x-www-form-urlencoded',
+        }
+    })
+    .then(response => response.json())
+    .then(result => {
+        if (result.success) {
+            if (result.saved) {
+                saveBtn.textContent = '📌 Sauvegardé';
+                saveBtn.style.color = '#FF4500';
+            } else {
+                saveBtn.textContent = '📌 Sauvegarder';
+                saveBtn.style.color = '#777';
+            }
+        } else {
+            showError('Erreur lors de la sauvegarde');
+        }
+    })
+    .catch(error => {
+        console.error('Erreur:', error);
+        showError('Erreur lors de la sauvegarde');
+    });
+}
+
+// Rejoindre une communauté
+function joinCommunity(community) {
+    const joinBtn = document.querySelector(`[data-join="${community}"]`);
+
+    fetch(`/forum/join/${encodeURIComponent(community)}`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/x-www-form-urlencoded',
+        }
+    })
+    .then(response => response.json())
+    .then(result => {
+        if (result.success) {
+            if (result.followed) {
+                joinBtn.textContent = '✓ Suivi';
+                joinBtn.style.color = '#FF4500';
+                // Add to localStorage
+                if (!userJoined.includes(community)) {
+                    userJoined.push(community);
+                }
+            } else {
+                joinBtn.textContent = '+ Suivre';
+                joinBtn.style.color = '';
+                // Remove from localStorage
+                userJoined = userJoined.filter(c => c !== community);
+            }
+            localStorage.setItem('forum_joined', JSON.stringify(userJoined));
+            showSuccess(result.message);
+        } else {
+            showError('Erreur: ' + result.message);
+        }
+    })
+    .catch(error => {
+        console.error('Erreur:', error);
+        showError('Erreur lors de l\'adhésion à la communauté');
+    });
+}
+
+// Filtrer les posts
+function filterPosts(filter) {
+    window.location.href = `/forum?filter=${filter}`;
+}
+
+// Supprimer un post
+function deletePost(postId) {
+    showDeleteConfirm('Êtes-vous sûr de vouloir supprimer ce post ? Cette action est irréversible.').then((result) => {
+        if (result.isConfirmed) {
+            fetch(`/forum/post/${postId}/delete`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                }
+            })
+            .then(response => response.json())
+            .then(result => {
+                if (result.success) {
+                    showSuccess(result.message).then(() => {
+                        window.location.reload();
+                    });
+                } else {
+                    showError(result.message);
+                }
+            })
+            .catch(error => {
+                console.error('Erreur:', error);
+                showError('Erreur lors de la suppression du post');
+            });
+        }
+    });
+}
+
+// Basculer l'affichage des commentaires
+function toggleComments(postId) {
+    const commentsDiv = document.getElementById(`comments-${postId}`);
+    if (commentsDiv.style.display === 'none' || commentsDiv.style.display === '') {
+        commentsDiv.style.display = 'block';
+    } else {
+        commentsDiv.style.display = 'none';
+    }
+}
+
+// Soumettre un commentaire
+function submitComment(event, postId) {
+    event.preventDefault();
+    const form = event.target;
+    const formData = new FormData(form);
+
+    fetch('/forum/comment/submit', {
+        method: 'POST',
+        body: formData
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            location.reload();
+        } else {
+            showError('Erreur: ' + data.message);
+        }
+    })
+    .catch(error => {
+        console.error('Erreur:', error);
+        showError('Une erreur est survenue');
+    });
+}
+
+// Fonction de recherche
+function searchPosts() {
+    const searchTerm = document.getElementById('search-input').value.toLowerCase();
+    const posts = document.querySelectorAll('.post-card');
+
+    posts.forEach(post => {
+        const title = post.querySelector('h3').textContent.toLowerCase();
+        const content = post.querySelector('p').textContent.toLowerCase();
+        const matches = title.includes(searchTerm) || content.includes(searchTerm);
+        post.style.display = matches ? 'block' : 'none';
+    });
+}
+
+// Appliquer les états au chargement
+document.addEventListener('DOMContentLoaded', function() {
+    // Initialize user votes from server data
+                                                    
+    // Appliquer les sauvegardes depuis la session (passée par le contrôleur)
+    
+    // Appliquer les communautés suivies
+    userJoined.forEach(community => {
+        const joinBtn = document.querySelector(`[data-join="${community}"]`);
+        if (joinBtn) {
+            joinBtn.textContent = '✓ Suivi';
+            joinBtn.style.color = '#FF4500';
+        }
+    });
+
+    // Activer la recherche
+    document.getElementById('search-input').addEventListener('input', searchPosts);
+});
+</script>
+    </body>
+</html>
