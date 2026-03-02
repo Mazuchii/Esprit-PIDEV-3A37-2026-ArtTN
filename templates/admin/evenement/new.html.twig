@@ -1,0 +1,71 @@
+{% extends 'admin_base.html.twig' %}
+
+{% block title %}Créer événement{% endblock %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+{% endblock %}
+
+{% block body %}
+    <div class="dashboard-container">
+        <div class="dashboard-header">
+            <h1 class="dashboard-title">Créer un nouvel événement</h1>
+            <p class="dashboard-subtitle">Localisez votre événement sur la carte de Tunis.</p>
+        </div>
+
+        {{ include('admin/evenement/_form.html.twig') }}
+    </div>
+{% endblock %}
+
+{% block javascripts %}
+    {{ parent() }}
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Centre initial : Tunis (Place de l'Indépendance)
+            const initialPos = [36.8000, 10.1850];
+            
+            // 1. Initialiser la carte
+            const map = L.map('map').setView(initialPos, 13);
+
+            // 2. Ajouter le fond de carte (OpenStreetMap)
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '&copy; OpenStreetMap'
+            }).addTo(map);
+
+            // 3. Ajouter un marqueur déplaçable
+            let marker = L.marker(initialPos, { draggable: true, title: "Lieu de l'événement" }).addTo(map);
+
+            // 4. Fonction pour transformer coordonnées -> texte (Reverse Geocoding)
+            function reverseGeocode(lat, lng) {
+                fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lng}`)
+                    .then(response => response.json())
+                    .then(data => {
+                        // On extrait l'adresse la plus lisible
+                        const address = data.display_name || "Adresse inconnue";
+                        document.getElementById('adresse_input').value = address;
+                        document.getElementById('lat_input').value = lat.toFixed(6);
+                        document.getElementById('lng_input').value = lng.toFixed(6);
+                    })
+                    .catch(err => console.warn("Erreur de géocodage :", err));
+            }
+
+            // 5. �?vénement : Clic sur la carte
+            map.on('click', function(e) {
+                const { lat, lng } = e.latlng;
+                marker.setLatLng([lat, lng]);
+                reverseGeocode(lat, lng);
+            });
+
+            // 6. �?vénement : Fin de déplacement du marqueur
+            marker.on('dragend', function() {
+                const pos = marker.getLatLng();
+                reverseGeocode(pos.lat, pos.lng);
+            });
+            
+            // Lancer une première recherche pour la position par défaut
+            reverseGeocode(initialPos[0], initialPos[1]);
+        });
+    </script>
+{% endblock %}

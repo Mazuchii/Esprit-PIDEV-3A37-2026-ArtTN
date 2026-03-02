@@ -1,0 +1,150 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Offres d'emploi - Art.tn{% endblock %}
+
+{% block body %}
+<style>
+.offer-topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+}
+.offer-subtitle {
+    color: #5a452f;
+    margin: 0;
+    font-weight: 600;
+}
+.offer-grid {
+    display: grid;
+    gap: 14px;
+}
+.offer-card {
+    background: rgba(255, 255, 255, 0.9);
+    border: 1px solid rgba(140, 113, 76, 0.2);
+    border-radius: 14px;
+    padding: 16px;
+}
+.offer-card-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+.offer-ref {
+    background: #4f2e14;
+    color: #fff;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    font-weight: 700;
+}
+.offer-title {
+    margin: 0;
+    color: #3d2410;
+    font-size: 1.15rem;
+}
+.offer-meta {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 10px;
+}
+.offer-pill {
+    background: #f2e7d4;
+    color: #4f2e14;
+    border-radius: 999px;
+    padding: 5px 10px;
+    font-size: 0.82rem;
+    font-weight: 700;
+}
+.offer-actions {
+    margin-top: 14px;
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+.action-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    border: 1px solid transparent;
+    border-radius: 10px;
+    padding: 9px 14px;
+    font-size: 0.88rem;
+    font-weight: 700;
+    text-decoration: none;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+.action-btn:hover {
+    transform: translateY(-1px);
+}
+.action-btn-primary {
+    background: #4f2e14;
+    color: #fff;
+    border-color: #4f2e14;
+}
+.action-btn-view {
+    background: #fff;
+    color: #3d2410;
+    border-color: #ccb191;
+}
+.action-btn-edit {
+    background: #f2e7d4;
+    color: #3d2410;
+    border-color: #dbc3a5;
+}
+</style>
+
+<h1 class="main-page-title">Espace Recrutement</h1>
+
+<div class="glass-section-card">
+    <div class="offer-topbar">
+        <div>
+            <h2 style="color: var(--marron); font-family: 'Playfair Display'; margin: 0; font-style: italic;">Offres d'emploi</h2>
+            <p class="offer-subtitle">{{ offer_jobs|length }} offre(s) disponible(s)</p>
+        </div>
+        {% if is_granted('ROLE_ADMIN') %}
+            <a href="{{ path('app_offer_job_new') }}" class="action-btn action-btn-primary">
+                <i class="fas fa-plus"></i> Publier une offre
+            </a>
+        {% endif %}
+    </div>
+
+    <div class="offer-grid">
+        {% for offer_job in offer_jobs %}
+            <article class="offer-card">
+                <div class="offer-card-head">
+                    <h3 class="offer-title">{{ offer_job.titre }}</h3>
+                    <span class="offer-ref">Ref #{{ offer_job.id }}</span>
+                </div>
+
+                <div class="offer-meta">
+                    <span class="offer-pill">Salaire: {{ offer_job.salaire ? offer_job.salaire ~ ' DT' : 'A negocier' }}</span>
+                    <span class="offer-pill">Candidatures: {{ offer_job.demandeJobs|length }}</span>
+                </div>
+
+                <div style="margin-top: 10px; color: #6b543f; line-height: 1.5;">
+                    {{ offer_job.description|default('Aucune description')|slice(0, 180) }}{% if offer_job.description and offer_job.description|length > 180 %}...{% endif %}
+                </div>
+
+                <div class="offer-actions">
+                    <a href="{{ path('app_offer_job_show', {'id': offer_job.id}) }}" class="action-btn action-btn-view">Voir</a>
+                    {% if is_granted('ROLE_ADMIN') %}
+                        <a href="{{ path('app_offer_job_edit', {'id': offer_job.id}) }}" class="action-btn action-btn-edit">Modifier</a>
+                    {% endif %}
+                </div>
+            </article>
+        {% else %}
+            <div style="text-align: center; padding: 35px 20px; color: #6d5842;">
+                <p style="margin: 0; font-style: italic;">Aucune offre publiee pour le moment.</p>
+            </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

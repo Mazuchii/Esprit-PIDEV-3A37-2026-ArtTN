@@ -1,0 +1,448 @@
+﻿{% extends 'base.html.twig' %}
+
+{% block title %}Packs - {{ evenement.titre }}{% endblock %}
+
+{% block body %}
+<div class="packs-wrapper">
+    <div class="glass-section-card">
+        <div class="packs-header">
+            <div>
+                <h2 class="category-section-title">Gestion des packs de sponsoring</h2>
+                <p class="packs-subtitle">Evenement: <strong>{{ evenement.titre }}</strong></p>
+            </div>
+            <a href="{{ path('app_dashboard', {'section': 'events'}) }}" class="btn-navigation">
+                <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M19 12H5M12 19L5 12L12 5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                Back
+            </a>
+        </div>
+
+        <div class="packs-grid">
+            <section class="pack-card">
+                <h3 class="pack-card-title">Ajouter un pack</h3>
+
+                {{ form_start(form, {'attr': {'class': 'pack-form', 'novalidate': 'novalidate'}}) }}
+                    {{ form_errors(form) }}
+                    <div class="form-group">
+                        {{ form_label(form.nom, null, {'label_attr': {'class': 'form-label'}}) }}
+                        {{ form_widget(form.nom, {'attr': {'class': 'form-input', 'placeholder': 'Nom du pack'}}) }}
+                        {{ form_errors(form.nom) }}
+                    </div>
+
+                    <div class="form-group">
+                        {{ form_label(form.montant, null, {'label_attr': {'class': 'form-label'}}) }}
+                        {{ form_widget(form.montant, {'attr': {'class': 'form-input', 'placeholder': 'Montant en TND'}}) }}
+                        {{ form_errors(form.montant) }}
+                    </div>
+
+                    <div class="form-group">
+                        {{ form_label(form.avantages, null, {'label_attr': {'class': 'form-label'}}) }}
+                        {{ form_widget(form.avantages, {'attr': {'class': 'form-textarea', 'placeholder': 'Liste des avantages du pack'}}) }}
+                        {{ form_errors(form.avantages) }}
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="button" class="btn-submit btn-ai-generate" id="btn-ai-generate">Generer par IA</button>
+                        <button class="btn-submit" type="submit">Ajouter le pack</button>
+                    </div>
+                    <div class="ai-suggestions" id="ai-suggestions" hidden></div>
+                {{ form_end(form) }}
+            </section>
+
+            <section class="pack-card">
+                <h3 class="pack-card-title">Packs existants</h3>
+
+                {% if packs is empty %}
+                    <p class="no-packs">Aucun pack pour cet evenement.</p>
+                {% else %}
+                    <div class="table-scroll">
+                        <table class="packs-table">
+                            <thead>
+                                <tr>
+                                    <th>Nom</th>
+                                    <th>Montant</th>
+                                    <th>Avantages</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for pack in packs %}
+                                    <tr>
+                                        <td>{{ pack.nom }}</td>
+                                        <td><strong>{{ pack.montant }} TND</strong></td>
+                                        <td style="white-space: pre-line;">{{ pack.avantages }}</td>
+                                        <td>
+                                            <div class="row-actions">
+                                                <a href="{{ path('app_dashboard_event_pack_edit', {'eventId': evenement.id, 'packId': pack.id}) }}" class="btn-mini btn-edit">Modifier</a>
+                                                <form method="post" action="{{ path('app_dashboard_event_pack_delete', {'eventId': evenement.id, 'packId': pack.id}) }}" onsubmit="return confirm('Supprimer ce pack ?');">
+                                                    <input type="hidden" name="_token" value="{{ csrf_token('delete_pack' ~ pack.id) }}">
+                                                    <button type="submit" class="btn-mini btn-delete">Supprimer</button>
+                                                </form>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% endif %}
+            </section>
+        </div>
+    </div>
+</div>
+
+<style>
+    .packs-wrapper {
+        max-width: 1280px;
+        margin: 0 auto;
+    }
+
+    .packs-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 16px;
+        flex-wrap: wrap;
+        margin-bottom: 24px;
+    }
+
+    .packs-subtitle {
+        margin: 6px 0 0;
+        color: #6f5741;
+        font-weight: 500;
+    }
+
+    .packs-grid {
+        display: grid;
+        grid-template-columns: minmax(320px, 430px) 1fr;
+        gap: 22px;
+        align-items: start;
+    }
+
+    .pack-card {
+        background: rgba(255, 255, 255, 0.88);
+        border-radius: 16px;
+        padding: 22px;
+        border: 1px solid rgba(79, 46, 20, 0.12);
+        box-shadow: 0 8px 25px rgba(79, 46, 20, 0.1);
+    }
+
+    .pack-card-title {
+        margin: 0 0 16px;
+        color: var(--marron);
+        font-size: 1.35rem;
+        font-family: 'Playfair Display', serif;
+    }
+
+    .pack-form {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+    }
+
+    .form-group {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .form-label {
+        font-family: 'Poppins', sans-serif;
+        font-weight: 600;
+        color: var(--marron);
+        margin-bottom: 8px;
+    }
+
+    .form-input,
+    .form-textarea {
+        padding: 13px 14px;
+        border: 2px solid rgba(79, 46, 20, 0.3);
+        border-radius: 12px;
+        font-family: 'Poppins', sans-serif;
+        font-size: 0.98rem;
+        background: rgba(255, 255, 255, 0.95);
+        color: var(--marron);
+        transition: all 0.3s ease;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        width: 100%;
+    }
+
+    .form-textarea {
+        min-height: 120px;
+        resize: vertical;
+    }
+
+    .form-input:hover,
+    .form-textarea:hover {
+        border-color: rgba(79, 46, 20, 0.5);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.14);
+    }
+
+    .form-input:focus,
+    .form-textarea:focus {
+        outline: none;
+        border-color: var(--creme);
+        box-shadow: 0 0 10px rgba(239, 190, 84, 0.5), 0 4px 16px rgba(0, 0, 0, 0.16);
+        transform: translateY(-1px);
+    }
+
+    .form-actions {
+        margin-top: 8px;
+    }
+
+    .btn-submit {
+        display: inline-block;
+        padding: 13px 28px;
+        background: linear-gradient(135deg, var(--marron), var(--creme));
+        color: white;
+        text-decoration: none;
+        font-weight: 700;
+        border-radius: 40px;
+        border: 2px solid var(--marron);
+        transition: all 0.3s ease;
+        font-size: 1rem;
+        cursor: pointer;
+        box-shadow: 0 4px 15px rgba(79, 46, 20, 0.28);
+    }
+
+    .btn-ai-generate {
+        background: linear-gradient(135deg, #2b4f3e, #4f8f6c);
+        border-color: #2b4f3e;
+        margin-right: 8px;
+    }
+
+    .btn-ai-generate:hover {
+        background: linear-gradient(135deg, #4f8f6c, #2b4f3e);
+    }
+
+    .btn-submit:hover {
+        background: linear-gradient(135deg, var(--creme), var(--marron));
+        transform: translateY(-2px);
+        box-shadow: 0 8px 22px rgba(79, 46, 20, 0.35);
+    }
+
+    .ai-suggestions {
+        margin-top: 14px;
+        display: grid;
+        gap: 10px;
+    }
+
+    .ai-pack-item {
+        background: rgba(79, 46, 20, 0.06);
+        border: 1px solid rgba(79, 46, 20, 0.18);
+        border-radius: 12px;
+        padding: 10px 12px;
+    }
+
+    .ai-pack-title {
+        font-weight: 700;
+        color: var(--marron);
+        margin-bottom: 6px;
+    }
+
+    .ai-pack-meta {
+        font-size: 0.9rem;
+        color: #6b513f;
+        margin-bottom: 8px;
+    }
+
+    .btn-mini-apply {
+        border: none;
+        border-radius: 9px;
+        padding: 7px 12px;
+        font-size: 0.82rem;
+        font-weight: 600;
+        background: #3d2410;
+        color: #fff;
+        cursor: pointer;
+    }
+
+    .btn-navigation {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 10px 20px;
+        background: var(--marron);
+        color: white;
+        text-decoration: none;
+        font-weight: 600;
+        border-radius: 25px;
+        transition: all 0.3s ease;
+        border: 2px solid var(--marron);
+    }
+
+    .btn-navigation svg {
+        width: 18px;
+        height: 18px;
+    }
+
+    .btn-navigation:hover {
+        background: transparent;
+        color: var(--marron);
+    }
+
+    .table-scroll {
+        overflow-x: auto;
+    }
+
+    .packs-table {
+        width: 100%;
+        border-collapse: collapse;
+        min-width: 620px;
+    }
+
+    .packs-table th {
+        text-align: left;
+        background: linear-gradient(135deg, var(--marron), #3D2210);
+        color: white;
+        padding: 12px;
+        font-size: 0.85rem;
+        text-transform: uppercase;
+        letter-spacing: 0.4px;
+    }
+
+    .packs-table td {
+        padding: 12px;
+        border-bottom: 1px solid rgba(79, 46, 20, 0.1);
+        color: var(--marron);
+        vertical-align: top;
+    }
+
+    .packs-table tr:hover td {
+        background: rgba(208, 212, 136, 0.1);
+    }
+
+    .row-actions {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+    }
+
+    .btn-mini {
+        border: none;
+        border-radius: 9px;
+        padding: 8px 12px;
+        font-size: 0.82rem;
+        font-weight: 600;
+        text-decoration: none;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        transition: 0.2s ease;
+    }
+
+    .btn-edit {
+        background: #3d2410;
+        color: white;
+    }
+
+    .btn-delete {
+        background: #7a1f2a;
+        color: white;
+    }
+
+    .btn-mini:hover {
+        transform: translateY(-1px);
+        opacity: 0.95;
+    }
+
+    .no-packs {
+        color: #7b6149;
+        margin: 0;
+        font-weight: 600;
+    }
+
+    @media (max-width: 980px) {
+        .packs-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .packs-table {
+            min-width: 560px;
+        }
+    }
+</style>
+
+<script>
+(() => {
+    const trigger = document.getElementById('btn-ai-generate');
+    const output = document.getElementById('ai-suggestions');
+    if (!trigger || !output) return;
+
+    const nomId = '{{ form.nom.vars.id }}';
+    const montantId = '{{ form.montant.vars.id }}';
+    const avantagesId = '{{ form.avantages.vars.id }}';
+
+    const nomField = document.getElementById(nomId);
+    const montantField = document.getElementById(montantId);
+    const avantagesField = document.getElementById(avantagesId);
+
+    function applySuggestion(pack) {
+        if (!nomField || !montantField || !avantagesField) return;
+        nomField.value = pack.nom_pack || 'Bronze';
+        montantField.value = pack.montant_suggere || '';
+        avantagesField.value = (pack.avantages || []).join('\n');
+    }
+
+    function renderSuggestions(packs) {
+        output.innerHTML = '';
+        output.hidden = false;
+
+        packs.forEach((pack, index) => {
+            const item = document.createElement('div');
+            item.className = 'ai-pack-item';
+
+            const title = document.createElement('div');
+            title.className = 'ai-pack-title';
+            title.textContent = pack.nom_pack || ('Pack ' + (index + 1));
+
+            const meta = document.createElement('div');
+            meta.className = 'ai-pack-meta';
+            meta.textContent = 'Montant suggere: ' + pack.montant_suggere + ' TND';
+
+            const details = document.createElement('div');
+            details.className = 'ai-pack-meta';
+            details.textContent = (pack.avantages || []).join(' | ');
+
+            const applyBtn = document.createElement('button');
+            applyBtn.type = 'button';
+            applyBtn.className = 'btn-mini-apply';
+            applyBtn.textContent = 'Utiliser cette suggestion';
+            applyBtn.addEventListener('click', () => applySuggestion(pack));
+
+            item.appendChild(title);
+            item.appendChild(meta);
+            item.appendChild(details);
+            item.appendChild(applyBtn);
+            output.appendChild(item);
+        });
+
+        if (packs.length > 0) {
+            applySuggestion(packs[0]);
+        }
+    }
+
+    trigger.addEventListener('click', async () => {
+        trigger.disabled = true;
+        trigger.textContent = 'Generation...';
+        output.hidden = true;
+
+        try {
+            const url = '{{ path('app_dashboard_event_pack_ai_generate', {'id': evenement.id}) }}' + '?_t=' + Date.now();
+            const response = await fetch(url, { cache: 'no-store' });
+            const data = await response.json();
+            if (!data.success) {
+                alert(data.error || 'Generation IA indisponible.');
+                return;
+            }
+            renderSuggestions(data.packs || []);
+        } catch (e) {
+            alert('Erreur reseau pendant la generation IA.');
+        } finally {
+            trigger.disabled = false;
+            trigger.textContent = 'Generer par IA';
+        }
+    });
+})();
+</script>
+{% endblock %}
