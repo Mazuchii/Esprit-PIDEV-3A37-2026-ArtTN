@@ -1,0 +1,139 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Gestion des Candidatures - Art.tn{% endblock %}
+
+{% block stylesheets %}
+<style>
+    body {
+        background: linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.5)), url("{{ asset('images/background.jpeg') }}") no-repeat center center fixed !important;
+        background-size: cover !important;
+    }
+
+    .main-page-title {
+        color: var(--gold) !important;
+        text-shadow: 2px 2px 10px rgba(0,0,0,0.8);
+    }
+
+    .filter-bar {
+        display: flex;
+        gap: 15px;
+        align-items: center;
+        background: rgba(255, 255, 255, 0.1);
+        padding: 15px;
+        border-radius: 10px;
+        margin-bottom: 20px;
+        border: 1px solid rgba(212, 175, 55, 0.3);
+        flex-wrap: wrap;
+    }
+
+    .search-input {
+        background: rgba(255, 255, 255, 0.9);
+        border: 1px solid var(--gold);
+        padding: 8px 12px;
+        border-radius: 8px;
+        outline: none;
+    }
+
+    .sort-link {
+        color: var(--gold);
+        text-decoration: none;
+        font-size: 1.2rem;
+        transition: 0.3s;
+    }
+
+    .sort-link:hover {
+        transform: scale(1.2);
+        color: white;
+    }
+
+    .action-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        border: 1px solid transparent;
+        border-radius: 10px;
+        padding: 8px 13px;
+        font-size: 0.85rem;
+        font-weight: 700;
+        text-decoration: none;
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+    .action-btn:hover { transform: translateY(-1px); }
+    .action-btn-primary { background: #4f2e14; color: #fff; border-color: #4f2e14; }
+    .action-btn-view { background: #fff; color: #3d2410; border-color: #ccb191; }
+    .action-btn-edit { background: #f2e7d4; color: #3d2410; border-color: #dbc3a5; }
+    .action-btn-danger { background: #7d1f1f; color: #fff; border-color: #7d1f1f; }
+</style>
+{% endblock %}
+
+{% block body %}
+    <h1 class="main-page-title">Suivi des Candidatures</h1>
+
+    <div class="filter-bar">
+        <form method="GET" action="{{ path('app_demande_job_index') }}" style="display: flex; gap: 10px; flex-grow: 1; flex-wrap: wrap;">
+            <input type="number" name="searchId" class="search-input" placeholder="Rechercher par ID Candidat..." value="{{ app.request.query.get('searchId') }}">
+            <button type="submit" class="action-btn action-btn-primary">?? Filtrer</button>
+            {% if app.request.query.get('searchId') %}
+                <a href="{{ path('app_demande_job_index') }}" class="action-btn action-btn-view">Reinitialiser</a>
+            {% endif %}
+        </form>
+
+        <a href="{{ path('app_demande_job_export_pdf') }}" class="action-btn action-btn-danger">?? Exporter PDF</a>
+    </div>
+
+    <div class="glass-section-card">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; flex-wrap: wrap; gap: 12px;">
+            <h2 style="color: var(--marron); font-family: 'Playfair Display'; margin: 0; font-style: italic;">Liste des Postulants</h2>
+
+            <div style="display: flex; align-items: center; gap: 10px; background: rgba(0,0,0,0.05); padding: 5px 15px; border-radius: 20px;">
+                <span style="font-size: 0.8rem; color: var(--marron); font-weight: bold;">Trier par Candidat ID :</span>
+                <a href="{{ path('app_demande_job_index', {sort: 'candidat_id', direction: 'ASC'}) }}" class="sort-link" title="Croissant">??</a>
+                <a href="{{ path('app_demande_job_index', {sort: 'candidat_id', direction: 'DESC'}) }}" class="sort-link" title="Decroissant">??</a>
+            </div>
+
+            <a href="{{ path('app_demande_job_new') }}" class="action-btn action-btn-primary">Deposer un CV</a>
+        </div>
+
+        <table class="art-table">
+            <thead>
+                <tr>
+                    <th>Candidat</th>
+                    <th>Poste Vise</th>
+                    <th>Curriculum Vitae</th>
+                    <th style="text-align: right;">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for demande_job in demande_jobs %}
+                <tr>
+                    <td><strong style="color: var(--marron);">#{{ demande_job.candidatId }}</strong></td>
+                    <td>
+                        {% if demande_job.offre %}
+                            <span class="job-title-text" style="font-size: 1rem;">{{ demande_job.offre.titre }}</span>
+                        {% else %}
+                            <span style="color: #999; font-style: italic;">Non specifie</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if demande_job.cvUrl %}
+                            <a href="{{ asset('uploads/cv/' ~ demande_job.cvUrl) }}" target="_blank" class="action-btn action-btn-view">?? Ouvrir PDF</a>
+                        {% else %}
+                            <span style="color: #cc0000; font-size: 0.8rem;">Aucun fichier</span>
+                        {% endif %}
+                    </td>
+                    <td style="text-align: right;">
+                        <a href="{{ path('app_demande_job_show', {'id': demande_job.id}) }}" class="action-btn action-btn-view" style="margin-right: 8px;">Voir</a>
+                        <a href="{{ path('app_demande_job_edit', {'id': demande_job.id}) }}" class="action-btn action-btn-edit">Modifier</a>
+                    </td>
+                </tr>
+            {% else %}
+                <tr>
+                    <td colspan="4" style="text-align: center; padding: 50px; color: var(--marron); opacity: 0.7;">Aucun candidat ne correspond a votre recherche.</td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% endblock %}

@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Liste des Sponsors et Dons</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            color: #333;
+        }
+        h1 {
+            color: #4a4a4a;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .sponsor {
+            margin-bottom: 30px;
+            border: 1px solid #ddd;
+            padding: 15px;
+            border-radius: 5px;
+        }
+        .sponsor h2 {
+            color: #2c3e50;
+            margin-bottom: 10px;
+            font-size: 18px;
+        }
+        .sponsor-info {
+            margin-bottom: 15px;
+        }
+        .sponsor-info p {
+            margin: 5px 0;
+            font-size: 14px;
+        }
+        .dons h3 {
+            color: #34495e;
+            margin-bottom: 10px;
+            font-size: 16px;
+        }
+        .don {
+            background: #f8f9fa;
+            padding: 10px;
+            margin-bottom: 8px;
+            border-radius: 3px;
+        }
+        .don p {
+            margin: 3px 0;
+            font-size: 12px;
+        }
+        .no-dons {
+            font-style: italic;
+            color: #7f8c8d;
+        }
+    </style>
+</head>
+<body>
+    <h1>Liste des Sponsors et Leurs Dons</h1>
+
+    {% for sponsor in sponsors %}
+        <div class="sponsor">
+            <h2>{{ sponsor.nom }}</h2>
+            <div class="sponsor-info">
+                <p><strong>Type:</strong> {{ sponsor.type }}</p>
+                <p><strong>Description:</strong> {{ sponsor.description }}</p>
+                <p><strong>Email:</strong> {{ sponsor.email }}</p>
+                {% if sponsor.telephone %}
+                    <p><strong>Téléphone:</strong> {{ sponsor.telephone }}</p>
+                {% endif %}
+                {% if sponsor.siteWeb %}
+                    <p><strong>Site Web:</strong> {{ sponsor.siteWeb }}</p>
+                {% endif %}
+                {% if sponsor.adresse %}
+                    <p><strong>Adresse:</strong> {{ sponsor.adresse }}</p>
+                {% endif %}
+                <p><strong>Date de création:</strong> {{ sponsor.dateCreation|date('d/m/Y') }}</p>
+                <p><strong>Statut:</strong> {{ sponsor.statut }}</p>
+            </div>
+
+            <div class="dons">
+                <h3>Dons</h3>
+                {% if sponsor.dons is empty %}
+                    <p class="no-dons">Aucun don trouvé.</p>
+                {% else %}
+                    {% for don in sponsor.dons %}
+                        <div class="don">
+                            <p><strong>Montant:</strong> {{ don.montant }} DT</p>
+                            <p><strong>Date:</strong> {{ don.dateDon|date('d/m/Y') }}</p>
+                            {% if don.objetSponsoring %}
+                                <p><strong>Objet:</strong> {{ don.objetSponsoring }}</p>
+                            {% endif %}
+                            <p><strong>Statut:</strong> {{ don.status }}</p>
+                        </div>
+                    {% endfor %}
+                {% endif %}
+            </div>
+        </div>
+    {% endfor %}
+</body>
+</html>

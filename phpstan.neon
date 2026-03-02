@@ -1,0 +1,21 @@
+parameters:
+    level: 8
+    paths:
+        - src
+    ignoreErrors:
+        # Ignore les erreurs d'ID Doctrine qui ne sont jamais assignés manuellement
+        - '#Property .*::\$id .* is never assigned int#'
+        # Ignore les avertissements sur les types PHPDoc trop certains
+        - '#will always evaluate to true#'
+        # Ignore repository method not found errors
+        - '#Call to an undefined method Doctrine.*EntityRepository#'
+        # Ignore UserInterface vs User type mismatches
+        - '#UserInterface.*User#'
+        # Ignore Doctrine Collection generics warnings
+        - '#Property App\\Entity\\Produit::\$commandeConfirmes with generic interface Doctrine\\Common\\Collections\\Collection#'
+        # Ignore Symfony FormError getMessage type issues
+        - '#Call to an undefined method Symfony\\Component\\Form\\FormError\|Symfony\\Component\\Form\\FormErrorIterator::getMessage\(\)#'
+        # Ignore non-nullable expression with null coalesce
+        - '#Expression on left side of \?\? is not nullable#'
+    treatPhpDocTypesAsCertain: false
+    reportUnmatchedIgnoredErrors: false

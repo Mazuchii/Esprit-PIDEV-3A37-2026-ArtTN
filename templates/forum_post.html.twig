@@ -1,0 +1,281 @@
+{% set base_template = app.request.query.get('from') == 'dashboard' ? 'base.html.twig' : 'base_evenement.html.twig' %}
+{% extends base_template %}
+
+{% block nav %}
+        <nav class="main-navbar">
+    <a href="/" class="nav-logo">Art<span>.tn</span></a>
+    <ul class="nav-links">
+        <li><a href="{{ path('app_home') }}">Accueil</a></li>
+        <li><a href="{{ path('produits_front') }}">Produits</a></li>
+        <li><a href="{{ path('app_evenement_front') }}">ÉVÉNEMENTS</a></li>
+        <li><a href="{{ path('app_forum') }}">Forum</a></li>
+        <li><a href="#">Offre d'emploi</a></li>
+        {% if app.user %}
+            <li><a href="{{ path('app_produit_cart') }}"><i class="fas fa-shopping-cart"></i> Panier</a></li>
+        {% endif %}
+
+        {% if app.user %}
+            <li><span class="nav-link">Bienvenue, {{ app.user.prenom }}</span></li>
+            <li><a href="{{ path('app_profile') }}" title="Modifier le profil"><i class="fas fa-user-edit" style="font-size: 1.2rem;"></i></a></li>
+            <li><a href="{{ path('app_logout') }}" title="Déconnexion"><i class="fas fa-sign-out-alt" style="font-size: 1.2rem;"></i></a></li>
+        {% else %}
+            <li class="user-dropdown">
+                <i class="fas fa-user user-icon"></i>
+                <ul class="dropdown-menu">
+                    <li><a href="{{ path('app_login') }}">Connexion</a></li>
+                    <li><a href="{{ path('app_register') }}">Inscription</a></li>
+                </ul>
+            </li>
+        {% endif %}
+    </ul>
+</nav>
+        {% endblock %}
+
+{% block title %}{{ post.title }} - r/Art.tn{% endblock %}
+
+{% block body %}
+<div class="page-container" style="max-width: 800px;">
+
+    <!-- Retour au forum -->
+    <div style="margin-bottom: 20px;">
+        {% if app.request.query.get('from') == 'dashboard' %}
+            <a href="{{ path('app_dashboard', {'section': 'forum'}) }}" style="color: var(--marron); text-decoration: none; display: flex; align-items: center; gap: 5px;">
+                <i class="fas fa-arrow-left"></i> Retour au dashboard
+            </a>
+        {% else %}
+            <a href="{{ path('app_forum') }}" style="color: var(--marron); text-decoration: none; display: flex; align-items: center; gap: 5px;">
+                <i class="fas fa-arrow-left"></i> Retour au forum
+            </a>
+        {% endif %}
+    </div>
+
+    <!-- Post principal -->
+    <div class="post-card" style="background: white; border-radius: 10px; padding: 25px; margin-bottom: 20px;">
+        
+        <!-- En-tete -->
+        <div style="display: flex; align-items: center; margin-bottom: 20px;">
+            <div style="width: 50px; height: 50px; background: var(--creme); border-radius: 50%; margin-right: 15px;"></div>
+            <div>
+                <div style="font-weight: bold; color: var(--marron); font-size: 1.1rem;">
+                    u/{{ post.author }}
+                </div>
+                <div style="font-size: 0.9rem; color: #777;">
+                    Posté dans <span style="color: var(--creme); font-weight: bold;">{{ post.community }}</span> -
+                    {{ post.time_ago }} - {{ post.upvotes }} points
+                </div>
+            </div>
+        </div>
+
+        <!-- Titre -->
+        <h1 style="margin: 0 0 20px 0; color: #333; font-size: 1.8rem;">
+            {{ post.title }}
+        </h1>
+
+        <!-- Contenu -->
+        <div style="color: #333; line-height: 1.7; font-size: 1.1rem; margin-bottom: 30px;">
+            {{ post.content }}
+        </div>
+
+        {% if post.image %}
+        <div style="margin: 30px 0;">
+            <img src="{{ post.image }}" alt="{{ post.title }}" style="max-width: 100%; border-radius: 10px;">
+        </div>
+        {% endif %}
+
+        <!-- Actions -->
+        <div style="display: flex; gap: 20px; border-top: 1px solid #eee; padding-top: 20px;">
+            <button style="background: none; border: none; cursor: pointer; display: flex; align-items: center; gap: 8px; font-size: 1rem; color: #666;">
+                <i class="fas fa-comment"></i> {{ post.comments }} commentaires
+            </button>
+            <button id="save-btn-{{ post.id }}" onclick="savePost({{ post.id }})"
+                    style="background: none; border: none; cursor: pointer; display: flex; align-items: center; gap: 8px; font-size: 1rem; {% if post.saved %}color: #FF4500;{% endif %}">
+                {% if post.saved %}<i class="fas fa-bookmark"></i> Sauvegarde{% else %}<i class="far fa-bookmark"></i> Sauvegarder{% endif %}
+            </button>
+            {% if app.user and post.author_id == app.user.id %}
+            <a href="{{ path('app_forum_post_edit', {'id': post.id}) }}"
+               style="text-decoration: none; color: #666; cursor: pointer; display: flex; align-items: center; gap: 8px; font-size: 1rem;">
+                <i class="fas fa-edit"></i> Modifier
+            </a>
+            <button onclick="deletePost({{ post.id }})"
+                    style="background: none; border: none; cursor: pointer; color: #666; display: flex; align-items: center; gap: 8px; font-size: 1rem;">
+                <i class="fas fa-trash"></i> Supprimer
+            </button>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Zone de commentaire -->
+    <div style="background: white; border-radius: 10px; padding: 25px; margin-bottom: 20px;">
+        <h3 style="color: var(--marron); margin-top: 0; margin-bottom: 20px;">
+            <i class="fas fa-comment"></i> Ajouter un commentaire
+        </h3>
+        <form id="comment-form">
+            <input type="hidden" name="post_id" value="{{ post.id }}">
+            <textarea name="content" placeholder="Quelle est votre opinion ?"
+                      style="width: 100%; height: 100px; padding: 15px; border-radius: 8px; border: 1px solid #ddd; font-family: 'Poppins'; resize: vertical;"></textarea>
+            <div style="text-align: right; margin-top: 15px;">
+                <button type="submit" style="background: var(--marron); color: white; border: none; padding: 10px 30px; border-radius: 20px; font-weight: bold; cursor: pointer;">
+                    Commenter
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <script>
+        document.getElementById('comment-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            const formData = new FormData(this);
+
+            fetch('{{ path('app_forum_comment_submit') }}', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    // Handle moderation status
+                    if (data.moderation_status === 'rejected') {
+                        // Show warning for rejected content
+                        showWarning(data.warning, 'Contenu rejeté').then(() => {
+                            location.reload();
+                        });
+                    } else if (data.moderation_status === 'pending') {
+                        // Show info for pending content
+                        showInfo(data.info, 'En attente de modération').then(() => {
+                            location.reload();
+                        });
+                    } else {
+                        // Approved - normal flow
+                        location.reload();
+                    }
+                } else {
+                    showError('Erreur: ' + data.message);
+                }
+            })
+            .catch(error => {
+                console.error('Erreur:', error);
+                showError('Une erreur est survenue');
+            });
+        });
+
+        // Supprimer un post
+        function deletePost(postId) {
+            showDeleteConfirm('Êtes-vous sûr de vouloir supprimer ce post ? Cette action est irréversible.').then((result) => {
+                if (result.isConfirmed) {
+                    fetch(`/forum/post/${postId}/delete`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/x-www-form-urlencoded',
+                        }
+                    })
+                    .then(response => response.json())
+                    .then(result => {
+                        if (result.success) {
+                            showSuccess(result.message).then(() => {
+                                window.location.href = '/forum';
+                            });
+                        } else {
+                            showError(result.message);
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Erreur:', error);
+                        showError('Erreur lors de la suppression du post');
+                    });
+                }
+            });
+        }
+
+        // Sauvegarder un post
+        function savePost(postId) {
+            const saveBtn = document.getElementById(`save-btn-${postId}`);
+
+            fetch(`/forum/save/${postId}`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                }
+            })
+            .then(response => response.json())
+            .then(result => {
+                if (result.success) {
+                    if (result.saved) {
+                        saveBtn.innerHTML = '<i class="fas fa-bookmark"></i> Sauvegarde';
+                        saveBtn.style.color = '#FF4500';
+                    } else {
+                        saveBtn.innerHTML = '<i class="far fa-bookmark"></i> Sauvegarder';
+                        saveBtn.style.color = '';
+                    }
+                } else {
+                    showError('Erreur lors de la sauvegarde');
+                }
+            })
+            .catch(error => {
+                console.error('Erreur:', error);
+                showError('Erreur lors de la sauvegarde');
+            });
+        }
+
+        // Supprimer un commentaire
+        function deleteComment(commentId) {
+            showDeleteConfirm('Êtes-vous sûr de vouloir supprimer ce commentaire ? Cette action est irréversible.').then((result) => {
+                if (result.isConfirmed) {
+                    fetch(`/forum/comment/${commentId}/delete`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/x-www-form-urlencoded',
+                        }
+                    })
+                    .then(response => response.json())
+                    .then(result => {
+                        if (result.success) {
+                            showSuccess(result.message).then(() => {
+                                location.reload();
+                            });
+                        } else {
+                            showError(result.message);
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Erreur:', error);
+                        showError('Erreur lors de la suppression du commentaire');
+                    });
+                }
+            });
+        }
+    </script>
+
+    <!-- Liste des commentaires -->
+    <div style="margin-top: 30px;">
+        <h3 style="color: var(--marron); margin-bottom: 20px;">
+            {{ post.comments }} commentaires
+        </h3>
+        
+        {% for comment in comments %}
+        <div style="background: white; border-radius: 10px; padding: 20px; margin-bottom: 15px;">
+            <div style="display: flex; align-items: center; margin-bottom: 10px;">
+                <div style="width: 35px; height: 35px; background: var(--beige); border-radius: 50%; margin-right: 10px;"></div>
+                <div>
+                    <div style="font-weight: bold; color: var(--marron);">u/{{ comment.author }}</div>
+                    <div style="font-size: 0.8rem; color: #777;">{{ comment.time_ago }}</div>
+                </div>
+            </div>
+            <div style="color: #333; line-height: 1.6;">
+                {{ comment.content }}
+            </div>
+            <div style="display: flex; gap: 15px; margin-top: 15px; font-size: 0.9rem; color: #777;">
+                <button style="background: none; border: none; cursor: pointer;"><i class="fas fa-arrow-up"></i> Répondre</button>
+                {% if app.user and comment.author_id == app.user.id %}
+                <a href="{{ path('app_forum_comment_edit', {'id': comment.id}) }}"
+                   style="text-decoration: none; color: #666; cursor: pointer;"><i class="fas fa-edit"></i> Modifier</a>
+                <button onclick="deleteComment({{ comment.id }})"
+                        style="background: none; border: none; cursor: pointer; color: #666;"><i class="fas fa-trash"></i> Supprimer</button>
+                {% endif %}
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+</div>
+{% endblock %}

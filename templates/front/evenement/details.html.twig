@@ -1,0 +1,231 @@
+{% extends 'base_evenement.html.twig' %}
+
+{% block title %}{{ evenement.titre }} | Détails{% endblock %}
+
+{% block body %}
+<style>
+    /* BANNIÈRE HÉROS */
+    .event-hero {
+        height: 50vh;
+        background: linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.7)),
+                    url('/uploads/evenements/{{ evenement.image }}') no-repeat center center;
+        background-size: cover;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        text-align: center;
+    }
+
+    .hero-content h1 {
+        font-family: 'Playfair Display', serif;
+        font-size: 4rem;
+        margin: 0;
+        text-shadow: 0 5px 20px rgba(0,0,0,0.8);
+    }
+
+    /* SECTION INFOS & TIMELINE */
+    .details-container {
+        max-width: 1000px;
+        margin: -60px auto 60px auto;
+        position: relative;
+        z-index: 10;
+    }
+
+    .glass-card-details {
+        background: white;
+        padding: 50px;
+        border-radius: 40px;
+        box-shadow: 0 20px 60px rgba(0,0,0,0.15);
+    }
+
+    .info-bar {
+        display: flex;
+        justify-content: space-around;
+        padding: 25px;
+        background: #fdfaf5;
+        border-radius: 20px;
+        margin-bottom: 40px;
+        border: 1px solid #e5e5e5;
+    }
+
+    .info-item { text-align: center; }
+    .info-item strong { display: block; color: #3d2410; font-size: 1.1rem; }
+    .info-item span { color: #888; font-size: 0.9rem; }
+
+    /* TIMELINE DESIGN */
+    .timeline {
+        position: relative;
+        padding: 20px 0;
+    }
+
+    .timeline::before {
+        content: '';
+        position: absolute;
+        left: 20px;
+        top: 0; bottom: 0;
+        width: 3px;
+        background: #f0e9e0;
+    }
+
+    .step {
+        position: relative;
+        padding-left: 60px;
+        margin-bottom: 50px;
+    }
+
+    .step-dot {
+        position: absolute;
+        left: 10px; top: 0;
+        width: 25px; height: 25px;
+        background: #3d2410;
+        border: 4px solid #f0e9e0;
+        border-radius: 50%;
+        z-index: 5;
+    }
+
+    .step-content h3 {
+        font-family: 'Playfair Display', serif;
+        color: #3d2410;
+        margin: 0 0 10px 0;
+    }
+
+    /* BOUTON RÉSERVER */
+    .btn-book {
+        display: block;
+        width: fit-content;
+        margin: 50px auto 0 auto;
+        background: #3d2410;
+        color: white;
+        padding: 15px 50px;
+        border-radius: 50px;
+        font-weight: bold;
+        text-decoration: none;
+        transition: 0.3s;
+        border: 2px solid #3d2410;
+    }
+
+    .btn-book:hover {
+        background: transparent;
+        color: #3d2410;
+        transform: scale(1.05);
+    }
+</style>
+
+<div class="event-hero">
+    <div class="hero-content">
+        <h1>{{ evenement.titre }}</h1>
+        <p>Une expérience immersive au cœur de l'Art</p>
+    </div>
+</div>
+
+<div class="details-container">
+    <div class="glass-card-details">
+        
+        <div class="info-bar">
+            <div class="info-item"><span>LIEU</span><strong>📍 {{ evenement.lieu }}</strong></div>
+            <div class="info-item"><span>DATE</span><strong>📅 {{ evenement.dateEvenement|date('d/m/Y') }}</strong></div>
+            <div class="info-item"><span>PRIX</span><strong>💰 {{ evenement.prix }} TND</strong></div>
+            <div class="info-item"><span>PLACES</span><strong>🪑 {{ places_disponibles }}</strong></div>
+        </div>
+
+        <h2 style="font-family: 'Playfair Display'; color: #3d2410; text-align: center; margin-bottom: 50px;">
+            Déroulement de l'événement
+        </h2>
+
+        <div class="timeline">
+            <div class="step">
+                <div class="step-dot"></div>
+                <div class="step-content">
+                    <h3>Accueil des participants</h3>
+                    <p>Remise des badges et verre de bienvenue dans l'atrium principal.</p>
+                </div>
+            </div>
+
+            <div class="step">
+                <div class="step-dot"></div>
+                <div class="step-content">
+                    <h3>Présentation & Description</h3>
+                    <p>{{ evenement.description }}</p>
+                </div>
+            </div>
+
+            <div class="step">
+                <div class="step-dot"></div>
+                <div class="step-content">
+                    <h3>Clôture & Networking</h3>
+                    <p>Session de questions-réponses et moment de partage convivial.</p>
+                </div>
+            </div>
+        </div>
+
+        {% if places_disponibles > 0 %}
+        <a href="{{ path('app_reservation_new', {'id': evenement.id}) }}" class="btn-book">
+            RÉSERVER MA PLACE
+        </a>
+        {% else %}
+        <div class="btn-book" style="background: #ccc; border-color: #ccc; cursor: not-allowed;">
+            ÉVÉNEMENT COMPLET
+        </div>
+        {% endif %}
+        
+        <div style="text-align: center; margin-top: 30px;">
+            <a href="{{ path('app_evenement_front') }}" style="color: #999; text-decoration: none;">⬅️ Retourner au catalogue</a>
+        </div>
+    </div>
+</div>
+
+{# Section Recommandations "Vous pourriez aussi aimer" #}
+{% if recommendations|length > 0 %}
+<div style="max-width: 1000px; margin: 0 auto 60px auto;">
+    <h2 style="font-family: 'Playfair Display', serif; color: #3d2410; text-align: center; margin-bottom: 40px;">
+        🎯 Vous pourriez aussi aimer
+    </h2>
+    
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 30px;">
+        {% for rec in recommendations %}
+            {% set event = rec.event %}
+            <div style="background: white; border-radius: 20px; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,0.1);">
+                <div style="height: 180px; background: linear-gradient(rgba(0,0,0,0.3), rgba(0,0,0,0.5)), url('/uploads/evenements/{{ event.image }}') no-repeat center center; background-size: cover;">
+                </div>
+                <div style="padding: 20px;">
+                    <span style="background: #f0e9e0; color: #3d2410; padding: 5px 12px; border-radius: 20px; font-size: 0.8rem;">
+                        {{ event.categorie }}
+                    </span>
+                    <h3 style="font-family: 'Playfair Display', serif; color: #3d2410; margin: 15px 0 10px 0; font-size: 1.2rem;">
+                        {{ event.titre }}
+                    </h3>
+                    <p style="color: #888; font-size: 0.9rem; margin-bottom: 15px;">
+                        📍 {{ event.lieu }}<br>
+                        📅 {{ event.dateEvenement|date('d/m/Y') }}
+                    </p>
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 15px;">
+                        <span style="font-size: 1.3rem; font-weight: bold; color: #3d2410;">
+                            {{ event.prix }} TND
+                        </span>
+                        <a href="{{ path('app_evenement_details', {'id': event.id}) }}" 
+                           style="background: #3d2410; color: white; padding: 10px 20px; border-radius: 25px; text-decoration: none; font-size: 0.9rem;">
+                            Voir
+                        </a>
+                    </div>
+                    {% if rec.reasons is defined %}
+                    <div style="margin-top: 10px; font-size: 0.75rem; color: #888;">
+                        {% if 'same_category' in rec.reasons %}
+                            <span>📂 Même catégorie</span>
+                        {% endif %}
+                        {% if 'collaborative' in rec.reasons %}
+                            <span>👥 Populaire auprès d'autres utilisateurs</span>
+                        {% endif %}
+                        {% if 'similar_price' in rec.reasons %}
+                            <span>💰 Prix similaire</span>
+                        {% endif %}
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+</div>
+{% endif %}
+
+{% endblock %}
