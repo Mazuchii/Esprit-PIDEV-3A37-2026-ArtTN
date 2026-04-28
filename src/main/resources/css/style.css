@@ -1,0 +1,265 @@
+/* ============================================
+   STYLE.CSS - MUSEUM DIGITAL
+   Version optimisée avec mode Cards pour Sponsors
+   ============================================ */
+
+/* --------------------------------------------
+   GLOBAL STYLES
+   -------------------------------------------- */
+.root {
+    -fx-font-family: "Segoe UI", sans-serif;
+}
+
+/* --------------------------------------------
+   SPLITPANE (Login)
+   -------------------------------------------- */
+.split-pane {
+    -fx-background-color: transparent;
+    -fx-padding: 0;
+}
+.split-pane *.split-pane-divider {
+    -fx-padding: 0 1 0 1;
+    -fx-background-color: transparent;
+}
+
+/* --------------------------------------------
+   LOGIN & REGISTER INPUTS
+   -------------------------------------------- */
+.login-input {
+    -fx-background-color: white;
+    -fx-background-radius: 8;
+    -fx-border-color: #dcdde1;
+    -fx-border-radius: 8;
+    -fx-padding: 10 15;
+}
+.login-input:focused {
+    -fx-border-color: #d4af37;
+    -fx-effect: dropshadow(three-pass-box, rgba(212, 175, 55, 0.2), 5, 0, 0, 0);
+}
+.text-field:focused, .password-field:focused {
+    -fx-border-color: #d4af37;
+    -fx-border-width: 2px;
+    -fx-effect: dropshadow(three-pass-box, rgba(212, 175, 55, 0.2), 5, 0, 0, 0);
+}
+
+/* --------------------------------------------
+   BUTTONS
+   -------------------------------------------- */
+.button:hover {
+    -fx-opacity: 0.9;
+    -fx-cursor: hand;
+    -fx-effect: dropshadow(three-pass-box, rgba(212, 175, 55, 0.4), 10, 0, 0, 0);
+}
+.action-button-gold-large {
+    -fx-background-color: #d4af37;
+    -fx-background-radius: 10;
+    -fx-text-fill: #2c3e50;
+    -fx-font-size: 16px;
+    -fx-font-weight: bold;
+    -fx-cursor: hand;
+}
+.action-button-gold-large:hover {
+    -fx-background-color: #b8860b;
+    -fx-scale-x: 1.02;
+    -fx-scale-y: 1.02;
+}
+.action-button-gold {
+    -fx-background-color: #d4af37;
+    -fx-text-fill: #2c3e50;
+    -fx-font-weight: bold;
+    -fx-font-size: 14px;
+    -fx-background-radius: 8;
+    -fx-cursor: hand;
+    -fx-padding: 10 20;
+}
+.action-button-gold:hover {
+    -fx-background-color: #b8860b;
+    -fx-text-fill: white;
+    -fx-effect: dropshadow(three-pass-box, rgba(184, 134, 11, 0.4), 10, 0, 0, 0);
+}
+
+.logout-button {
+    -fx-background-color: transparent;
+    -fx-border-color: #ff7675;
+    -fx-text-fill: #ff7675;
+    -fx-border-radius: 25;
+    -fx-font-weight: bold;
+    -fx-font-size: 13px;
+    -fx-cursor: hand;
+    -fx-padding: 8 15;
+}
+.logout-button:hover {
+    -fx-background-color: #ff7675;
+    -fx-text-fill: white;
+}
+
+/* --------------------------------------------
+   SIDEBAR (DASHBOARD)
+   -------------------------------------------- */
+.sidebar {
+    -fx-background-color: #1e1e2f;
+    -fx-effect: dropshadow(three-pass-box, rgba(0, 0, 0, 0.3), 10, 0, 0, 0);
+}
+.logo-text {
+    -fx-text-fill: white;
+    -fx-font-weight: bold;
+    -fx-font-size: 14px;
+}
+.menu-button {
+    -fx-background-color: transparent;
+    -fx-text-fill: #a0a0b0;
+    -fx-cursor: hand;
+    -fx-font-size: 14px;
+    -fx-alignment: baseline-left;
+    -fx-padding: 10 15;
+}
+.menu-button:hover {
+    -fx-background-color: #2d2d40;
+    -fx-text-fill: white;
+    -fx-background-radius: 8;
+}
+.menu-button-active {
+    -fx-background-color: #d4af37;
+    -fx-text-fill: #1e1e2f;
+    -fx-font-weight: bold;
+    -fx-background-radius: 8;
+}
+
+/* --------------------------------------------
+   STATS CARDS
+   -------------------------------------------- */
+.stat-card {
+    -fx-background-color: white;
+    -fx-padding: 20;
+    -fx-background-radius: 15;
+    -fx-effect: dropshadow(three-pass-box, rgba(0, 0, 0, 0.15), 10, 0, 0, 3);
+    -fx-border-color: #e0e0e0;
+    -fx-border-radius: 15;
+}
+.stat-label {
+    -fx-text-fill: #b8860b;
+    -fx-font-weight: bold;
+}
+.stat-value {
+    -fx-font-size: 32px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #2c3e50;
+}
+
+/* --------------------------------------------
+   TABLEAU AMÉLIORÉ
+   -------------------------------------------- */
+.enhanced-table {
+    -fx-background-color: white;
+    -fx-background-radius: 12;
+    -fx-border-color: #e9ecef;
+}
+.enhanced-table .column-header {
+    -fx-background-color: #2c3e50;
+}
+.enhanced-table .column-header .label {
+    -fx-text-fill: white;
+    -fx-font-weight: bold;
+}
+
+/* --------------------------------------------
+   NOUVEAUX STYLES : SPONSOR CARDS
+   -------------------------------------------- */
+.sponsor-card {
+    -fx-background-color: white;
+    -fx-background-radius: 15;
+    -fx-padding: 25;
+    -fx-margin: 15; /* Ajoute de l'espace autour */
+    -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.1), 10, 0, 0, 5);
+}
+
+.sponsor-card:hover {
+    -fx-border-color: #d4af37;
+    -fx-effect: dropshadow(gaussian, rgba(212, 175, 55, 0.3), 15, 0, 0, 5);
+    -fx-cursor: hand;
+}
+
+.status-badge {
+    -fx-background-color: #4caf50; /* Vert par défaut */
+    -fx-text-fill: white;
+    -fx-padding: 5 15;
+    -fx-background-radius: 10;
+    -fx-font-weight: bold;
+    -fx-font-size: 12px;
+}
+
+.status-badge-pending {
+    -fx-background-color: #e67e22; /* Orange pour "En cours" */
+    -fx-text-fill: white;
+}
+
+/* --------------------------------------------
+   SCROLLPANE & UTILS
+   -------------------------------------------- */
+.scroll-pane {
+    -fx-background-color: transparent;
+    -fx-background: transparent;
+}
+.scroll-pane .viewport {
+    -fx-background-color: transparent;
+}
+
+/* --------------------------------------------
+   SPONSOR NAVIGATION PAGE
+   -------------------------------------------- */
+.sponsor-nav-root {
+    -fx-background-color:
+        radial-gradient(center 50% 20%, radius 65%, rgba(212,175,55,0.18), transparent),
+        linear-gradient(to bottom right, #2f1f1a, #6c3325 42%, #8f4730 72%, #2f1f1a);
+}
+
+.sponsor-nav-brand {
+    -fx-text-fill: white;
+    -fx-font-size: 18px;
+    -fx-font-weight: bold;
+}
+
+.sponsor-nav-title {
+    -fx-text-fill: white;
+    -fx-font-size: 34px;
+    -fx-font-weight: bold;
+}
+
+.sponsor-nav-subtitle {
+    -fx-text-fill: #f3e6c5;
+    -fx-font-size: 15px;
+}
+
+.sponsor-choice-card {
+    -fx-background-color: rgba(255, 255, 255, 0.94);
+    -fx-background-radius: 24;
+    -fx-border-color: rgba(255, 255, 255, 0.45);
+    -fx-border-radius: 24;
+    -fx-padding: 30;
+    -fx-alignment: top-center;
+    -fx-effect: dropshadow(three-pass-box, rgba(0, 0, 0, 0.22), 18, 0, 0, 6);
+}
+
+.sponsor-choice-card:hover {
+    -fx-border-color: #d4af37;
+    -fx-effect: dropshadow(gaussian, rgba(212, 175, 55, 0.28), 20, 0, 0, 8);
+}
+
+.sponsor-choice-icon {
+    -fx-text-fill: #6b3d18;
+    -fx-font-size: 42px;
+    -fx-font-weight: bold;
+}
+
+.sponsor-choice-title {
+    -fx-text-fill: #5a3518;
+    -fx-font-size: 20px;
+    -fx-font-weight: bold;
+}
+
+.sponsor-choice-text {
+    -fx-text-fill: #5d6d7e;
+    -fx-font-size: 14px;
+    -fx-alignment: center;
+    -fx-text-alignment: center;
+}

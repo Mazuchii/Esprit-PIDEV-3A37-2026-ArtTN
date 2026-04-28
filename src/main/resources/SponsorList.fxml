@@ -1,0 +1,133 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.shape.Circle?>
+
+<BorderPane prefHeight="850.0" prefWidth="1300.0" style="-fx-background-color: #f4f7f6;" stylesheets="@/css/style.css" xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1" fx:controller="edu.sponsor.controllers.SponsorListController">
+
+    <left>
+        <VBox prefWidth="260.0" styleClass="sidebar">
+            <children>
+                <VBox alignment="CENTER" prefHeight="150.0" spacing="15.0">
+                    <children>
+                        <Label styleClass="logo-text" text="MUSEUM DIGITAL" />
+                    </children>
+                </VBox>
+
+                <VBox spacing="10.0" VBox.vgrow="ALWAYS">
+                    <padding><Insets left="15.0" right="15.0" top="20.0" /></padding>
+                    <children>
+                        <Button alignment="BASELINE_LEFT" maxWidth="Infinity" prefHeight="50.0" styleClass="menu-button" text=" Dashboard" />
+                        <Button alignment="BASELINE_LEFT" maxWidth="Infinity" prefHeight="50.0" styleClass="menu-button" text=" Utilisateurs" />
+                        <Button alignment="BASELINE_LEFT" maxWidth="Infinity" prefHeight="50.0" styleClass="menu-button-active" text=" Sponsors" />
+                        <Button alignment="BASELINE_LEFT" maxWidth="Infinity" prefHeight="50.0" styleClass="menu-button" text=" Événements" />
+                    </children>
+                </VBox>
+
+                <VBox alignment="CENTER" prefHeight="140.0" spacing="10.0">
+                    <padding>
+                        <Insets bottom="20.0" />
+                    </padding>
+                    <children>
+                        <Button onAction="#navigateToClientMode" prefWidth="200.0"
+                                style="-fx-background-color: #2980b9; -fx-text-fill: white; -fx-font-weight: bold;"
+                                styleClass="menu-button" text="🌐 Client Mode" />
+
+                        <Button onAction="#navigateToNavPage" prefWidth="200.0"
+                                styleClass="logout-button" text=" Se Déconnecter" />
+                    </children>
+                </VBox>
+            </children>
+        </VBox>
+    </left>
+
+    <center>
+        <VBox spacing="25.0" style="-fx-padding: 25;">
+            <children>
+                <HBox alignment="CENTER_LEFT">
+                    <children>
+                        <VBox>
+                            <Label style="-fx-font-size: 26px; -fx-font-weight: bold; -fx-text-fill: #2c3e50;" text="Nos Sponsors" />
+                            <Label style="-fx-text-fill: #7f8c8d;" text="Découvrez nos précieux partenaires" />
+                        </VBox>
+                        <Region HBox.hgrow="ALWAYS" />
+                        <HBox alignment="CENTER" spacing="12.0">
+                            <children>
+                                <VBox alignment="CENTER_RIGHT">
+                                    <Label style="-fx-font-weight: bold; -fx-text-fill: #2c3e50;" text="Ahmed Atrous" />
+                                    <Label style="-fx-font-size: 11; -fx-text-fill: #d4af37;" text="Administrator" />
+                                </VBox>
+                                <Circle fill="#d4af37" radius="22.0" stroke="WHITE" strokeType="INSIDE" />
+                            </children>
+                        </HBox>
+                    </children>
+                </HBox>
+
+                <HBox spacing="20.0">
+                    <children>
+                        <VBox prefWidth="320.0" styleClass="stat-card" HBox.hgrow="ALWAYS">
+                            <children>
+                                <Label styleClass="stat-label" text="Total Sponsors" />
+                                <Label fx:id="nbTotalSponsors" styleClass="stat-value" text="0" />
+                            </children>
+                        </VBox>
+                        <VBox prefWidth="320.0" styleClass="stat-card" HBox.hgrow="ALWAYS">
+                            <children>
+                                <Label styleClass="stat-label" text="Sponsors Actifs" />
+                                <Label fx:id="nbSponsorsActifs" styleClass="stat-value" text="0" />
+                            </children>
+                        </VBox>
+                        <VBox prefWidth="320.0" styleClass="stat-card" HBox.hgrow="ALWAYS">
+                            <children>
+                                <Label styleClass="stat-label" text="Dons Totaux (DT)" />
+                                <Label fx:id="totalDons" styleClass="stat-value" text="0" />
+                            </children>
+                        </VBox>
+                    </children>
+                </HBox>
+
+                <VBox spacing="20.0" styleClass="table-container" VBox.vgrow="ALWAYS">
+                    <padding><Insets bottom="20.0" left="20.0" right="20.0" top="20.0" /></padding>
+                    <children>
+                        <HBox alignment="CENTER_LEFT" spacing="15.0">
+                            <children>
+                                <Label style="-fx-font-size: 18px; -fx-font-weight: bold; -fx-text-fill: #2c3e50;" text="Liste des partenaires" />
+
+                                <TextField fx:id="tfRecherche" prefWidth="300.0" promptText="Rechercher un sponsor par nom..."
+                                           style="-fx-background-radius: 20; -fx-padding: 8 15; -fx-border-color: #dcdde1; -fx-border-radius: 20;" />
+
+                                <Region HBox.hgrow="ALWAYS" />
+
+                                <HBox spacing="10.0">
+                                    <children>
+                                        <Button onAction="#handleExportPdf" prefHeight="40.0" style="-fx-background-color: #e74c3c; -fx-text-fill: white;" styleClass="action-button-gold" text="📄 Exporter PDF" />
+                                        <Button onAction="#navigateToPacks" prefHeight="40.0" style="-fx-background-color: #34495e; -fx-text-fill: white;" styleClass="action-button-gold" text="Voir les Packs" />
+                                        <Button onAction="#ouvrirFormulaireAjout" prefHeight="40.0" styleClass="action-button-gold" text="+ Nouveau Sponsor" />
+                                    </children>
+                                </HBox>
+                            </children>
+                        </HBox>
+
+                        <HBox alignment="CENTER_LEFT" spacing="12.0">
+                            <children>
+                                <Label style="-fx-font-size: 14px; -fx-font-weight: bold; -fx-text-fill: #7f8c8d;" text="Filtrer par statut :" />
+                                <Button fx:id="btnFiltreAccepte" onAction="#filtrerAcceptes" prefHeight="38.0" text="Accepte" />
+                                <Button fx:id="btnFiltreRefuse" onAction="#filtrerRefuses" prefHeight="38.0" text="Refuse" />
+                                <Button fx:id="btnFiltreEnAttente" onAction="#filtrerEnAttente" prefHeight="38.0" text="En attente" />
+                            </children>
+                        </HBox>
+
+                        <ScrollPane fitToWidth="true" style="-fx-background-color: transparent; -fx-background: transparent;" VBox.vgrow="ALWAYS">
+                            <content>
+                                <GridPane fx:id="cardsContainer" hgap="25.0" style="-fx-padding: 10;" vgap="25.0">
+                                </GridPane>
+                            </content>
+                        </ScrollPane>
+                    </children>
+                </VBox>
+            </children>
+        </VBox>
+    </center>
+</BorderPane>
