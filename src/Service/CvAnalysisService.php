@@ -20,9 +20,6 @@ class CvAnalysisService
         private string $cvAnalyzerScript = ''
     ) {}
 
-    /**
-     * @return array<string, mixed>
-     */
     public function analyzeDemandeJob(DemandeJob $demandeJob): array
     {
         if (!$demandeJob->getCvUrl()) {
@@ -45,8 +42,7 @@ class CvAnalysisService
         $jobDescription = $offre?->getDescription() ?? '';
 
         $extract = $this->extractTextFromPdf($cvPath);
-        $extractText = $extract['text'];
-        $cvText = is_string($extractText) ? trim($extractText) : '';
+        $cvText = trim($extract['text']);
         if ($cvText === '') {
             $tools = $this->detectTools();
             $missing = [];
@@ -91,10 +87,6 @@ class CvAnalysisService
         ]);
     }
 
-    /**
-     * @param iterable<DemandeJob> $demandeJobs
-     * @return array<string, mixed>
-     */
     public function trainCvModel(iterable $demandeJobs): array
     {
         $samples = [];
@@ -243,9 +235,6 @@ class CvAnalysisService
         ];
     }
 
-    /**
-     * @return array<string, mixed>
-     */
     public function getCvModelStats(): array
     {
         $path = $this->getCvModelPath();
@@ -257,17 +246,11 @@ class CvAnalysisService
             'trained' => true,
             'model_path' => $path,
             'model_size' => round(filesize($path) / 1024, 2) . ' KB',
-            'last_trained' => date('d/m/Y H:i', (($mtime = filemtime($path)) !== false) ? $mtime : time()),
+            'last_trained' => date('d/m/Y H:i', filemtime($path)),
         ];
 
         $raw = @file_get_contents($path);
-        $stored = null;
-        if (is_string($raw)) {
-            $unserialized = @unserialize($raw);
-            if ($unserialized !== false || $raw === 'b:0;') {
-                $stored = $unserialized;
-            }
-        }
+        $stored = is_string($raw) ? @unserialize($raw) : null;
         if (is_array($stored)) {
             if (isset($stored['reliability_score'])) {
                 $stats['reliability_score'] = (int) $stored['reliability_score'];
@@ -287,17 +270,6 @@ class CvAnalysisService
     }
 
     // Analyse locale (sans appel API externe)
-    /**
-     * @return array{
-     *   success: bool,
-     *   score: int,
-     *   summary: string,
-     *   recommendation: string,
-     *   strengths: string[],
-     *   weaknesses: string[],
-     *   engine: string
-     * }
-     */
     public function getAiScore(string $cvText, string $jobTitle = 'Developpeur Symfony'): array
     {
         $heuristic = $this->analyzeHeuristically($cvText, $jobTitle, '');
@@ -313,7 +285,6 @@ class CvAnalysisService
         ];
     }
 
-    // @phpstan-ignore-next-line
     private function analyzeWithPythonScript(string $cvPath, string $jobTitle, string $jobDescription): array
     {
         $python = $this->resolvePythonBinary();
@@ -418,9 +389,6 @@ class CvAnalysisService
         return null;
     }
 
-    /**
-     * @return array{text: string, method: string}
-     */
     private function extractTextFromPdf(string $pdfPath): array
     {
         $text = '';
@@ -458,10 +426,7 @@ class CvAnalysisService
             );
             $this->runCommand($cmdRender);
 
-            $images = glob($tmpDir . DIRECTORY_SEPARATOR . 'page-*.png');
-            if (!is_array($images)) {
-                $images = [];
-            }
+            $images = glob($tmpDir . DIRECTORY_SEPARATOR . 'page-*.png') ?: [];
             $chunks = [];
             foreach ($images as $img) {
                 $tessdataArg = $tessdataDir ? ' --tessdata-dir ' . escapeshellarg($tessdataDir) : '';
@@ -514,12 +479,9 @@ class CvAnalysisService
         $chunks[] = $this->extractPdfTextTokens($content);
 
         $joined = trim(implode("\n", array_filter($chunks)));
-        $joined = preg_replace('/\\s+/', ' ', $joined);
-        if (!is_string($joined)) {
-            $joined = '';
-        }
+        $joined = preg_replace('/\\s+/', ' ', $joined ?? '');
 
-        return trim($joined);
+        return trim((string) $joined);
     }
 
     private function decodePdfStream(string $stream): string
@@ -563,12 +525,9 @@ class CvAnalysisService
 
         $clean = [];
         foreach ($parts as $p) {
-            $replaced = str_replace(['\\(', '\\)', '\\n', '\\r', '\\t'], ['(', ')', ' ', ' ', ' '], $p);
-            $t = preg_replace('/\\\\[0-7]{1,3}/', ' ', $replaced);
-            if (!is_string($t)) {
-                $t = '';
-            }
-            $t = trim($t);
+            $t = str_replace(['\\(', '\\)', '\\n', '\\r', '\\t'], ['(', ')', ' ', ' ', ' '], $p);
+            $t = preg_replace('/\\\\[0-7]{1,3}/', ' ', $t ?? '');
+            $t = trim((string) $t);
             if (mb_strlen($t) >= 2) {
                 $clean[] = $t;
             }
@@ -577,21 +536,11 @@ class CvAnalysisService
         return implode(' ', $clean);
     }
 
-    /**
-     * @return array{
-     *   score: int,
-     *   summary: string,
-     *   recommendation: string,
-     *   strengths: string[],
-     *   weaknesses: string[]
-     * }
-     */
     private function analyzeHeuristically(string $cvText, string $jobTitle, string $jobDescription): array
     {
         $text = mb_strtolower($cvText);
         $job = mb_strtolower($jobTitle . ' ' . $jobDescription);
 
-        /** @var string[] $keywords */
         $keywords = [
             'php', 'symfony', 'mysql', 'postgresql', 'sql', 'api', 'rest',
             'javascript', 'typescript', 'react', 'vue', 'html', 'css',
@@ -660,9 +609,6 @@ class CvAnalysisService
         ];
     }
 
-    /**
-     * @return array<string, mixed>
-     */
     private function predictWithTrainedModel(string $cvText, string $jobTitle, string $jobDescription): array
     {
         $modelPath = $this->getCvModelPath();
@@ -674,26 +620,10 @@ class CvAnalysisService
         }
 
         try {
-            $rawModel = @file_get_contents($modelPath);
-            if (!is_string($rawModel) || $rawModel === '') {
-                return [
-                    'success' => false,
-                    'error' => 'Impossible de lire le modele CV.',
-                ];
-            }
-
-            $stored = @unserialize($rawModel);
-            if ($stored === false && $rawModel !== 'b:0;') {
-                return [
-                    'success' => false,
-                    'error' => 'Modele CV invalide ou corrompu.',
-                ];
-            }
-
+            $stored = unserialize(file_get_contents($modelPath));
             $estimator = $stored;
             $threshold = 0.5;
             $reliabilityScore = null;
-            /** @var array<string, float> $validationMetrics */
             $validationMetrics = [];
             $trainSamples = 0;
             $validationSamples = 0;
@@ -731,11 +661,7 @@ class CvAnalysisService
             $features = $this->extractCvFeatures($cvText, $jobTitle, $jobDescription);
             $dataset = new Unlabeled([$features]);
 
-            $probaRows = $estimator->proba($dataset);
-            $proba = [];
-            if (is_array($probaRows) && isset($probaRows[0]) && is_array($probaRows[0])) {
-                $proba = $probaRows[0];
-            }
+            $proba = (array) ($estimator->proba($dataset)[0] ?? []);
             $acceptedProba = (float) ($proba['accepted'] ?? 0.0);
             if ($acceptedProba <= 0.0 && isset($proba[1])) {
                 $acceptedProba = (float) $proba[1];
@@ -822,9 +748,6 @@ class CvAnalysisService
         }
     }
 
-    /**
-     * @return float[]
-     */
     private function extractCvFeatures(string $cvText, string $jobTitle, string $jobDescription): array
     {
         $text = mb_strtolower($cvText);
@@ -832,8 +755,8 @@ class CvAnalysisService
 
         preg_match_all('/\b[\p{L}\p{N}\+\#\.\-_]{2,}\b/u', $text, $cvMatches);
         preg_match_all('/\b[\p{L}\p{N}\+\#\.\-_]{2,}\b/u', $job, $jobMatches);
-        $cvTokens = $cvMatches[0];
-        $jobTokens = $jobMatches[0];
+        $cvTokens = $cvMatches[0] ?? [];
+        $jobTokens = $jobMatches[0] ?? [];
 
         $cvFreq = [];
         foreach ($cvTokens as $token) {
@@ -849,7 +772,6 @@ class CvAnalysisService
         $overlap = array_intersect_key($cvSet, $jobSet);
         $coverage = count($jobSet) > 0 ? (count($overlap) / count($jobSet)) : 0.0;
 
-        /** @var string[] $keywords */
         $keywords = [
             'php', 'symfony', 'mysql', 'postgresql', 'sql', 'api', 'rest',
             'javascript', 'typescript', 'react', 'vue', 'html', 'css',
@@ -904,16 +826,6 @@ class CvAnalysisService
         return $this->projectDir . '/var/models/cv_analysis_ml.model';
     }
 
-    /**
-     * @param array<int, mixed> $samples
-     * @param string[] $labels
-     * @return array{
-     *   0: array<int, mixed>,
-     *   1: string[],
-     *   2: array<int, mixed>,
-     *   3: string[]
-     * }
-     */
     private function stratifiedSplit(array $samples, array $labels, float $validationRatio): array
     {
         $byClass = [];
@@ -953,11 +865,6 @@ class CvAnalysisService
         return [$trainSamples, $trainLabels, $validSamples, $validLabels];
     }
 
-    /**
-     * @param array<int, mixed> $samples
-     * @param string[] $labels
-     * @return array{0: array<int, mixed>, 1: string[]}
-     */
     private function rebalanceSamples(array $samples, array $labels): array
     {
         $byClass = [];
@@ -988,10 +895,6 @@ class CvAnalysisService
         return [$balancedSamples, $balancedLabels];
     }
 
-    /**
-     * @param array<int, array<string|int, float|int>> $validationProbas
-     * @param string[] $trueLabels
-     */
     private function findBestThreshold(array $validationProbas, array $trueLabels): float
     {
         $bestThreshold = 0.5;
@@ -1009,10 +912,6 @@ class CvAnalysisService
         return $bestThreshold;
     }
 
-    /**
-     * @param array<int, array<string|int, float|int>> $probas
-     * @return string[]
-     */
     private function predictFromProba(array $probas, float $threshold): array
     {
         $predictions = [];
@@ -1024,11 +923,6 @@ class CvAnalysisService
         return $predictions;
     }
 
-    /**
-     * @param string[] $yTrue
-     * @param string[] $yPred
-     * @return array<string, float>
-     */
     private function computeBinaryMetrics(array $yTrue, array $yPred): array
     {
         $tp = 0;
@@ -1071,16 +965,6 @@ class CvAnalysisService
         ];
     }
 
-    /**
-     * @return array{
-     *   languages_detected: string[],
-     *   education_signals: string[],
-     *   experience_years_detected: int,
-     *   experience_mentions: string[],
-     *   matched_job_keywords: string[],
-     *   cv_fingerprint: string
-     * }
-     */
     private function extractCvSignals(string $cvText, string $jobTitle, string $jobDescription): array
     {
         $text = mb_strtolower($cvText);
@@ -1088,16 +972,14 @@ class CvAnalysisService
 
         preg_match_all('/\b[\p{L}\p{N}\+\#\.\-_]{2,}\b/u', $text, $cvMatches);
         preg_match_all('/\b[\p{L}\p{N}\+\#\.\-_]{2,}\b/u', $job, $jobMatches);
-        $cvTokens = $cvMatches[0];
-        $jobTokens = $jobMatches[0];
+        $cvTokens = $cvMatches[0] ?? [];
+        $jobTokens = $jobMatches[0] ?? [];
         $cvSet = array_fill_keys($cvTokens, true);
         $jobSet = array_fill_keys($jobTokens, true);
         $overlap = array_keys(array_intersect_key($cvSet, $jobSet));
         sort($overlap);
 
-        /** @var string[] $languagesCatalog */
         $languagesCatalog = ['francais', 'français', 'anglais', 'english', 'arabe', 'arabic', 'allemand', 'german', 'espagnol', 'spanish'];
-        /** @var string[] $educationCatalog */
         $educationCatalog = ['licence', 'master', 'ingenieur', 'bachelor', 'doctorat', 'phd', 'universite', 'ecole', 'formation'];
 
         $languagesDetected = [];
@@ -1140,9 +1022,6 @@ class CvAnalysisService
         return $this->findCommandPath($command) !== null;
     }
 
-    /**
-     * @return array{pdftotext: bool, pdftoppm: bool, tesseract: bool}
-     */
     private function detectTools(): array
     {
         return [
@@ -1152,9 +1031,6 @@ class CvAnalysisService
         ];
     }
 
-    /**
-     * @return array{pdftotext: ?string, pdftoppm: ?string, tesseract: ?string}
-     */
     private function detectToolPaths(): array
     {
         return [
@@ -1173,8 +1049,7 @@ class CvAnalysisService
 
         $result = $this->runCommand($check);
         if (is_string($result)) {
-            $firstLine = strtok($result, PHP_EOL);
-            $line = is_string($firstLine) ? trim($firstLine) : '';
+            $line = trim(strtok($result, PHP_EOL));
             if ($line !== '' && is_file($line)) {
                 return $line;
             }
@@ -1211,9 +1086,6 @@ class CvAnalysisService
         return is_string($output) ? $output : null;
     }
 
-    /**
-     * @return array<string, mixed>|null
-     */
     private function extractJsonObject(string $text): ?array
     {
         $trim = trim($text);

@@ -10,6 +10,7 @@ use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity(repositoryClass: SponsorRepository::class)]
+#[ORM\Table(name: 'sponsor')]
 class Sponsor
 {
     #[ORM\Id]
@@ -64,19 +65,16 @@ class Sponsor
     #[Assert\NotNull(message: "La date de création est requise.")]
     private ?\DateTimeImmutable $date_creation = null;
 
-    #[ORM\Column(length: 50)]
-    private ?string $statut = null;
+    #[ORM\Column(name: 'status', length: 50)]
+    private ?string $status = 'en attente';
 
-    /**
-     * @var Collection<int, Don>
-     */
-    #[ORM\OneToMany(targetEntity: Don::class, mappedBy: 'sponsor')]
-    private Collection $dons;
+    #[ORM\ManyToOne(targetEntity: Pack::class)]
+    #[ORM\JoinColumn(name: 'pack_id', referencedColumnName: 'id', nullable: true, onDelete: 'SET NULL')]
+    private ?Pack $pack = null;
 
-    public function __construct()
-    {
-        $this->dons = new ArrayCollection();
-    }
+    #[ORM\ManyToOne(targetEntity: User::class)]
+    #[ORM\JoinColumn(name: 'user_id', referencedColumnName: 'id', nullable: true)]
+    private ?User $user = null;
 
     public function getId(): ?int
     {
@@ -191,44 +189,14 @@ class Sponsor
         return $this;
     }
 
-    public function getStatut(): ?string
+    public function getStatus(): ?string
     {
-        return $this->statut;
+        return $this->status;
     }
 
-    public function setStatut(string $statut): static
+    public function setStatus(string $status): static
     {
-        $this->statut = $statut;
-
-        return $this;
-    }
-
-    /**
-     * @return Collection<int, Don>
-     */
-    public function getDons(): Collection
-    {
-        return $this->dons;
-    }
-
-    public function addDon(Don $don): static
-    {
-        if (!$this->dons->contains($don)) {
-            $this->dons->add($don);
-            $don->setSponsor($this);
-        }
-
-        return $this;
-    }
-
-    public function removeDon(Don $don): static
-    {
-        if ($this->dons->removeElement($don)) {
-            // set the owning side to null (unless already changed)
-            if ($don->getSponsor() === $this) {
-                $don->setSponsor(null);
-            }
-        }
+        $this->status = $status;
 
         return $this;
     }
@@ -236,5 +204,32 @@ class Sponsor
     public function __toString(): string
     {
         return $this->nom ?? '';
+    }
+
+    public function getPack(): ?Pack
+    {
+        return $this->pack;
+    }
+
+    public function setPack(?Pack $pack): static
+    {
+        $this->pack = $pack;
+        return $this;
+    }
+
+    public function getUser(): ?User
+    {
+        return $this->user;
+    }
+
+    public function setUser(?User $user): static
+    {
+        $this->user = $user;
+        return $this;
+    }
+
+    public function getDons(): array
+    {
+        return [];
     }
 }

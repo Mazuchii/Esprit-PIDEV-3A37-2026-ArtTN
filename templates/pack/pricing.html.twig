@@ -1,145 +1,188 @@
 {% extends 'base_evenement.html.twig' %}
 
-{% block title %}Packs de sponsoring{% endblock %}
+{% block title %}Packs de sponsoring - {{ evenement.titre }}{% endblock %}
 
 {% block body %}
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-
-    <div class="glass-section-card pricing-shell">
-        <div class="pricing-header text-center">
-            <h1 class="category-section-title pricing-title">Soutenir l'evenement</h1>
-            <p class="pricing-subtitle">
-                {{ evenement.titre }} - {{ evenement.dateEvenement ? evenement.dateEvenement|date('d/m/Y') : '' }}
-            </p>
-            <p class="pricing-lead">Choisissez un pack de sponsoring ou passez en don libre.</p>
+<main class="event-pack-page">
+    <header class="event-pack-header">
+        <div>
+            <h1>Packs de {{ evenement.titre }}</h1>
+            <p>Seuls les packs lies a cet evenement sont affiches.</p>
         </div>
+        <a href="{{ path('app_evenement_front') }}" class="event-pack-back">Retour</a>
+    </header>
 
-        <div class="row g-4 justify-content-center">
+    {% if packs is empty %}
+        <section class="event-pack-empty">
+            Aucun pack disponible pour cet evenement.
+        </section>
+    {% else %}
+        <section class="event-pack-grid" aria-label="Packs de sponsoring">
             {% for pack in packs %}
-                <div class="col-12 col-md-6 col-lg-4">
-                    <article class="card pricing-card h-100 {{ pack.nom|lower }}">
-                        <div class="card-body d-flex flex-column">
-                            <span class="tier-label">{{ pack.nom }}</span>
-                            <h2 class="price mt-2">{{ pack.montant|number_format(0, '.', ' ') }} <small>TND</small></h2>
-                            <div class="benefits mt-3 mb-4">{{ pack.avantages|nl2br }}</div>
-                            <a
-                                href="{{ path('app_sponsor_new', {'evenement': evenement.id, 'pack': pack.id}) }}"
-                                class="btn btn-pack mt-auto"
-                            >
-                                Choisir ce Pack
-                            </a>
-                        </div>
-                    </article>
-                </div>
-            {% else %}
-                <div class="col-12">
-                    <div class="alert alert-light text-center">Aucun pack disponible pour le moment.</div>
-                </div>
+                <a href="{{ path('app_sponsor_new', {'evenement': evenement.id, 'pack': pack.id}) }}" class="event-pack-card">
+                    <h2>{{ pack.nom }}</h2>
+                    <strong>{{ pack.montant|number_format(1, '.', ' ') }} DT</strong>
+                    <p>{{ pack.avantages|nl2br }}</p>
+                    <span>Cliquer pour sponsoriser ce pack</span>
+                </a>
             {% endfor %}
-        </div>
+        </section>
+    {% endif %}
+</main>
 
-        <div class="text-center mt-4">
-            <a href="{{ path('app_sponsor_new', {'evenement': evenement.id, 'libre': '1'}) }}" class="btn btn-free-donation">
-                Faire un don libre
-            </a>
-        </div>
-    </div>
+<style>
+    body {
+        background: #f6f2ec !important;
+        background-image: none !important;
+    }
 
-    <style>
-        .pricing-shell {
-            background: linear-gradient(135deg, rgba(255, 255, 255, 0.72), rgba(255, 255, 255, 0.54));
-            border: 1px solid rgba(255, 255, 255, 0.45);
+    body::before,
+    body::after {
+        display: none !important;
+    }
+
+    body > .page-container {
+        max-width: none !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        background: transparent !important;
+    }
+
+    .event-pack-page {
+        width: min(1000px, calc(100vw - 36px));
+        min-height: 720px;
+        margin: 28px auto 46px;
+        padding: 30px;
+        border: 1px solid #c5ccd8;
+        border-radius: 8px;
+        background: #f5f8f8;
+        box-shadow: 0 22px 48px rgba(15, 23, 42, 0.28);
+        color: #21364d;
+        box-sizing: border-box;
+    }
+
+    .event-pack-header {
+        display: flex;
+        align-items: start;
+        justify-content: space-between;
+        gap: 22px;
+        padding-bottom: 20px;
+        border-bottom: 1px solid #d8dee8;
+    }
+
+    .event-pack-header h1 {
+        margin: 0;
+        color: #21364d;
+        font-size: 1.75rem;
+        line-height: 1.15;
+        font-weight: 900;
+    }
+
+    .event-pack-header p {
+        margin: 4px 0 0;
+        color: #7c8b9b;
+        font-size: 0.86rem;
+    }
+
+    .event-pack-back {
+        color: #b4bdc9;
+        font-size: 0.82rem;
+        font-weight: 900;
+        text-decoration: none;
+    }
+
+    .event-pack-grid {
+        width: min(640px, 100%);
+        margin: 44px auto 0;
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 30px;
+    }
+
+    .event-pack-card {
+        min-height: 345px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 24px 26px;
+        border: 1px solid #f1e4bf;
+        border-radius: 14px;
+        background: #ffffff;
+        color: #21364d;
+        text-align: center;
+        text-decoration: none;
+        box-shadow: 0 8px 18px rgba(15, 23, 42, 0.14);
+        box-sizing: border-box;
+        transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .event-pack-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 14px 28px rgba(15, 23, 42, 0.18);
+    }
+
+    .event-pack-card h2 {
+        max-width: 100%;
+        margin: 0 0 16px;
+        color: #d5a824;
+        font-size: 1.15rem;
+        line-height: 1.25;
+        font-weight: 900;
+        text-transform: uppercase;
+        overflow-wrap: anywhere;
+    }
+
+    .event-pack-card strong {
+        display: block;
+        margin-bottom: 18px;
+        color: #1c2d44;
+        font-size: 1.55rem;
+        line-height: 1;
+        font-weight: 900;
+    }
+
+    .event-pack-card p {
+        margin: 0 0 20px;
+        color: #8896a6;
+        font-size: 0.79rem;
+        line-height: 1.28;
+    }
+
+    .event-pack-card span {
+        margin-top: auto;
+        color: #1c2d44;
+        font-size: 0.78rem;
+        font-weight: 900;
+    }
+
+    .event-pack-empty {
+        margin: 54px auto 0;
+        width: min(520px, 100%);
+        padding: 20px;
+        border: 1px solid #e6d49b;
+        border-radius: 8px;
+        background: #fffaf0;
+        color: #8a6110;
+        text-align: center;
+        font-weight: 800;
+    }
+
+    @media (max-width: 720px) {
+        .event-pack-page {
+            width: calc(100vw - 24px);
+            margin-top: 16px;
+            padding: 22px 16px;
         }
 
-        .pricing-header {
-            margin-bottom: 30px;
+        .event-pack-header {
+            flex-direction: column;
         }
 
-        .pricing-title {
-            border-left: none;
-            margin-bottom: 8px;
+        .event-pack-grid {
+            grid-template-columns: 1fr;
+            margin-top: 28px;
         }
-
-        .pricing-subtitle {
-            color: var(--marron);
-            font-weight: 700;
-            margin-bottom: 6px;
-        }
-
-        .pricing-lead {
-            color: rgba(79, 46, 20, 0.85);
-            margin-bottom: 0;
-        }
-
-        .pricing-card {
-            border: 1px solid rgba(255, 255, 255, 0.4);
-            border-radius: 18px;
-            background: rgba(255, 255, 255, 0.35);
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
-            box-shadow: 0 12px 30px rgba(58, 35, 20, 0.15);
-            transition: transform 0.25s ease, box-shadow 0.25s ease;
-        }
-
-        .pricing-card:hover {
-            transform: translateY(-8px);
-            box-shadow: 0 18px 34px rgba(58, 35, 20, 0.22);
-        }
-
-        .tier-label {
-            display: inline-block;
-            font-weight: 700;
-            letter-spacing: 0.08em;
-            text-transform: uppercase;
-            color: var(--marron);
-        }
-
-        .price {
-            color: var(--marron);
-            font-family: 'Playfair Display', serif;
-            font-size: 2.2rem;
-            margin: 0;
-        }
-
-        .price small {
-            font-size: 1rem;
-            font-family: 'Poppins', sans-serif;
-        }
-
-        .benefits {
-            color: #3d2513;
-            line-height: 1.6;
-            min-height: 110px;
-        }
-
-        .btn-pack {
-            background: linear-gradient(135deg, var(--marron), #7a4a26);
-            color: #fff;
-            border: none;
-            border-radius: 999px;
-            padding: 0.7rem 1.2rem;
-            font-weight: 700;
-        }
-
-        .btn-pack:hover {
-            background: linear-gradient(135deg, #7a4a26, var(--marron));
-            color: #fff;
-        }
-
-        .btn-free-donation {
-            background: #ffffff;
-            color: var(--marron);
-            border: 2px solid var(--marron);
-            border-radius: 999px;
-            padding: 0.75rem 1.5rem;
-            font-weight: 700;
-        }
-
-        .btn-free-donation:hover {
-            background: var(--marron);
-            color: #fff;
-        }
-    </style>
+    }
+</style>
 {% endblock %}
-
-

@@ -18,7 +18,6 @@ class EvenementRepository extends ServiceEntityRepository
 
     /**
      * Recherche les evenements par mot-cle (titre, description, lieu ou categorie)
-     * @return Evenement[]
      */
     public function findBySearch(string $value): array
     {
@@ -28,22 +27,16 @@ class EvenementRepository extends ServiceEntityRepository
             ->orWhere('e.lieu LIKE :val')
             ->orWhere('e.categorie LIKE :val')
             ->setParameter('val', '%' . $value . '%')
-            ->orderBy('e.date', 'ASC')
+            ->orderBy('e.dateEvenement', 'ASC')
             ->getQuery()
             ->getResult();
     }
 
     /**
      * Recupere toutes les categories distinctes
-     * @return string[]
      */
     public function findAllCategories(): array
     {
-        $results = $this->createQueryBuilder('e')
-            ->select('DISTINCT e.categorie')
-            ->getQuery()
-            ->getScalarResult();
-
-        return array_column($results, 'categorie');
+        return Evenement::CATEGORIES;
     }
 }

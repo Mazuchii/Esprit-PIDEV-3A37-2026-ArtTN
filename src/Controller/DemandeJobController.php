@@ -3,7 +3,6 @@
 namespace App\Controller;
 
 use App\Entity\DemandeJob;
-use App\Entity\User;
 use App\Form\DemandeJobType;
 use App\Repository\DemandeJobRepository;
 use Doctrine\ORM\EntityManagerInterface;
@@ -61,7 +60,7 @@ final class DemandeJobController extends AbstractController
                ->setParameter('searchId', $searchId);
         }
 
-        $qb->orderBy('d.' . (string) $sort, (string) $direction);
+        $qb->orderBy('d.' . $sort, $direction);
 
         $demandes = $qb->getQuery()->getResult();
 
@@ -96,7 +95,31 @@ final class DemandeJobController extends AbstractController
         // Retourne le fichier PDF au navigateur
         return new Response($dompdf->output(), 200, [
             'Content-Type' => 'application/pdf',
-            'Content-Disposition' => 'attachment; filename="liste_candidatures_art_db.pdf"'
+            'Content-Disposition' => 'attachment; filename="liste_candidatures_esprit_museum.pdf"'
+        ]);
+    }
+
+    #[Route('/export/csv', name: 'app_demande_job_export_csv', methods: ['GET'])]
+    #[IsGranted('ROLE_ADMIN')]
+    public function exportCsv(DemandeJobRepository $repository): Response
+    {
+        $rows = ["ID;Candidat;Offre;Statut;Score IA;CV\n"];
+
+        foreach ($repository->findAll() as $demande) {
+            $rows[] = sprintf(
+                "%s;%s;%s;%s;%s;%s\n",
+                $demande->getId(),
+                str_replace(';', ',', (string) $demande->getCandidatId()),
+                str_replace(';', ',', (string) ($demande->getOffre()?->getTitre() ?? 'Sans offre')),
+                str_replace(';', ',', (string) ($demande->getStatus() ?? 'pending')),
+                $demande->getMatchingScore() ?? '',
+                $demande->getCvUrl() ? 'CV disponible' : 'Aucun CV'
+            );
+        }
+
+        return new Response("\xEF\xBB\xBF" . implode('', $rows), Response::HTTP_OK, [
+            'Content-Type' => 'text/csv; charset=UTF-8',
+            'Content-Disposition' => 'attachment; filename="candidatures.csv"',
         ]);
     }
 
@@ -104,7 +127,7 @@ final class DemandeJobController extends AbstractController
     public function new(Request $request, EntityManagerInterface $entityManager, SluggerInterface $slugger, OfferJobRepository $offerRepository, DemandeJobRepository $demandeJobRepository): Response
     {
         $user = $this->getUser();
-        if (!$user instanceof User) {
+        if (!$user) {
             return $this->redirectToRoute('app_login');
         }
         
@@ -114,6 +137,8 @@ final class DemandeJobController extends AbstractController
         
         // If offre_id is provided, set it on the new candidature
         $offreId = $request->query->get('offre_id');
+        $isFrontApply = $offreId && !$this->isGranted('ROLE_ADMIN');
+        $frontOffers = $isFrontApply ? $offerRepository->findBy([], ['id' => 'DESC']) : [];
         if ($offreId) {
             $offre = $offerRepository->find($offreId);
             if ($offre) {
@@ -125,7 +150,7 @@ final class DemandeJobController extends AbstractController
                 
                 if ($existingApplication) {
                     $this->addFlash('error', 'Vous avez deja postule a cette offre d\'emploi.');
-                    return $this->redirectToRoute('app_offer_job_show', ['id' => $offreId], Response::HTTP_SEE_OTHER);
+                    return $this->redirectToRoute('app_offer_job_index', [], Response::HTTP_SEE_OTHER);
                 }
                 
                 $demandeJob->setOffre($offre);
@@ -147,6 +172,8 @@ final class DemandeJobController extends AbstractController
                         return $this->render('demande_job/new.html.twig', [
                             'demande_job' => $demandeJob,
                             'form' => $form,
+                            'is_front_apply' => $isFrontApply,
+                            'front_offers' => $frontOffers,
                         ]);
                     }
 
@@ -154,11 +181,9 @@ final class DemandeJobController extends AbstractController
                     $safeFilename = $slugger->slug($originalFilename);
                     $uniqueId = bin2hex(random_bytes(8)); // More reliable than uniqid()
                     $newFilename = $safeFilename.'-'.$uniqueId.'.pdf';
-                    $projectDirValue = $this->getParameter('kernel.project_dir');
-                    $projectDir = is_scalar($projectDirValue) ? (string) $projectDirValue : '';
 
                     $cvFile->move(
-                        $projectDir . '/public/uploads/cv',
+                        $this->getParameter('kernel.project_dir') . '/public/uploads/cv',
                         $newFilename
                     );
                     $demandeJob->setCvUrl($newFilename);
@@ -167,6 +192,8 @@ final class DemandeJobController extends AbstractController
                     return $this->render('demande_job/new.html.twig', [
                         'demande_job' => $demandeJob,
                         'form' => $form,
+                        'is_front_apply' => $isFrontApply,
+                        'front_offers' => $frontOffers,
                     ]);
                 }
             }
@@ -190,21 +217,18 @@ final class DemandeJobController extends AbstractController
             }
 
             $this->addFlash('success', 'Votre candidature a ete envoyee avec succes!');
-            $offre = $demandeJob->getOffre();
-            if ($offre === null) {
-                $this->addFlash('error', 'Le poste vise est obligatoire.');
-                return $this->render('demande_job/new.html.twig', [
-                    'demande_job' => $demandeJob,
-                    'form' => $form,
-                ]);
+            if ($request->request->getBoolean('return_dashboard')) {
+                return $this->redirectToRoute('app_dashboard', ['section' => 'candidatures'], Response::HTTP_SEE_OTHER);
             }
 
-            return $this->redirectToRoute('app_offer_job_show', ['id' => $offre->getId()], Response::HTTP_SEE_OTHER);
+            return $this->redirectToRoute('app_user_candidatures', [], Response::HTTP_SEE_OTHER);
         }
 
         return $this->render('demande_job/new.html.twig', [
             'demande_job' => $demandeJob,
             'form' => $form,
+            'is_front_apply' => $isFrontApply,
+            'front_offers' => $frontOffers,
         ]);
     }
 
@@ -212,12 +236,9 @@ final class DemandeJobController extends AbstractController
     public function show(DemandeJob $demandeJob): Response
     {
         $user = $this->getUser();
-        if (!$user instanceof User) {
-            throw $this->createAccessDeniedException('Vous n\'avez pas acces a cette candidature.');
-        }
-        $isAdmin = in_array('ROLE_ADMIN', $user->getRoles(), true);
+        $isAdmin = $user && in_array('ROLE_ADMIN', $user->getRoles());
         
-        if (!$isAdmin && (string) ($user->getId() ?? '') !== $demandeJob->getCandidatId()) {
+        if (!$user || (!$isAdmin && (string)($user->getId() ?? '') !== $demandeJob->getCandidatId())) {
             throw $this->createAccessDeniedException('Vous n\'avez pas acces a cette candidature.');
         }
         
@@ -230,12 +251,9 @@ final class DemandeJobController extends AbstractController
     public function edit(Request $request, DemandeJob $demandeJob, EntityManagerInterface $entityManager, SluggerInterface $slugger): Response
     {
         $user = $this->getUser();
-        if (!$user instanceof User) {
-            throw $this->createAccessDeniedException('Vous n\'avez pas acces a cette candidature.');
-        }
-        $isAdmin = in_array('ROLE_ADMIN', $user->getRoles(), true);
+        $isAdmin = $user && in_array('ROLE_ADMIN', $user->getRoles());
 
-        if (!$isAdmin && (string) ($user->getId() ?? '') !== $demandeJob->getCandidatId()) {
+        if (!$user || (!$isAdmin && (string)($user->getId() ?? '') !== $demandeJob->getCandidatId())) {
             throw $this->createAccessDeniedException('Vous n\'avez pas acces a cette candidature.');
         }
 
@@ -287,11 +305,9 @@ final class DemandeJobController extends AbstractController
                     $safeFilename = $slugger->slug($originalFilename);
                     $uniqueId = bin2hex(random_bytes(8));
                     $newFilename = $safeFilename . '-' . $uniqueId . '.pdf';
-                    $projectDirValue = $this->getParameter('kernel.project_dir');
-                    $projectDir = is_scalar($projectDirValue) ? (string) $projectDirValue : '';
 
                     $cvFile->move(
-                        $projectDir . '/public/uploads/cv',
+                        $this->getParameter('kernel.project_dir') . '/public/uploads/cv',
                         $newFilename
                     );
 
@@ -308,11 +324,9 @@ final class DemandeJobController extends AbstractController
             $lettre = trim((string) $demandeJob->getLettreMotivation());
             $cv = trim((string) $demandeJob->getCvUrl());
             $hasCv = $cv !== '' || $existingCvUrl !== '';
-            /** @var \App\Entity\OfferJob|null $offerJob */
-            $offerJob = $demandeJob->getOffre();
 
-            if ($offerJob === null || $lettre === '' || !$hasCv) {
-                if ($offerJob === null) {
+            if ($demandeJob->getOffre() === null || $lettre === '' || !$hasCv) {
+                if ($demandeJob->getOffre() === null) {
                     $this->addFlash('error', 'Le poste vise est obligatoire.');
                 }
                 if ($lettre === '') {
@@ -345,8 +359,11 @@ final class DemandeJobController extends AbstractController
                 }
             }
             $this->addFlash('success', 'Votre candidature a ete mise a jour avec succes!');
+            if ($request->request->getBoolean('return_dashboard')) {
+                return $this->redirectToRoute('app_dashboard', ['section' => 'candidatures'], Response::HTTP_SEE_OTHER);
+            }
 
-            return $this->redirectToRoute('app_offer_job_show', ['id' => $offerJob->getId()], Response::HTTP_SEE_OTHER);
+            return $this->redirectToRoute('app_offer_job_show', ['id' => $demandeJob->getOffre()->getId()], Response::HTTP_SEE_OTHER);
         }
 
         return $this->render('demande_job/edit.html.twig', [
@@ -361,9 +378,7 @@ final class DemandeJobController extends AbstractController
             throw new NotFoundHttpException('Aucun CV n\'a ete fourni pour cette candidature.');
         }
 
-        $projectDirValue = $this->getParameter('kernel.project_dir');
-        $projectDir = is_scalar($projectDirValue) ? (string) $projectDirValue : '';
-        $cvPath = $projectDir . '/public/uploads/cv/' . (string) $demandeJob->getCvUrl();
+        $cvPath = $this->getParameter('kernel.project_dir') . '/public/uploads/cv/' . $demandeJob->getCvUrl();
         
         if (!file_exists($cvPath)) {
             throw new NotFoundHttpException('Le fichier CV n\'existe pas.');
@@ -386,7 +401,7 @@ final class DemandeJobController extends AbstractController
             $entityManager->flush();
         }
 
-        return $this->redirectToRoute('app_demande_job_index', [], Response::HTTP_SEE_OTHER);
+        return $this->redirectToRoute('app_dashboard', ['section' => 'candidatures'], Response::HTTP_SEE_OTHER);
     }
 
     #[Route('/{id}/accept', name: 'app_demande_job_accept', methods: ['POST'])]
@@ -425,6 +440,7 @@ final class DemandeJobController extends AbstractController
         $analysis = $this->aiModelService->analyzeAndStore($demandeJob);
         if (!($analysis['success'] ?? false)) {
             $this->addFlash('error', 'Echec du recalcul IA: ' . (string) ($analysis['error'] ?? 'Erreur inconnue.'));
+            return $this->redirectToRoute('app_dashboard', ['section' => 'candidatures'], Response::HTTP_SEE_OTHER);
         } elseif (($analysis['auto_declined'] ?? false) === true) {
             $this->addFlash(
                 'error',
@@ -438,7 +454,10 @@ final class DemandeJobController extends AbstractController
             $this->addFlash('success', 'Score IA mis a jour: ' . (string) ($analysis['score'] ?? 0) . '/100.');
         }
 
-        return $this->redirectToRoute('app_dashboard', ['section' => 'candidatures'], Response::HTTP_SEE_OTHER);
+        return $this->render('demande_job/score_report.html.twig', [
+            'demande_job' => $demandeJob,
+            'analysis' => $analysis,
+        ]);
     }
 
 }

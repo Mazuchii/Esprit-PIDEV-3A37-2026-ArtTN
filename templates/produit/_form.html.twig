@@ -1,4 +1,4 @@
-{{ form_start(form, {'attr': {'class': 'modern-form'}}) }}
+﻿{{ form_start(form, {'attr': {'class': 'modern-form'}}) }}
     <div class="form-group">
         <label for="{{ form.nom.vars.id }}" class="form-label">
             <i class="fas fa-tag"></i> {{ form_label(form.nom) }}
@@ -14,18 +14,41 @@
         {{ form_errors(form.prix) }}
     </div>
     <div class="form-group">
+        <label for="{{ form.stock.vars.id }}" class="form-label">
+            <i class="fas fa-boxes"></i> {{ form_label(form.stock) }}
+        </label>
+        {{ form_widget(form.stock, {'attr': {'class': 'form-control', 'placeholder': 'Stock disponible'}}) }}
+        {{ form_errors(form.stock) }}
+    </div>
+    <div class="form-group">
+        <label for="{{ form.category.vars.id }}" class="form-label">
+            <i class="fas fa-tags"></i> {{ form_label(form.category) }}
+        </label>
+        {{ form_widget(form.category, {'attr': {'class': 'form-control'}}) }}
+        {{ form_errors(form.category) }}
+    </div>
+    <div class="form-group">
         <label for="{{ form.description.vars.id }}" class="form-label">
             <i class="fas fa-align-left"></i> {{ form_label(form.description) }}
         </label>
-        {{ form_widget(form.description, {'attr': {'class': 'form-control', 'rows': 3, 'placeholder': 'Description détaillée du produit'}}) }}
+        {{ form_widget(form.description, {'attr': {'class': 'form-control', 'rows': 3, 'placeholder': 'Description dأ©taillأ©e du produit'}}) }}
         {{ form_errors(form.description) }}
     </div>
     <div class="form-group">
         <label for="{{ form.image.vars.id }}" class="form-label">
             <i class="fas fa-image"></i> {{ form_label(form.image) }}
         </label>
-        {{ form_widget(form.image, {'attr': {'class': 'form-control'}}) }}
+        {{ form_widget(form.image, {'attr': {'class': 'form-control', 'placeholder': 'https://exemple.com/image.jpg'}}) }}
         {{ form_errors(form.image) }}
     </div>
-    <button class="btn-primary">{{ button_label|default('Créer le Produit') }}</button>
+    <div class="form-group">
+        <label for="{{ form.isAvailable.vars.id }}" class="form-label">
+            <i class="fas fa-check-circle"></i> Disponibilite
+        </label>
+        <div style="display: inline-flex; align-items: center; width: fit-content;">
+            {{ form_widget(form.isAvailable, {'label': false, 'attr': {'style': 'width: 18px; height: 18px; margin: 0; accent-color: var(--marron);'}}) }}
+        </div>
+        {{ form_errors(form.isAvailable) }}
+    </div>
+    <button class="btn-primary">{{ button_label|default('Créer le produit') }}</button>
 {{ form_end(form) }}

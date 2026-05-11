@@ -1,0 +1,50 @@
+{{ form_start(form, {
+    'attr': {
+        'enctype': 'multipart/form-data',
+        'novalidate': 'novalidate',
+        'class': 'candidate-modal-form'
+    }
+}) }}
+    {% if return_dashboard|default(false) %}
+        <input type="hidden" name="return_dashboard" value="1">
+    {% endif %}
+
+    <div class="modal-field">
+        {{ form_label(form.offre, "Selectionner l'Offre") }}
+        {{ form_widget(form.offre, {'attr': {'class': 'modal-select'}}) }}
+        <div class="modal-error">{{ form_errors(form.offre) }}</div>
+    </div>
+
+    <div class="modal-field">
+        {{ form_label(form.cv_url, 'Curriculum Vitae (PDF)') }}
+        <div class="modal-file-row">
+            <span class="modal-file-name" data-file-name>
+                {% if form.vars.data is not null and form.vars.data.cvUrl %}
+                    {{ form.vars.data.cvUrl }}
+                {% else %}
+                    Aucun fichier selectionne
+                {% endif %}
+            </span>
+            <label class="modal-file-button">
+                Parcourir...
+                {{ form_widget(form.cv_url, {'attr': {'class': 'modal-file-input', 'data-file-input': '1'}}) }}
+            </label>
+        </div>
+        <div class="modal-error">{{ form_errors(form.cv_url) }}</div>
+    </div>
+
+    <div class="modal-field">
+        {{ form_label(form.lettre_motivation, 'Lettre de Motivation') }}
+        {{ form_widget(form.lettre_motivation, {'attr': {'class': 'modal-textarea', 'placeholder': 'Pourquoi postulez-vous ?'}}) }}
+        <div class="modal-error">{{ form_errors(form.lettre_motivation) }}</div>
+    </div>
+
+    <div class="candidate-modal-actions">
+        <a href="{{ cancel_url|default(path('app_dashboard', {'section': 'candidatures'})) }}" class="candidate-modal-btn light">Annuler</a>
+        <button type="submit" class="candidate-modal-btn gold">{{ button_label|default('Enregistrer') }}</button>
+    </div>
+
+    <div style="display:none">
+        {{ form_widget(form.candidat_id) }}
+    </div>
+{{ form_end(form) }}

@@ -12,6 +12,7 @@ use Symfony\Component\Security\Core\User\UserInterface;
 use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity(repositoryClass: UserRepository::class)]
+#[ORM\Table(name: 'users')]
 #[ORM\UniqueConstraint(name: 'UNIQ_IDENTIFIER_EMAIL', fields: ['email'])]
 class User implements UserInterface, PasswordAuthenticatedUserInterface
 {
@@ -20,53 +21,72 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\Column]
     private ?int $id = null;
 
-    #[ORM\Column(length: 180)]
+    #[ORM\Column(length: 100)]
     #[Assert\NotBlank(message: "L'email est obligatoire.")]
     #[Assert\Email(message: "L'email '{{ value }}' n'est pas valide.")]
-    #[Assert\Length(max: 180, maxMessage: "L'email ne peut pas dépasser {{ limit }} caractères.")]
-    private string $email; // Plus de ? (non-nullable)
+    #[Assert\Length(max: 100, maxMessage: "L'email ne peut pas dépasser {{ limit }} caractères.")]
+    private ?string $email = null;
 
     /**
      * @var string The hashed password
      */
-    #[ORM\Column]
-    private string $password; // Plus de ? (non-nullable)
+    #[ORM\Column(length: 255)]
+    private ?string $password = null;
 
-    #[ORM\Column(length: 100, nullable: true)]
+    // full_name -> mapped to $nom (getter getNom() / setNom())
+    #[ORM\Column(name: 'full_name', length: 100, nullable: false)]
     #[Assert\Length(min: 2, max: 100, minMessage: "Le nom doit contenir au moins {{ limit }} caractères.", maxMessage: "Le nom ne peut pas dépasser {{ limit }} caractères.")]
-    #[Assert\Regex(pattern: "/^[a-zA-ZÀ-ÿ\s'-]+$/", message: "Le nom ne peut contenir que des lettres, espaces, apostrophes et tirets.")]
     private ?string $nom = null;
 
-    #[ORM\Column(length: 100, nullable: true)]
-    #[Assert\Length(min: 2, max: 100, minMessage: "Le prénom doit contenir au moins {{ limit }} caractères.", maxMessage: "Le prénom ne peut pas dépasser {{ limit }} caractères.")]
-    #[Assert\Regex(pattern: "/^[a-zA-ZÀ-ÿ\s'-]+$/", message: "Le prénom ne peut contenir que des lettres, espaces, apostrophes et tirets.")]
+    // username -> mapped to $prenom (getter getPrenom() / setPrenom())
+    #[ORM\Column(name: 'username', length: 50, nullable: false)]
+    #[Assert\Length(min: 2, max: 50, minMessage: "Le prénom doit contenir au moins {{ limit }} caractères.", maxMessage: "Le prénom ne peut pas dépasser {{ limit }} caractères.")]
     private ?string $prenom = null;
 
-    #[ORM\Column(type: Types::DATE_MUTABLE, nullable: true)]
-    #[Assert\LessThan("today", message: "La date de naissance doit être dans le passé.")]
-    #[Assert\GreaterThan("-120 years", message: "La date de naissance semble invalide.")]
+    // Non présent dans esprit_museum.users -> transient
+    #[ORM\Transient]
     private ?\DateTimeInterface $dateNaissance = null;
 
-    #[ORM\Column(length: 20, nullable: true)]
-    #[Assert\Regex(pattern: "/^[0-9+\-\s()]+$/", message: "Le numéro de téléphone n'est pas valide.")]
-    #[Assert\Length(min: 8, max: 20, minMessage: "Le numéro de téléphone doit contenir au moins {{ limit }} caractères.", maxMessage: "Le numéro de téléphone ne peut pas dépasser {{ limit }} caractères.")]
+    #[ORM\Column(name: 'profile_picture', length: 500, nullable: true)]
+    private ?string $profilePicture = null;
+
+    #[ORM\Column(name: 'created_at', type: Types::DATETIME_MUTABLE, nullable: true, options: ['default' => 'CURRENT_TIMESTAMP'])]
+    private ?\DateTimeInterface $createdAt = null;
+
+    #[ORM\Column(name: 'last_login', type: Types::DATETIME_MUTABLE, nullable: true)]
+    private ?\DateTimeInterface $lastLogin = null;
+
+    // telephone et adresse ne sont PAS dans esprit_museum.users -> transient
+    #[ORM\Transient]
     private ?string $telephone = null;
 
-    #[ORM\Column(length: 100, nullable: true)]
-    #[Assert\Length(max: 100, maxMessage: "L'adresse ne peut pas dépasser {{ limit }} caractères.")]
+    #[ORM\Transient]
     private ?string $adresse = null;
 
-    #[ORM\Column(length: 50, nullable: true)]
-    private ?string $role = null;
+    // role -> enum('ADMIN','USER') dans esprit_museum.users
+    #[ORM\Column(name: 'role', length: 20, nullable: true, options: ['default' => 'USER'])]
+    private ?string $role = 'USER';
 
-    #[ORM\Column(type: 'json')]
+    // roles (json) n'existe pas dans esprit_museum.users -> transient
+    #[ORM\Transient]
     private array $roles = [];
 
-    /**
-     * @var Collection<int, Reservation>
-     */
-    #[ORM\OneToMany(targetEntity: Reservation::class, mappedBy: 'user')]
-    private Collection $reservations;
+    // is_active -> tinyint(1) dans esprit_museum.users
+    #[ORM\Column(name: 'is_active', type: 'boolean', nullable: true, options: ['default' => true])]
+    private ?bool $isActive = true;
+
+    // fraud_* colonnes n'existent pas dans esprit_museum.users -> transient
+    #[ORM\Transient]
+    private ?int $fraudScore = null;
+
+    #[ORM\Transient]
+    private ?string $fraudLevel = null;
+
+    #[ORM\Transient]
+    private ?bool $isFraud = false;
+
+    #[ORM\Transient]
+    private ?\DateTimeInterface $fraudCheckedAt = null;
 
     /**
      * @var Collection<int, Commande>
@@ -74,56 +94,13 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\OneToMany(targetEntity: Commande::class, mappedBy: 'user')]
     private Collection $commandes;
 
-    /**
-     * @var Collection<int, ForumPost>
-     */
-    #[ORM\OneToMany(targetEntity: ForumPost::class, mappedBy: 'postAuthor')]
-    private Collection $forumPosts;
-
-    /**
-     * @var Collection<int, ForumComment>
-     */
-    #[ORM\OneToMany(targetEntity: ForumComment::class, mappedBy: 'commentAuthor')]
-    private Collection $forumComments;
-
-    // Ajoutez cette propriété pour le mot de passe en clair (non persistée)
+    // Mot de passe en clair (non persisté)
     private ?string $plainPassword = null;
-
-    /**
-     * @var Collection<int, PasswordReset>
-     */
-    #[ORM\OneToMany(targetEntity: PasswordReset::class, mappedBy: 'user')]
-    private Collection $passwordResets;
-
-    #[ORM\Column(type: 'integer', nullable: true)]
-    private ?int $fraudScore = null;
-
-    #[ORM\Column(type: 'string', length: 20, nullable: true)]
-    private ?string $fraudLevel = null; // low, medium, high
-
-    #[ORM\Column(type: 'boolean', nullable: true)]
-    private ?bool $isFraud = false;
-
-    #[ORM\Column(type: 'datetime', nullable: true)]
-    private ?\DateTimeInterface $fraudCheckedAt = null;
-
-    #[ORM\Column(type: 'boolean', options: ['default' => true])]
-    private bool $isActive = true; // Plus de ? (non-nullable) avec valeur par défaut
-
-    /**
-     * @var Collection<int, Ban>
-     */
-    #[ORM\OneToMany(mappedBy: 'user', targetEntity: Ban::class, cascade: ['persist', 'remove'])]
-    private Collection $bans;
 
     public function __construct()
     {
-        $this->reservations = new ArrayCollection();
         $this->commandes = new ArrayCollection();
-        $this->forumPosts = new ArrayCollection();
-        $this->forumComments = new ArrayCollection();
-        $this->passwordResets = new ArrayCollection();
-        $this->bans = new ArrayCollection();
+        $this->createdAt = new \DateTime();
     }
 
     public function getId(): ?int
@@ -131,7 +108,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         return $this->id;
     }
 
-    public function getEmail(): string // Plus de ?
+    public function getEmail(): ?string
     {
         return $this->email;
     }
@@ -150,7 +127,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
      */
     public function getUserIdentifier(): string
     {
-        return $this->email;
+        return (string) $this->email;
     }
 
     /**
@@ -161,17 +138,20 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         return $this->getUserIdentifier();
     }
 
+    public function getLoginUsername(): string
+    {
+        return (string) $this->prenom;
+    }
+
     /**
      * @see UserInterface
      */
     public function getRoles(): array
     {
-        $roles = $this->roles;
-        // guarantee every user at least has ROLE_USER
-        $roles[] = 'ROLE_USER';
+        $roles = ['ROLE_USER'];
 
-        // Add ROLE_ADMIN if role is 'admin'
-        if ($this->role === 'admin') {
+        // Add ROLE_ADMIN if role is 'ADMIN' or 'admin'
+        if ($this->role !== null && strtoupper($this->role) === 'ADMIN') {
             $roles[] = 'ROLE_ADMIN';
         }
 
@@ -181,7 +161,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     /**
      * @see PasswordAuthenticatedUserInterface
      */
-    public function getPassword(): string // Plus de ?
+    public function getPassword(): ?string
     {
         return $this->password;
     }
@@ -198,7 +178,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         return $this->plainPassword;
     }
 
-    public function setPlainPassword(?string $plainPassword): static
+    public function setPlainPassword(string $plainPassword): static
     {
         $this->plainPassword = $plainPassword;
 
@@ -218,7 +198,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         return $this->nom;
     }
 
-    public function setNom(?string $nom): static
+    public function setNom(string $nom): static
     {
         $this->nom = $nom;
 
@@ -230,10 +210,32 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         return $this->prenom;
     }
 
-    public function setPrenom(?string $prenom): static
+    public function setPrenom(string $prenom): static
     {
         $this->prenom = $prenom;
 
+        return $this;
+    }
+
+    public function getFullName(): ?string
+    {
+        return $this->nom;
+    }
+
+    public function setFullName(string $fullName): static
+    {
+        $this->nom = $fullName;
+        return $this;
+    }
+
+    public function getJavaUsername(): ?string
+    {
+        return $this->prenom;
+    }
+
+    public function setJavaUsername(string $username): static
+    {
+        $this->prenom = $username;
         return $this;
     }
 
@@ -287,38 +289,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
 
     public function setRoles(array $roles): static
     {
-        $this->roles = $roles;
-
-        return $this;
-    }
-
-    /**
-     * @return Collection<int, Reservation>
-     */
-    public function getReservations(): Collection
-    {
-        return $this->reservations;
-    }
-
-    public function addReservation(Reservation $reservation): static
-    {
-        if (!$this->reservations->contains($reservation)) {
-            $this->reservations->add($reservation);
-            $reservation->setUser($this);
-        }
-
-        return $this;
-    }
-
-    public function removeReservation(Reservation $reservation): static
-    {
-        if ($this->reservations->removeElement($reservation)) {
-            // set the owning side to null (unless already changed)
-            if ($reservation->getUser() === $this) {
-                $reservation->setUser(null);
-            }
-        }
-
+        $this->role = in_array('ROLE_ADMIN', $roles, true) || in_array('ADMIN', $roles, true) ? 'ADMIN' : 'USER';
         return $this;
     }
 
@@ -354,7 +325,22 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
 
     public function isAdmin(): bool
     {
-        return in_array('ROLE_ADMIN', $this->getRoles()) || $this->role === 'admin';
+        return strtoupper((string)$this->role) === 'ADMIN';
+    }
+
+    public function isBanned(): bool
+    {
+        return $this->isActive === false;
+    }
+
+    public function getActiveBan()
+    {
+        return null;
+    }
+
+    public function getBanRemainingTime(): ?string
+    {
+        return null;
     }
 
     /**
@@ -366,33 +352,47 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         return null;
     }
 
-    /**
-     * @return Collection<int, PasswordReset>
-     */
-    public function getPasswordResets(): Collection
+    public function isActive(): ?bool
     {
-        return $this->passwordResets;
+        return $this->isActive;
     }
 
-    public function addPasswordReset(PasswordReset $passwordReset): static
+    public function setIsActive(?bool $isActive): static
     {
-        if (!$this->passwordResets->contains($passwordReset)) {
-            $this->passwordResets->add($passwordReset);
-            $passwordReset->setUser($this);
-        }
-
+        $this->isActive = $isActive;
         return $this;
     }
 
-    public function removePasswordReset(PasswordReset $passwordReset): static
+    public function getProfilePicture(): ?string
     {
-        if ($this->passwordResets->removeElement($passwordReset)) {
-            // set the owning side to null (unless already changed)
-            if ($passwordReset->getUser() === $this) {
-                $passwordReset->setUser(null);
-            }
-        }
+        return $this->profilePicture;
+    }
 
+    public function setProfilePicture(?string $profilePicture): static
+    {
+        $this->profilePicture = $profilePicture;
+        return $this;
+    }
+
+    public function getCreatedAt(): ?\DateTimeInterface
+    {
+        return $this->createdAt;
+    }
+
+    public function setCreatedAt(\DateTimeInterface $createdAt): static
+    {
+        $this->createdAt = $createdAt;
+        return $this;
+    }
+
+    public function getLastLogin(): ?\DateTimeInterface
+    {
+        return $this->lastLogin;
+    }
+
+    public function setLastLogin(?\DateTimeInterface $lastLogin): static
+    {
+        $this->lastLogin = $lastLogin;
         return $this;
     }
 
@@ -438,89 +438,5 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     {
         $this->fraudCheckedAt = $fraudCheckedAt;
         return $this;
-    }
-
-    public function isActive(): bool // Plus de ?
-    {
-        return $this->isActive;
-    }
-
-    public function setIsActive(bool $isActive): static // Type plus strict
-    {
-        $this->isActive = $isActive;
-        return $this;
-    }
-
-    /**
-     * @return Collection<int, Ban>
-     */
-    public function getBans(): Collection
-    {
-        return $this->bans;
-    }
-
-    public function addBan(Ban $ban): static
-    {
-        if (!$this->bans->contains($ban)) {
-            $this->bans->add($ban);
-            $ban->setUser($this);
-        }
-
-        return $this;
-    }
-
-    public function removeBan(Ban $ban): static
-    {
-        if ($this->bans->removeElement($ban)) {
-            // set the owning side to null (unless already changed)
-            if ($ban->getUser() === $this) {
-                $ban->setUser(null);
-            }
-        }
-
-        return $this;
-    }
-
-    /**
-     * Vérifie si l'utilisateur est actuellement banni
-     */
-    public function isBanned(): bool
-    {
-        $now = new \DateTime();
-        foreach ($this->bans as $ban) {
-            if ($ban->getBannedUntil() > $now) {
-                return true;
-            }
-        }
-        return false;
-    }
-
-    /**
-     * Récupère le ban actif (s'il existe)
-     */
-    public function getActiveBan(): ?Ban
-    {
-        $now = new \DateTime();
-        foreach ($this->bans as $ban) {
-            if ($ban->getBannedUntil() > $now) {
-                return $ban;
-            }
-        }
-        return null;
-    }
-
-    /**
-     * Récupère le temps restant du ban actif
-     */
-    public function getBanRemainingTime(): ?string
-    {
-        $activeBan = $this->getActiveBan();
-        if (!$activeBan) {
-            return null;
-        }
-
-        $now = new \DateTime();
-        $interval = $now->diff($activeBan->getBannedUntil());
-        return $interval->format('%d jours %h heures %i minutes');
     }
 }

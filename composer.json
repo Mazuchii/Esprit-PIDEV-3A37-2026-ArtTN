@@ -15,9 +15,7 @@
         "endroid/qr-code": "4.0",
         "knpuniversity/oauth2-client-bundle": "*",
         "league/oauth2-google": "^4.1",
-        "php-ai/php-ml": "*",
         "rubix/ml": "^2.5",
-        "stripe/stripe-php": "*",
         "symfony/asset": "6.4.*",
         "symfony/console": "6.4.*",
         "symfony/dotenv": "6.4.*",
@@ -28,7 +26,7 @@
         "symfony/http-client": "6.4.*",
         "symfony/mailer": "6.4.*",
         "symfony/mime": "6.4.*",
-        "symfony/runtime": "6.4.*",
+        "symfony/runtime": "^6.4",
         "symfony/security-bundle": "6.4.*",
         "symfony/twig-bundle": "6.4.*",
         "symfony/validator": "6.4.*",
@@ -87,17 +85,9 @@
         }
     },
     "require-dev": {
-        "ahmed-bhs/doctrine-doctor": "^1.0",
         "doctrine/doctrine-fixtures-bundle": "^4.3",
-        "phpstan/phpstan": "^2.1",
-        "phpunit/phpunit": "^9.6",
-        "symfony/browser-kit": "6.4.*",
-        "symfony/css-selector": "6.4.*",
+        "phpunit/phpunit": "^9.5",
         "symfony/debug-bundle": "6.4.*",
-        "symfony/maker-bundle": "^1.65",
-        "symfony/phpunit-bridge": "^8.0",
-        "symfony/stopwatch": "6.4.*",
-        "symfony/web-profiler-bundle": "6.4.*",
-        "webmozart/assert": "1.11"
+        "symfony/maker-bundle": "^1.65"
     }
 }

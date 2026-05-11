@@ -1,0 +1,277 @@
+{% extends 'base_evenement.html.twig' %}
+
+{% block title %}Mes Donations{% endblock %}
+
+{% block body %}
+<main class="donations-page">
+    <section class="donations-titlebar">
+        <h1>Mes Donations</h1>
+        <a href="{{ path('app_sponsor_my_donations') }}" class="donations-refresh">Actualiser</a>
+    </section>
+
+    <section class="donations-content">
+        <h2>Vos sponsorings actifs</h2>
+
+        <div class="donations-table-shell">
+            <table class="donations-table">
+                <thead>
+                    <tr>
+                        <th>Evenement</th>
+                        <th>Pack</th>
+                        <th>Montant</th>
+                        <th>Statut</th>
+                        <th>Date</th>
+                        <th aria-label="Espace"></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for donation in sponsorships %}
+                        {% set status = donation.status|default('en attente')|trim|lower %}
+                        <tr>
+                            <td data-label="Evenement">{{ donation.eventTitle|default('Evenement non defini') }}</td>
+                            <td data-label="Pack">{{ donation.packName|default(donation.sponsorName) }}</td>
+                            <td data-label="Montant">
+                                {% if donation.price is not null %}
+                                    {{ donation.price|number_format(2, '.', '') }} DT
+                                {% else %}
+                                    -
+                                {% endif %}
+                            </td>
+                            <td data-label="Statut">
+                                {% if status in ['accepte', 'accepted', 'actif', 'active'] %}
+                                    Active
+                                {% elseif status in ['refuse', 'declined'] %}
+                                    Refuse
+                                {% else %}
+                                    En attente
+                                {% endif %}
+                            </td>
+                            <td data-label="Date">{{ donation.createdAt ? donation.createdAt|date('d/m/Y') : '-' }}</td>
+                            <td class="donations-spacer-cell"></td>
+                        </tr>
+                    {% endfor %}
+
+                    {% for i in 1..16 %}
+                        <tr class="empty-row" aria-hidden="true">
+                            <td>&nbsp;</td>
+                            <td></td>
+                            <td></td>
+                            <td></td>
+                            <td></td>
+                            <td class="donations-spacer-cell"></td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <a href="{{ path('app_evenement_front') }}" class="donations-back">Retour au catalogue</a>
+    </section>
+</main>
+
+<style>
+    .donations-page {
+        min-height: calc(100vh - 136px);
+        background: #f4f8f7;
+        color: #080d26;
+        box-sizing: border-box;
+    }
+
+    .donations-titlebar {
+        min-height: 58px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 18px;
+        padding: 0 27px;
+        border-top: 1px solid #e6e1d8;
+        border-bottom: 1px solid #eeeeee;
+        background: #ffffff;
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+    }
+
+    .donations-titlebar h1 {
+        margin: 0;
+        color: #10233b;
+        font-size: 1.08rem;
+        font-weight: 900;
+    }
+
+    .donations-refresh,
+    .donations-back {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 34px;
+        padding: 0 18px;
+        border: 0;
+        border-radius: 999px;
+        background: #d8ae2a;
+        color: #080d26;
+        font-size: 0.78rem;
+        font-weight: 900;
+        text-decoration: none;
+        box-shadow: 0 2px 6px rgba(120, 91, 15, 0.18);
+        white-space: nowrap;
+    }
+
+    .donations-content {
+        padding: 28px 30px 26px;
+    }
+
+    .donations-content h2 {
+        margin: 0 0 20px;
+        color: #080d26;
+        font-size: 1.55rem;
+        line-height: 1.15;
+        font-weight: 900;
+    }
+
+    .donations-table-shell {
+        width: 100%;
+        min-height: 455px;
+        border: 2px solid #ffffff;
+        background: #ffffff;
+        overflow-x: auto;
+        box-sizing: border-box;
+    }
+
+    .donations-table {
+        width: 100%;
+        min-width: 980px;
+        border-collapse: collapse;
+        table-layout: fixed;
+        color: #18243a;
+        font-size: 0.78rem;
+    }
+
+    .donations-table th,
+    .donations-table td {
+        height: 23px;
+        padding: 3px 6px;
+        border: 1px solid #e7eaef;
+        vertical-align: middle;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .donations-table th {
+        height: 24px;
+        background: linear-gradient(#f4f4f4, #d5d5d5);
+        color: #1b1b1b;
+        font-size: 0.74rem;
+        font-weight: 900;
+        text-align: center;
+    }
+
+    .donations-table td {
+        background: #ffffff;
+    }
+
+    .donations-table tbody tr:nth-child(even) td {
+        background: #fbfbfb;
+    }
+
+    .donations-table th:nth-child(1),
+    .donations-table td:nth-child(1) {
+        width: 245px;
+    }
+
+    .donations-table th:nth-child(2),
+    .donations-table td:nth-child(2) {
+        width: 205px;
+    }
+
+    .donations-table th:nth-child(3),
+    .donations-table td:nth-child(3) {
+        width: 130px;
+    }
+
+    .donations-table th:nth-child(4),
+    .donations-table td:nth-child(4) {
+        width: 130px;
+    }
+
+    .donations-table th:nth-child(5),
+    .donations-table td:nth-child(5) {
+        width: 150px;
+    }
+
+    .donations-spacer-cell {
+        width: auto;
+    }
+
+    .donations-back {
+        margin-top: 20px;
+        min-height: 34px;
+        padding-inline: 17px;
+    }
+
+    @media (max-width: 760px) {
+        .donations-titlebar {
+            align-items: flex-start;
+            flex-direction: column;
+            padding: 14px 16px;
+        }
+
+        .donations-content {
+            padding: 22px 14px;
+        }
+
+        .donations-content h2 {
+            font-size: 1.25rem;
+        }
+
+        .donations-table {
+            min-width: 0;
+            table-layout: auto;
+        }
+
+        .donations-table thead {
+            display: none;
+        }
+
+        .donations-table,
+        .donations-table tbody,
+        .donations-table tr,
+        .donations-table td {
+            display: block;
+            width: 100%;
+        }
+
+        .donations-table .empty-row {
+            display: none;
+        }
+
+        .donations-table tr {
+            margin-bottom: 10px;
+            border: 1px solid #e7eaef;
+            background: #ffffff;
+        }
+
+        .donations-table td {
+            display: flex;
+            justify-content: space-between;
+            gap: 16px;
+            min-height: 34px;
+            height: auto;
+            padding: 8px 10px;
+            border-width: 0 0 1px;
+            text-align: right;
+            white-space: normal;
+        }
+
+        .donations-table td::before {
+            content: attr(data-label);
+            color: #10233b;
+            font-weight: 900;
+            text-align: left;
+        }
+
+        .donations-spacer-cell {
+            display: none !important;
+        }
+    }
+</style>
+{% endblock %}

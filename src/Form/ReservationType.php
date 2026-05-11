@@ -6,7 +6,6 @@ use App\Entity\Reservation;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\EmailType;
 use Symfony\Component\Form\Extension\Core\Type\IntegerType;
-use Symfony\Component\Form\Extension\Core\Type\TextareaType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
@@ -91,13 +90,13 @@ class ReservationType extends AbstractType
                     ])
                 ]
             ])
-            ->add('informations', TextareaType::class, [
+            ->add('informations', TextType::class, [
                 'required' => false,
-                'label' => 'Notes particulières',
+                'label' => 'Code promo',
                 'constraints' => [
                     new Length([
-                        'max' => 1000,
-                        'maxMessage' => 'Les informations ne peuvent pas dépasser 1000 caractères.'
+                        'max' => 50,
+                        'maxMessage' => 'Le code promo ne peut pas depasser 50 caracteres.'
                     ])
                 ]
             ]);

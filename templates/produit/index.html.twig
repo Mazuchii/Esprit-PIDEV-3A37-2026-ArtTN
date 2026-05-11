@@ -2,104 +2,274 @@
 
 {% block title %}Liste des Produits{% endblock %}
 
-{% block stylesheets %}
-<style>
-    .title-reflection {
-        text-align: center;
-        color: var(--creme);
-        font-family: 'Playfair Display', serif;
-        font-style: italic;
-        font-weight: 700;
-        font-size: 2.5rem;
-        text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
-        margin-bottom: 30px;
-        -webkit-box-reflect: below 0px linear-gradient(to bottom, rgba(255,255,255,0.4), transparent);
-    }
-    .table {
-        background-color: white;
-        border-radius: 10px;
-        overflow: hidden;
-        box-shadow: 0 4px 8px rgba(0,0,0,0.1);
-    }
-    .table th {
-        background-color: var(--marron);
-        color: white;
-        border: none;
-    }
-    .table td {
-        background-color: white;
-        border: none;
-        vertical-align: middle;
-    }
-    .table img {
-        border-radius: 5px;
-    }
-    .actions-column {
-        white-space: nowrap;
-    }
-    .actions-column a, .actions-column button {
-        margin-right: 10px;
-        padding: 5px 10px;
-        border-radius: 5px;
-        text-decoration: none;
-        display: inline-block;
-    }
-    .actions-column a {
-        background-color: var(--beige);
-        color: var(--marron);
-    }
-    .actions-column button {
-        background-color: var(--beige);
-        color: var(--marron);
-        border: none;
-    }
-</style>
-{% endblock %}
+{% block nav %}{% endblock %}
 
 {% block body %}
-    <h1 class="title-reflection" data-text="Liste des Produits">Liste des Produits</h1>
+<style>
+    html,
+    body {
+        height: 100%;
+        overflow: hidden !important;
+    }
 
-    <table class="table">
-        <thead>
-            <tr>
-                <th>ID</th>
-                <th>Nom</th>
-                <th>Prix</th>
-                <th>Description</th>
-                <th>Image</th>
-                <th>Actions</th>
-            </tr>
-        </thead>
-        <tbody>
-        {% for produit in produits %}
-            <tr>
-                <td>{{ produit.id }}</td>
-                <td>{{ produit.nom }}</td>
-                <td>{{ produit.prix }}</td>
-                <td>{{ produit.description }}</td>
-                <td>
-                    {% if produit.image %}
-                        <img src="{{ asset('images/' ~ produit.image) }}" alt="{{ produit.nom }}" style="max-width: 100px; max-height: 100px;">
-                    {% else %}
-                        No image
-                    {% endif %}
-                </td>
-                <td class="actions-column">
-                    <a href="{{ path('app_produit_show', {'id': produit.id}) }}">Voir</a>
-                    <a href="{{ path('app_produit_edit', {'id': produit.id}) }}">Modifier</a>
-                    {{ include('produit/_delete_form.html.twig', {'produit': produit}) }}
-                </td>
-            </tr>
-        {% else %}
-            <tr>
-                <td colspan="6">Aucun enregistrement trouvé</td>
-            </tr>
-        {% endfor %}
-        </tbody>
-    </table>
+    body {
+        padding-top: 0 !important;
+        background: #dce4ea !important;
+        background-image: none !important;
+        font-family: 'Poppins', sans-serif;
+    }
 
-<div style="display: flex; gap: 10px; margin-top: 20px;">
-        <a href="{{ path('app_produit_statistiques') }}" class="btn" style="background-color: #2E8B57; border-color: #2E8B57; color: white;">Statistiques</a>
-        <a href="{{ path('app_produit_new') }}" class="btn" style="background-color: #800020; border-color: #800020; color: white;">Créer un nouveau produit</a>
-    </div>
+    body::before,
+    .main-navbar {
+        display: none !important;
+    }
+
+    .page-container {
+        max-width: none !important;
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+
+    .java-admin-sidebar {
+        position: fixed;
+        inset: 0 auto 0 0;
+        width: 260px;
+        padding: 38px 15px 18px;
+        background: #171929;
+        color: #ffffff;
+        overflow: hidden;
+        z-index: 1000;
+    }
+
+    .java-admin-brand {
+        margin-bottom: 38px;
+        text-align: center;
+        color: #ffffff;
+        font-weight: 900;
+        line-height: 1.6;
+    }
+
+    .java-admin-brand i {
+        display: block;
+        color: #dfb82f;
+        font-size: 30px;
+    }
+
+    .java-admin-menu {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+    }
+
+    .java-admin-menu li {
+        margin: 12px 0;
+    }
+
+    .java-admin-menu a {
+        display: block;
+        padding: 13px 14px;
+        border-radius: 8px;
+        color: #eef2f7;
+        font-size: 0.84rem;
+        font-weight: 900;
+        text-decoration: none;
+    }
+
+    .java-admin-menu a.active,
+    .java-admin-menu a:hover {
+        background: #dfbd33;
+        color: #111827;
+        box-shadow: 0 10px 20px rgba(0, 0, 0, 0.22);
+    }
+
+    .java-admin-main {
+        height: 100vh;
+        margin-left: 260px;
+        padding: 22px 22px 76px;
+        overflow-y: auto;
+        overflow-x: hidden;
+        background: #dce4ea;
+        color: #102a43;
+    }
+
+    .java-product-panel {
+        padding: 20px;
+        background: #ffffff;
+        border-radius: 13px;
+        box-shadow: 0 6px 18px rgba(22, 34, 48, 0.08);
+    }
+
+    .java-product-controls {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 18px;
+        flex-wrap: wrap;
+        margin-bottom: 16px;
+    }
+
+    .java-product-title {
+        margin: 0;
+        color: #173656;
+        font-size: 1.35rem;
+        font-weight: 900;
+    }
+
+    .java-product-btn {
+        min-height: 38px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        padding: 0 18px;
+        border-radius: 7px;
+        background: #dfbd33;
+        color: #111827;
+        font-size: 0.84rem;
+        font-weight: 900;
+        text-decoration: none;
+    }
+
+    .java-product-btn.dark {
+        background: #233454;
+        color: #ffffff;
+    }
+
+    .java-table-wrap {
+        overflow-x: auto;
+        background: #ffffff;
+        border: 1px solid #d7dde6;
+        border-radius: 7px;
+    }
+
+    .java-table {
+        width: 100%;
+        min-width: 900px;
+        border-collapse: collapse;
+        font-size: 0.84rem;
+    }
+
+    .java-table th {
+        padding: 12px 9px;
+        background: #233454;
+        color: #ffffff;
+        border: 1px solid #233454;
+        font-weight: 900;
+    }
+
+    .java-table td {
+        padding: 10px;
+        border: 1px solid #e6ebf0;
+        color: #102a43;
+        vertical-align: middle;
+    }
+
+    .java-table img {
+        width: 96px;
+        height: 68px;
+        object-fit: cover;
+        border-radius: 6px;
+        border: 1px solid #d7dde6;
+    }
+
+    .java-row-actions {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+    }
+
+    .java-row-actions form {
+        margin: 0;
+    }
+
+    .java-row-actions button {
+        border: 0;
+    }
+
+    .java-row-actions .btn-delete {
+        min-height: 38px;
+        padding: 0 18px;
+        border-radius: 7px;
+        background: #dfbd33;
+        color: #111827;
+        font-size: 0.84rem;
+        font-weight: 900;
+    }
+
+    @media (max-width: 1100px) {
+        .java-admin-sidebar {
+            display: none;
+        }
+
+        .java-admin-main {
+            margin-left: 0;
+        }
+    }
+</style>
+
+<aside class="java-admin-sidebar">
+    <div class="java-admin-brand"><i class="fas fa-landmark"></i>MUSEUM DIGITAL</div>
+    <ul class="java-admin-menu">
+        <li><a href="{{ path('app_dashboard') }}"><i class="fas fa-bars"></i> Dashboard</a></li>
+        <li><a href="{{ path('app_dashboard', {'section': 'users'}) }}">Utilisateurs</a></li>
+        <li><a href="{{ path('app_dashboard', {'section': 'produit'}) }}" class="active">Produits</a></li>
+        <li><a href="{{ path('app_dashboard', {'section': 'events'}) }}">Evénements</a></li>
+        <li><a href="{{ path('app_dashboard', {'section': 'forum'}) }}">Forum</a></li>
+    </ul>
+</aside>
+
+<main class="java-admin-main">
+    <section class="java-product-panel">
+        <div class="java-product-controls">
+            <h1 class="java-product-title"><i class="fas fa-box"></i> Gestion des Produits</h1>
+            <div>
+                <a href="{{ path('app_dashboard', {'section': 'produit'}) }}" class="java-product-btn">Dashboard</a>
+                <a href="{{ path('app_produit_statistiques') }}" class="java-product-btn dark">Statistiques</a>
+                <a href="{{ path('app_produit_new') }}" class="java-product-btn"><i class="fas fa-plus"></i> Ajouter</a>
+            </div>
+        </div>
+
+        <div class="java-table-wrap">
+            <table class="java-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Nom</th>
+                        <th>Prix</th>
+                        <th>Description</th>
+                        <th>Image</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                {% for produit in produits %}
+                    <tr>
+                        <td>{{ produit.id }}</td>
+                        <td>{{ produit.nom }}</td>
+                        <td>{{ produit.prix|number_format(2, ',', ' ') }} D</td>
+                        <td>{{ produit.description|length > 90 ? produit.description|slice(0, 90) ~ '...' : produit.description }}</td>
+                        <td>
+                            {% if produit.image %}
+                                {% set imageSrc = produit.image starts with 'http://' or produit.image starts with 'https://' ? produit.image : asset('images/' ~ produit.image) %}
+                                <img src="{{ imageSrc }}" alt="{{ produit.nom }}">
+                            {% else %}
+                                Sans image
+                            {% endif %}
+                        </td>
+                        <td>
+                            <div class="java-row-actions">
+                                <a href="{{ path('app_produit_show', {'id': produit.id}) }}" class="java-product-btn dark">Voir</a>
+                                <a href="{{ path('app_produit_edit', {'id': produit.id}) }}" class="java-product-btn">Modifier</a>
+                                {{ include('produit/_delete_form.html.twig', {'produit': produit}) }}
+                            </div>
+                        </td>
+                    </tr>
+                {% else %}
+                    <tr><td colspan="6">Aucun enregistrement trouvé.</td></tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+</main>
 {% endblock %}

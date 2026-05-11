@@ -9,35 +9,45 @@ use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Entity(repositoryClass: CommandeRepository::class)]
-#[ORM\Index(name: 'idx_commande_date', columns: ['date'])]
-#[ORM\Index(name: 'idx_commande_status', columns: ['status'])]
-#[ORM\Index(name: 'idx_commande_user', columns: ['user_id'])]
+#[ORM\Table(name: 'orders')]
 class Commande
 {
     #[ORM\Id]
     #[ORM\GeneratedValue]
-    #[ORM\Column]
+    #[ORM\Column(name: 'id', type: 'integer')]
     private ?int $id = null;
 
-    #[ORM\Column(length: 255, nullable: true)]
-    private ?string $num = null;
-
-    #[ORM\Column(type: Types::DATETIME_MUTABLE)]
-    private \DateTimeInterface $date;
-
-    #[ORM\Column(length: 20, options: ['default' => 'pending'])]
-    private string $status;
-
-    #[ORM\ManyToOne(targetEntity: User::class, inversedBy: 'commandes', fetch: 'LAZY')]
-    #[ORM\JoinColumn(nullable: false)]
+    #[ORM\ManyToOne(targetEntity: User::class, inversedBy: 'commandes')]
+    #[ORM\JoinColumn(name: 'user_id', referencedColumnName: 'id', nullable: false)]
     private ?User $user = null;
 
-    #[ORM\OneToMany(mappedBy: 'commande', targetEntity: CommandeConfirme::class, fetch: 'LAZY')]
+    #[ORM\OneToMany(mappedBy: 'commande', targetEntity: CommandeConfirme::class)]
     private Collection $commandeConfirmes;
+
+    #[ORM\Column(name: 'order_date', type: Types::DATETIME_MUTABLE, nullable: true, options: ['default' => 'CURRENT_TIMESTAMP'])]
+    private ?\DateTimeInterface $date = null;
+
+    #[ORM\Column(name: 'total_amount', type: 'decimal', precision: 10, scale: 2)]
+    private ?string $totalAmount = null;
+
+    #[ORM\Column(name: 'status', length: 50, nullable: true, options: ['default' => 'PENDING'])]
+    private ?string $status = 'PENDING';
+
+    #[ORM\Column(name: 'shipping_address', type: 'text', nullable: true)]
+    private ?string $shippingAddress = null;
+
+    #[ORM\Column(name: 'payment_method', length: 50, nullable: true)]
+    private ?string $paymentMethod = null;
+
+    #[ORM\Transient]
+    private ?string $num = null;
 
     public function __construct()
     {
         $this->commandeConfirmes = new ArrayCollection();
+        $this->date = new \DateTime();
+        $this->totalAmount = '0.00';
+        $this->status = 'PENDING';
     }
 
     public function getId(): ?int
@@ -45,18 +55,7 @@ class Commande
         return $this->id;
     }
 
-    public function getNum(): ?string
-    {
-        return $this->num;
-    }
-
-    public function setNum(?string $num): static
-    {
-        $this->num = $num;
-        return $this;
-    }
-
-    public function getDate(): \DateTimeInterface
+    public function getDate(): ?\DateTimeInterface
     {
         return $this->date;
     }
@@ -67,7 +66,18 @@ class Commande
         return $this;
     }
 
-    public function getStatus(): string
+    public function getTotalAmount(): ?string
+    {
+        return $this->totalAmount;
+    }
+
+    public function setTotalAmount(?string $totalAmount): static
+    {
+        $this->totalAmount = $totalAmount;
+        return $this;
+    }
+
+    public function getStatus(): ?string
     {
         return $this->status;
     }
@@ -75,6 +85,49 @@ class Commande
     public function setStatus(string $status): static
     {
         $this->status = $status;
+        return $this;
+    }
+
+    public function getShippingAddress(): ?string
+    {
+        return $this->shippingAddress;
+    }
+
+    public function setShippingAddress(?string $shippingAddress): static
+    {
+        $this->shippingAddress = $shippingAddress;
+        return $this;
+    }
+
+    public function getPaymentMethod(): ?string
+    {
+        return $this->paymentMethod;
+    }
+
+    public function setPaymentMethod(?string $paymentMethod): static
+    {
+        $this->paymentMethod = $paymentMethod;
+        return $this;
+    }
+
+    public function getNum(): ?string
+    {
+        return $this->num ?? ('order_' . ($this->id ?? 'new'));
+    }
+
+    public function setNum(?string $num): static
+    {
+        $this->num = $num;
+        return $this;
+    }
+
+    public function recalculateTotal(): static
+    {
+        $total = 0.0;
+        foreach ($this->commandeConfirmes as $item) {
+            $total += (float) $item->getPrixTotal();
+        }
+        $this->totalAmount = number_format($total, 2, '.', '');
         return $this;
     }
 
@@ -109,7 +162,6 @@ class Commande
     public function removeCommandeConfirme(CommandeConfirme $commandeConfirme): static
     {
         if ($this->commandeConfirmes->removeElement($commandeConfirme)) {
-            // set the owning side to null (unless already changed)
             if ($commandeConfirme->getCommande() === $this) {
                 $commandeConfirme->setCommande(null);
             }

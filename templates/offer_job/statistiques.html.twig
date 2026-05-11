@@ -1,0 +1,210 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Statistiques des Offres{% endblock %}
+
+{% block nav %}{% endblock %}
+
+{% block body %}
+<style>
+    html,
+    body {
+        min-height: 100%;
+    }
+
+    body {
+        padding-top: 0 !important;
+        margin: 0;
+        background: #f2f2f2 !important;
+        background-image: none !important;
+        color: #222222;
+        font-family: Arial, sans-serif;
+    }
+
+    body::before,
+    .main-navbar,
+    .front-main-nav,
+    [data-cart-modal-trigger] {
+        display: none !important;
+    }
+
+    body > .page-container {
+        max-width: none !important;
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+
+    .offer-stats-window {
+        width: 590px;
+        min-height: 481px;
+        background: #f4f4f4;
+        border: 1px solid #cfd3d8;
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
+    }
+
+    .offer-stats-titlebar {
+        height: 30px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 10px 0 5px;
+        color: #1f1f1f;
+        font-size: 12px;
+        line-height: 1;
+        user-select: none;
+    }
+
+    .offer-stats-titlebar span:first-child {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .offer-stats-window-controls {
+        display: flex;
+        align-items: center;
+        gap: 28px;
+        color: #2c3137;
+        font-size: 16px;
+    }
+
+    .offer-stats-chart {
+        width: 468px;
+        height: 380px;
+        display: grid;
+        grid-template-columns: 54px 1fr;
+        grid-template-rows: 140px 175px 44px;
+        margin: 39px auto 0;
+    }
+
+    .offer-stats-axis {
+        grid-row: 1 / 2;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        padding: 0 7px 0 0;
+        color: #777777;
+        font-size: 10px;
+        text-align: right;
+    }
+
+    .offer-stats-plot {
+        position: relative;
+        grid-column: 2;
+        grid-row: 1 / 2;
+        display: flex;
+        align-items: end;
+        gap: 21px;
+        padding: 0 13px;
+        border-left: 1px solid #b8b8b8;
+        border-bottom: 1px solid #777777;
+        background:
+            repeating-linear-gradient(to right, transparent 0, transparent 33px, #dddddd 34px, transparent 35px),
+            repeating-linear-gradient(to bottom, transparent 0, transparent 34px, #dddddd 35px, transparent 36px);
+    }
+
+    .offer-stats-bar {
+        width: 18px;
+        min-height: 1px;
+        background: #f45b24;
+    }
+
+    .offer-stats-labels {
+        grid-column: 2;
+        grid-row: 2;
+        display: flex;
+        align-items: start;
+        gap: 21px;
+        padding: 8px 13px 0;
+    }
+
+    .offer-stats-label {
+        width: 18px;
+        height: 165px;
+        color: #6b6b6b;
+        font-size: 10px;
+        line-height: 1.2;
+        writing-mode: vertical-rl;
+        text-orientation: mixed;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .offer-stats-legend {
+        grid-column: 1 / 3;
+        grid-row: 3;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+    }
+
+    .offer-stats-legend-box {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        padding: 7px 8px;
+        border: 1px solid #dadada;
+        border-radius: 3px;
+        background: #ffffff;
+        color: #555555;
+        font-size: 12px;
+    }
+
+    .offer-stats-legend-color {
+        width: 16px;
+        height: 16px;
+        background: #f45b24;
+    }
+
+    .offer-stats-empty {
+        grid-column: 1 / 3;
+        color: #777777;
+        text-align: center;
+        font-size: 13px;
+    }
+</style>
+
+<main class="offer-stats-window">
+    <div class="offer-stats-titlebar">
+        <span><span aria-hidden="true">▣</span> Statistiques des Offres</span>
+        <span class="offer-stats-window-controls" aria-hidden="true">
+            <span>−</span>
+            <span>□</span>
+            <span>×</span>
+        </span>
+    </div>
+
+    <section class="offer-stats-chart" aria-label="Salaire par offre">
+        {% if salary_stats is empty %}
+            <p class="offer-stats-empty">Aucune offre disponible.</p>
+        {% else %}
+            <div class="offer-stats-axis" aria-hidden="true">
+                {% for tick in axis_ticks %}
+                    <span>{{ tick|number_format(0, ',', ',') }}</span>
+                {% endfor %}
+            </div>
+
+            <div class="offer-stats-plot">
+                {% for stat in salary_stats %}
+                    <div class="offer-stats-bar"
+                         title="{{ stat.title }} : {{ stat.salary|number_format(0, '.', ' ') }} DT"
+                         style="height: {{ axis_max > 0 ? ((stat.salary * 100) / axis_max)|round(2) : 0 }}%;"></div>
+                {% endfor %}
+            </div>
+
+            <div class="offer-stats-labels" aria-hidden="true">
+                {% for stat in salary_stats %}
+                    <div class="offer-stats-label">{{ stat.title }}</div>
+                {% endfor %}
+            </div>
+
+            <div class="offer-stats-legend">
+                <span class="offer-stats-legend-box">
+                    <span class="offer-stats-legend-color" aria-hidden="true"></span>
+                    Salaire par Offre (DT)
+                </span>
+            </div>
+        {% endif %}
+    </section>
+</main>
+{% endblock %}

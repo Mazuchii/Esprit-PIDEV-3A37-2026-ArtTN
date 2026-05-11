@@ -8,6 +8,7 @@ use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity(repositoryClass: DemandeJobRepository::class)]
+#[ORM\Table(name: 'demande_job')]
 class DemandeJob
 {
     #[ORM\Id]
@@ -29,8 +30,8 @@ class DemandeJob
     #[Assert\Length(['min' => 10, 'max' => 2000])]
     private ?string $lettre_motivation = null;
 
-    #[ORM\Column(length: 20, options: ['default' => 'pending'])]
-    private string $status = 'pending';
+    #[ORM\Column(length: 20, nullable: true, options: ['default' => 'pending'])]
+    private ?string $status = 'pending';
 
     #[ORM\Column(type: 'datetime', nullable: true)]
     private ?\DateTimeInterface $rdvDate = null;
@@ -42,6 +43,7 @@ class DemandeJob
     private ?\DateTimeImmutable $matchingUpdatedAt = null;
 
     #[ORM\ManyToOne(targetEntity: OfferJob::class, inversedBy: 'demandeJobs')]
+    #[ORM\JoinColumn(name: 'offre_id', referencedColumnName: 'id', nullable: true)]
     #[Assert\NotNull]
     private ?OfferJob $offre = null;
     public function getRdvDate(): ?\DateTimeInterface
@@ -105,7 +107,7 @@ class DemandeJob
         return $this;
     }
 
-    public function getStatus(): string
+    public function getStatus(): ?string
     {
         return $this->status;
     }

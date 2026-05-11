@@ -73,7 +73,7 @@
                     <p><strong>Adresse:</strong> {{ sponsor.adresse }}</p>
                 {% endif %}
                 <p><strong>Date de création:</strong> {{ sponsor.dateCreation|date('d/m/Y') }}</p>
-                <p><strong>Statut:</strong> {{ sponsor.statut }}</p>
+                <p><strong>Statut:</strong> {{ sponsor.status }}</p>
             </div>
 
             <div class="dons">
@@ -83,7 +83,7 @@
                 {% else %}
                     {% for don in sponsor.dons %}
                         <div class="don">
-                            <p><strong>Montant:</strong> {{ don.montant }} DT</p>
+                            <p><strong>Montant:</strong> {{ don.montant }} �,�</p>
                             <p><strong>Date:</strong> {{ don.dateDon|date('d/m/Y') }}</p>
                             {% if don.objetSponsoring %}
                                 <p><strong>Objet:</strong> {{ don.objetSponsoring }}</p>

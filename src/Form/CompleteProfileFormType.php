@@ -4,11 +4,11 @@ namespace App\Form;
 
 use App\Entity\User;
 use Symfony\Component\Form\AbstractType;
-use Symfony\Component\Form\Extension\Core\Type\DateType;
-use Symfony\Component\Form\Extension\Core\Type\SubmitType;
+use Symfony\Component\Form\Extension\Core\Type\FileType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
+use Symfony\Component\Validator\Constraints\File;
 
 class CompleteProfileFormType extends AbstractType
 {
@@ -16,32 +16,33 @@ class CompleteProfileFormType extends AbstractType
     {
         $builder
             ->add('nom', TextType::class, [
-                'label' => 'Nom',
-                'attr' => ['class' => 'form-control'],
+                'label' => 'Full name',
+                'attr' => ['class' => 'form-control', 'placeholder' => 'Full name'],
                 'required' => true,
             ])
             ->add('prenom', TextType::class, [
-                'label' => 'Prénom',
-                'attr' => ['class' => 'form-control'],
+                'label' => 'Username',
+                'attr' => ['class' => 'form-control', 'placeholder' => 'Username'],
                 'required' => true,
             ])
-            ->add('telephone', TextType::class, [
-                'label' => 'Téléphone',
-                'attr' => ['class' => 'form-control'],
-                'required' => true,
-            ])
-            ->add('dateNaissance', DateType::class, [
-                'label' => 'Date de naissance',
-                'widget' => 'single_text',
-                'attr' => ['class' => 'form-control'],
-                'required' => true,
-            ])
-            ->add('adresse', TextType::class, [
-                'label' => 'Adresse',
-                'attr' => ['class' => 'form-control'],
+            ->add('profilePictureFile', FileType::class, [
+                'label' => 'Photo de profil (facultatif)',
+                'mapped' => false,
                 'required' => false,
+                'attr' => ['class' => 'form-control', 'accept' => 'image/*'],
+                'constraints' => [
+                    new File([
+                        'maxSize' => '2M',
+                        'mimeTypes' => [
+                            'image/jpeg',
+                            'image/png',
+                            'image/webp',
+                            'image/gif',
+                        ],
+                        'mimeTypesMessage' => 'Veuillez choisir une image valide.',
+                    ]),
+                ],
             ]);
-
     }
 
     public function configureOptions(OptionsResolver $resolver): void

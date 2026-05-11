@@ -43,6 +43,10 @@ class AIModelService
             $modelPath = $projectDir . DIRECTORY_SEPARATOR . 'var' . DIRECTORY_SEPARATOR . 'models' . DIRECTORY_SEPARATOR . 'cv_local_model.joblib';
         }
 
+        if (!is_file($modelPath)) {
+            return $this->analyzeWithFallbackScript($projectDir, $cvPath, (string) ($offer?->getTitre() ?? ''), (string) ($offer?->getDescription() ?? ''), $demandeJob);
+        }
+
         $process = new Process([
             $this->resolvePythonBinary(),
             $scriptPath,
@@ -90,6 +94,82 @@ class AIModelService
             'engine' => (string) ($decoded['engine'] ?? 'local_tfidf_model'),
             'minimum_score' => $minimumScore,
             'auto_declined' => $autoDeclined,
+            'similarity' => isset($decoded['similarity']) ? (float) $decoded['similarity'] : null,
+            'summary' => $this->buildSummary($score, (string) ($decoded['engine'] ?? 'local_tfidf_model')),
+            'recommendation' => $this->buildRecommendation($score, $minimumScore),
+            'strengths' => $this->buildStrengths($score, isset($decoded['similarity']) ? (float) $decoded['similarity'] : null),
+            'weaknesses' => $this->buildWeaknesses($score, isset($decoded['similarity']) ? (float) $decoded['similarity'] : null),
+            'details' => [
+                'text_length' => (int) ($decoded['text_length'] ?? 0),
+                'similarity' => isset($decoded['similarity']) ? round((float) $decoded['similarity'], 4) : null,
+            ],
+        ];
+    }
+
+    private function analyzeWithFallbackScript(string $projectDir, string $cvPath, string $jobTitle, string $jobDescription, DemandeJob $demandeJob): array
+    {
+        $fallbackScript = $projectDir . DIRECTORY_SEPARATOR . 'scripts' . DIRECTORY_SEPARATOR . 'cv_analyzer.py';
+        if (!is_file($fallbackScript)) {
+            return ['success' => false, 'error' => 'Modele IA introuvable et script de secours cv_analyzer.py introuvable.'];
+        }
+
+        $process = new Process([
+            $this->resolvePythonBinary(),
+            $fallbackScript,
+            '--cv',
+            $cvPath,
+            '--job-title',
+            $jobTitle,
+            '--job-description',
+            $jobDescription,
+        ]);
+        $process->setWorkingDirectory($projectDir);
+        $process->setTimeout(120);
+        $process->run();
+
+        if (!$process->isSuccessful()) {
+            $error = trim($process->getErrorOutput() . "\n" . $process->getOutput());
+            return ['success' => false, 'error' => $error !== '' ? $error : 'Erreur inconnue pendant le calcul du score CV.'];
+        }
+
+        $output = $this->normalizeUtf8(trim($process->getOutput()));
+        if (preg_match('/__CV_JSON_START__(.*?)__CV_JSON_END__/s', $output, $matches) === 1) {
+            $output = $matches[1];
+        }
+
+        $decoded = json_decode($output, true);
+        if (!is_array($decoded) || !($decoded['success'] ?? false)) {
+            $message = is_array($decoded) ? (string) ($decoded['error'] ?? 'Sortie JSON invalide.') : 'Sortie JSON invalide.';
+            return ['success' => false, 'error' => $message];
+        }
+
+        $score = max(0, min(100, (int) ($decoded['score'] ?? 0)));
+        $demandeJob->setMatchingScore($score);
+        $demandeJob->setMatchingUpdatedAt(new \DateTimeImmutable());
+
+        $autoDeclined = false;
+        $minimumScore = $this->getMinimumMatchingScore();
+        if ($score < $minimumScore && $demandeJob->getStatus() !== 'accepted') {
+            $demandeJob->setStatus('declined');
+            $autoDeclined = true;
+        }
+
+        $this->entityManager->flush();
+
+        return [
+            'success' => true,
+            'score' => $score,
+            'algorithm' => 'fallback_rules',
+            'engine' => (string) ($decoded['engine'] ?? 'python_ai_model'),
+            'minimum_score' => $minimumScore,
+            'auto_declined' => $autoDeclined,
+            'similarity' => isset($decoded['signals']['similarity']) ? (float) $decoded['signals']['similarity'] : null,
+            'summary' => (string) ($decoded['summary'] ?? $this->buildSummary($score, (string) ($decoded['engine'] ?? 'python_ai_model'))),
+            'recommendation' => (string) ($decoded['recommendation'] ?? $this->buildRecommendation($score, $minimumScore)),
+            'strengths' => array_values(array_filter((array) ($decoded['strengths'] ?? $this->buildStrengths($score, null)), 'is_string')),
+            'weaknesses' => array_values(array_filter((array) ($decoded['weaknesses'] ?? $this->buildWeaknesses($score, null)), 'is_string')),
+            'details' => (array) ($decoded['details'] ?? []),
+            'signals' => (array) ($decoded['signals'] ?? []),
         ];
     }
 
@@ -144,5 +224,63 @@ class AIModelService
     {
         $raw = $_ENV['CV_MATCHING_MIN_SCORE'] ?? $_SERVER['CV_MATCHING_MIN_SCORE'] ?? getenv('CV_MATCHING_MIN_SCORE') ?: '45';
         return max(0, min(100, (int) $raw));
+    }
+
+    private function buildSummary(int $score, string $engine): string
+    {
+        return 'Score calcule avec le moteur ' . $engine . ' a partir du CV et de l offre associee.';
+    }
+
+    private function buildRecommendation(int $score, int $minimumScore): string
+    {
+        if ($score >= 75) {
+            return 'Profil solide, entretien recommande.';
+        }
+
+        if ($score >= max(55, $minimumScore)) {
+            return 'Profil moyen, entretien possible selon les priorites du poste.';
+        }
+
+        return 'Profil faible pour ce poste, a revoir avant entretien.';
+    }
+
+    /**
+     * @return string[]
+     */
+    private function buildStrengths(int $score, ?float $similarity): array
+    {
+        $strengths = [];
+
+        if ($score >= 70) {
+            $strengths[] = 'Score global eleve par rapport aux criteres du poste.';
+        }
+        if ($similarity !== null && $similarity >= 0.25) {
+            $strengths[] = 'Similarite detectee entre le CV et la description de l offre.';
+        }
+        if ($score >= 45) {
+            $strengths[] = 'Profil exploitable pour une analyse RH plus detaillee.';
+        }
+
+        return $strengths ?: ['Quelques elements du CV correspondent au poste cible.'];
+    }
+
+    /**
+     * @return string[]
+     */
+    private function buildWeaknesses(int $score, ?float $similarity): array
+    {
+        $weaknesses = [];
+
+        if ($score < 55) {
+            $weaknesses[] = 'Score global inferieur au niveau attendu pour un matching fort.';
+        }
+        if ($similarity !== null && $similarity < 0.15) {
+            $weaknesses[] = 'Similarite faible entre le vocabulaire du CV et celui de l offre.';
+        }
+        if ($score < 45) {
+            $weaknesses[] = 'Le profil risque de manquer de competences visibles pour ce poste.';
+        }
+
+        return $weaknesses ?: ['Aucune faiblesse critique detectee automatiquement.'];
     }
 }

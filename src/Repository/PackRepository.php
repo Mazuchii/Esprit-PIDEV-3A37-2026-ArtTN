@@ -29,4 +29,18 @@ class PackRepository extends ServiceEntityRepository
             ->getQuery()
             ->getResult();
     }
+
+    /**
+     * @return Pack[]
+     */
+    public function findAllOrderedForDashboard(): array
+    {
+        return $this->createQueryBuilder('p')
+            ->leftJoin('p.evenement', 'e')
+            ->addSelect('e')
+            ->orderBy('p.montant', 'DESC')
+            ->addOrderBy('p.id', 'DESC')
+            ->getQuery()
+            ->getResult();
+    }
 }

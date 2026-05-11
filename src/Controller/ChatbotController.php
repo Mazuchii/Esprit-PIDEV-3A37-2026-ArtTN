@@ -29,7 +29,7 @@ class ChatbotController extends AbstractController
             $titre = mb_strtolower($event->getTitre() ?? '');
             $cat = mb_strtolower($event->getCategorie() ?? '');
             // On vérifie si getDateEvenement() existe, sinon utilise getDateEv() selon ton entité
-            $dateObj = $event->getDateEvenement();
+            $dateObj = method_exists($event, 'getDateEvenement') ? $event->getDateEvenement() : $event->getDateEv();
             $dateFr = $dateObj ? $dateObj->format('d/m/Y') : '';
 
             // LOGIQUE : Si le message contient le titre, la catégorie ou la date

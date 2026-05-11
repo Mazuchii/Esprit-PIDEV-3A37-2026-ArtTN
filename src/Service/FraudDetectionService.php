@@ -3,414 +3,320 @@
 namespace App\Service;
 
 use App\Entity\User;
-use Rubix\ML\Classifiers\RandomForest;
-use Rubix\ML\Classifiers\ClassificationTree;
-use Rubix\ML\Datasets\Labeled;
-use Rubix\ML\Datasets\Unlabeled;
-use Rubix\ML\Extractors\CSV;
-use Rubix\ML\Estimator;
+use Symfony\Component\Process\Exception\ProcessFailedException;
+use Symfony\Component\Process\Process;
 
 class FraudDetectionService
 {
+    private const DISPOSABLE_DOMAINS = [
+        '10minutemail.com',
+        'yopmail.com',
+        'tempmail.com',
+        'mailinator.com',
+        'guerrillamail.com',
+        'trashmail.com',
+        'throwawaymail.com',
+        'temp-mail.org',
+        'fake-mail.net',
+        'spam.com',
+        'jetable.org',
+        'guerrillamail.org',
+        'guerrillamail.net',
+        'guerrillamail.biz',
+        'mailnator.com',
+        'temp-mail.com',
+    ];
+
+    private const WEAK_PASSWORDS = [
+        '123456',
+        'password',
+        '123456789',
+        '12345',
+        'qwerty',
+        'abc123',
+        'admin',
+        'welcome',
+    ];
+
+    private string $projectDir;
+    private string $pythonBinary;
+    private string $predictScript;
+    private string $trainScript;
     private string $modelPath;
-    private string $datasetPath;
-    
-    public function __construct()
+
+    public function __construct(?string $projectDir = null, ?string $pythonBinary = null)
     {
-        $this->modelPath = __DIR__ . '/../../var/models/fraud_detector.model';
-        $this->datasetPath = __DIR__ . '/../../var/datasets/dataset_fraude.csv';
+        $this->projectDir = $projectDir ?? dirname(__DIR__, 2);
+        $this->pythonBinary = $pythonBinary ?? ($_ENV['PYTHON_BINARY'] ?? $_SERVER['PYTHON_BINARY'] ?? 'python');
+        $this->predictScript = $this->projectDir . '/ml/predict.py';
+        $this->trainScript = $this->projectDir . '/ml/train_model.py';
+        $this->modelPath = $this->projectDir . '/ml/models/fraud_model.pkl';
     }
-    
-    /**
-     * ÉTAPE 1 : Entraîner le modèle avec le fichier CSV
-     * 
-     * @return array{ samples: int, test_samples: int, accuracy: float }
-     */
+
     public function train(): array
     {
-        $dataset = Labeled::fromIterator(new CSV($this->datasetPath, true));
-        
-        /** @var array<int, array<int>> $samples */
-        $samples = [];
-        /** @var list<string> $labels */
-        $labels = [];
-        
-        foreach ($dataset->samples() as $i => $sample) {
-            /** @var array<int, string> $sample */
-            $sample = array_pad($sample, 7, '');
-
-            // 1. Extraction des features (Age, Longueurs, etc.)
-            $age = (int) $sample[3];
-            $isDisposable = 0;
-            $disposableDomains = ['10minutemail', 'yopmail', 'tempmail', 'mailinator', 'guerrilla', 'trashmail', 'throwaway'];
-            foreach ($disposableDomains as $domain) {
-                $email = $sample[0] ?? '';
-                if (is_string($email) && strpos($email, $domain) !== false) { 
-                    $isDisposable = 1; 
-                    break; 
-                }
-            }
-
-            $samples[] = [
-                (int) $age, 
-                (int) strlen($sample[0] ?? ''), // email
-                (int) strlen($sample[1] ?? ''), // nom
-                (int) strlen($sample[2] ?? ''), // prenom
-                (int) strlen($sample[4] ?? ''), // tel
-                (int) strlen($sample[5] ?? ''), // adresse
-                (int) $isDisposable,
-                (int) ((strlen($sample[1] ?? '') <= 2) ? 1 : 0),
-                (int) ((($sample[4] ?? '') === '00000000') ? 1 : 0),
-                (int) (($age < 13 || $age > 100) ? 1 : 0),
-                (int) ((empty($sample[5] ?? '')) ? 1 : 0)
-            ];
-            
-            // --- CASSEUR DE PRÉCISION (évite le 100%) ---
-            $trueLabel = (string) ($sample[6] ?? '0');
-            
-            // Dans 15% des cas, on donne la MAUVAISE réponse
-            if (rand(1, 100) <= 15) {
-                $labels[] = ($trueLabel === '1') ? '0' : '1'; 
-            } else {
-                $labels[] = $trueLabel;
-            }
+        if (!is_file($this->trainScript)) {
+            throw new \RuntimeException(sprintf('Python training script not found: %s', $this->trainScript));
         }
-        
-        // Correction ligne 79 : conversion explicite des types
-        /** @var array<array<int>> $typedSamples */
-        $typedSamples = [];
-        foreach ($samples as $sample) {
-            $typedSample = [];
-            foreach ($sample as $value) {
-                $typedSample[] = (int) $value;
-            }
-            $typedSamples[] = $typedSample;
-        }
-        
-        $allData = new Labeled($typedSamples, $labels);
-        $allData = $allData->randomize();
-        
-        // Séparation TEST / TRAIN
-        $testSize = (int) (count($typedSamples) * 0.25);
-        $testing = $allData->take($testSize);
-        $training = $allData;
 
-        // Modèle simple pour éviter le surapprentissage
-        $estimator = new RandomForest(new ClassificationTree(2), 30);
-        $estimator->train($training);
-        
-        file_put_contents($this->modelPath, serialize($estimator));
-        
-        // Évaluation
-        /** @var list<string> $predictions */
-        $predictions = $estimator->predict($testing);
-        /** @var list<string> $testLabels */
-        $testLabels = $testing->labels();
-        $correct = 0;
-        foreach ($predictions as $i => $prediction) {
-            if (isset($testLabels[$i]) && $prediction == $testLabels[$i]) {
-                $correct++;
-            }
+        $process = new Process([$this->pythonBinary, $this->trainScript], $this->projectDir);
+        $process->setTimeout(300);
+        $process->run();
+
+        if (!$process->isSuccessful()) {
+            throw new ProcessFailedException($process);
         }
-        
-        $accuracy = count($testLabels) > 0 
-            ? round(($correct / count($testLabels)) * 100, 2) 
-            : 0.0;
-        
+
         return [
-            'samples' => count($typedSamples),
-            'test_samples' => $testSize,
-            'accuracy' => $accuracy
+            'samples' => 'python',
+            'accuracy' => $this->parseAccuracy($process->getOutput()),
+            'output' => trim($process->getOutput()),
         ];
     }
-    
-    /**
-     * ÉTAPE 2 : Prédire si un utilisateur est frauduleux
-     * MAINTENANT : 1 = frauduleux, 0 = légitime (inversé par rapport à l'original)
-     * 
-     * @return array{
-     *     score: float,
-     *     level: 'low'|'medium'|'high'|'unknown',
-     *     is_fraud: bool,
-     *     prediction: string,
-     *     probabilities: array{ legit: float, fraud: float },
-     *     details: array{
-     *         age: int,
-     *         email_length: int,
-     *         nom_length: int,
-     *         prenom_length: int,
-     *         telephone_length: int,
-     *         adresse_length: int,
-     *         is_disposable: int,
-     *         nom_suspect: int,
-     *         telephone_suspect: int,
-     *         age_suspect: int,
-     *         adresse_vide: int
-     *     }
-     * }
-     */
-    public function predict(User $user): array
+
+    public function predict(User $user, ?string $plainPassword = null): array
     {
-        if (!file_exists($this->modelPath)) {
-            return [
-                'score' => 0.0, 
-                'level' => 'unknown', 
-                'is_fraud' => false,
-                'prediction' => '0',
-                'probabilities' => ['legit' => 0.5, 'fraud' => 0.5],
-                'details' => $this->getDefaultDetails($user)
-            ];
-        }
-        
-        /** @var string|false $modelData */
-        $modelData = file_get_contents($this->modelPath);
-        if ($modelData === false) {
-            return [
-                'score' => 0.0, 
-                'level' => 'unknown', 
-                'is_fraud' => false,
-                'prediction' => '0',
-                'probabilities' => ['legit' => 0.5, 'fraud' => 0.5],
-                'details' => $this->getDefaultDetails($user)
-            ];
-        }
-        
-        /** @var RandomForest $estimator */
-        $estimator = unserialize($modelData);
-        
-        $age = $user->getDateNaissance() ? $user->getDateNaissance()->diff(new \DateTime())->y : 30;
-        $email = $user->getEmail() ?? '';
-        $nom = $user->getNom() ?? '';
-        $prenom = $user->getPrenom() ?? '';
-        $telephone = $user->getTelephone() ?? '';
-        $adresse = $user->getAdresse() ?? '';
-        
-        $isDisposable = $this->checkDisposableEmail($email);
+        $inputs = $this->buildPythonInputs($user, $plainPassword);
+        $features = $this->extractFeatures($inputs);
+        $heuristicScore = $this->calculateHeuristicScore($features);
+        $mlProbability = $this->predictWithPython($inputs);
 
-        $sample = [[
-            $age, 
-            strlen($email), 
-            strlen($nom), 
-            strlen($prenom), 
-            strlen($telephone), 
-            strlen($adresse), 
-            $isDisposable,
-            $this->isSuspiciousName($nom) ? 1 : 0,
-            $this->isSuspiciousPhone($telephone) ? 1 : 0,
-            ($age < 13 || $age > 100) ? 1 : 0,
-            $this->isEmptyAddress($adresse) ? 1 : 0
-        ]];
-        
-        $dataset = new Unlabeled($sample);
-        
-        /** @var array<int, array<string, float>> $probaArray */
-        $probaArray = $estimator->proba($dataset);
-        $probabilities = array_values($probaArray[0] ?? []);
-        
-        // INVERSION : Maintenant on considère que la classe 1 est frauduleuse
-        // proba[0] = légitime, proba[1] = fraude
-        $fraudProbability = (float) ($probabilities[1] ?? 0.5);
-        $legitProbability = (float) ($probabilities[0] ?? 0.5);
-        
-        // Calcul du score de risque (probabilité de fraude)
-        $riskScore = round($fraudProbability * 100, 2);
-        
-        // Détermination du niveau de risque
-        $riskLevel = 'low';
-        if ($riskScore >= 70) {
-            $riskLevel = 'high';
-        } elseif ($riskScore >= 40) {
-            $riskLevel = 'medium';
-        }
-        
-        // Un compte est considéré comme frauduleux si la probabilité de fraude > 50%
-        $isFraud = ($fraudProbability > 0.5);
-        
+        $finalScore = min(100.0, round(($mlProbability * 100 * 0.7) + ($heuristicScore * 0.3), 2));
+        $level = $this->classifyLevel($finalScore);
+        $isFraud = $finalScore >= 40.0;
+
         return [
-            'score' => $riskScore,
-            'level' => $riskLevel,
+            'score' => $finalScore,
+            'level' => $level,
             'is_fraud' => $isFraud,
-            'prediction' => $isFraud ? "1" : "0",
+            'prediction' => $isFraud ? '1' : '0',
             'probabilities' => [
-                'legit' => $legitProbability,
-                'fraud' => $fraudProbability
+                'legit' => round(1 - $mlProbability, 4),
+                'fraud' => round($mlProbability, 4),
             ],
+            'ml_probability' => round($mlProbability, 4),
+            'heuristic_score' => $heuristicScore,
+            'features' => $features,
             'details' => [
-                'age' => $age,
-                'email_length' => strlen($email),
-                'nom_length' => strlen($nom),
-                'prenom_length' => strlen($prenom),
-                'telephone_length' => strlen($telephone),
-                'adresse_length' => strlen($adresse),
-                'is_disposable' => $isDisposable,
-                'nom_suspect' => $this->isSuspiciousName($nom) ? 1 : 0,
-                'telephone_suspect' => $this->isSuspiciousPhone($telephone) ? 1 : 0,
-                'age_suspect' => ($age < 13 || $age > 100) ? 1 : 0,
-                'adresse_vide' => $this->isEmptyAddress($adresse) ? 1 : 0
-            ]
+                'email' => $inputs['email'],
+                'username' => $inputs['username'],
+                'full_name' => $inputs['full_name'],
+                'created_at' => $inputs['created_at'],
+                'has_profile_picture' => $inputs['has_profile_picture'],
+            ],
         ];
     }
 
-    /**
-     * ÉTAPE 3 : Obtenir les statistiques du modèle
-     * 
-     * @return array{ trained: bool, model_size?: string, last_trained?: string, model_path?: string }
-     */
     public function getStats(): array
     {
-        if (!file_exists($this->modelPath)) {
-            return ['trained' => false];
-        }
-        
-        $fileSize = filesize($this->modelPath);
-        $fileMtime = filemtime($this->modelPath);
-        
         return [
-            'trained' => true,
-            'model_size' => ($fileSize !== false) 
-                ? round($fileSize / 1024, 2) . ' KB' 
-                : 'Inconnu',
-            'last_trained' => ($fileMtime !== false) 
-                ? date('d/m/Y H:i', $fileMtime) 
-                : 'Inconnu',
-            'model_path' => $this->modelPath
+            'trained' => is_file($this->modelPath),
+            'model_size' => is_file($this->modelPath) ? round(filesize($this->modelPath) / 1024, 2) . ' KB' : null,
+            'last_trained' => is_file($this->modelPath) ? date('d/m/Y H:i', filemtime($this->modelPath)) : null,
+            'model_path' => $this->modelPath,
+            'predict_script' => $this->predictScript,
         ];
     }
 
-    /**
-     * Méthode utilitaire pour tester la prédiction sur des données factices
-     * 
-     * @param array{
-     *     email?: string,
-     *     nom?: string,
-     *     prenom?: string,
-     *     telephone?: string,
-     *     adresse?: string,
-     *     date_naissance?: string
-     * } $testData
-     * @return array{
-     *     score: float,
-     *     level: 'low'|'medium'|'high'|'unknown',
-     *     is_fraud: bool,
-     *     prediction: string,
-     *     probabilities: array{ legit: float, fraud: float },
-     *     details: array{
-     *         age: int,
-     *         email_length: int,
-     *         nom_length: int,
-     *         prenom_length: int,
-     *         telephone_length: int,
-     *         adresse_length: int,
-     *         is_disposable: int,
-     *         nom_suspect: int,
-     *         telephone_suspect: int,
-     *         age_suspect: int,
-     *         adresse_vide: int
-     *     }
-     * }
-     */
     public function testPrediction(array $testData): array
     {
         $user = new User();
-        if (isset($testData['email']) && is_string($testData['email'])) {
+        $plainPassword = $testData['password'] ?? null;
+
+        if (isset($testData['email'])) {
             $user->setEmail($testData['email']);
         }
-        if (isset($testData['nom']) && is_string($testData['nom'])) {
+
+        if (isset($testData['nom'])) {
             $user->setNom($testData['nom']);
+        } elseif (isset($testData['full_name'])) {
+            $user->setNom($testData['full_name']);
         }
-        if (isset($testData['prenom']) && is_string($testData['prenom'])) {
+
+        if (isset($testData['prenom'])) {
             $user->setPrenom($testData['prenom']);
+        } elseif (isset($testData['username'])) {
+            $user->setPrenom($testData['username']);
         }
-        if (isset($testData['telephone']) && is_string($testData['telephone'])) {
-            $user->setTelephone($testData['telephone']);
+
+        if (isset($testData['profile_picture'])) {
+            $user->setProfilePicture($testData['profile_picture']);
+        } elseif (isset($testData['has_profile_picture'])) {
+            $user->setProfilePicture((int) $testData['has_profile_picture'] === 1 ? 'profile.jpg' : null);
         }
-        if (isset($testData['adresse']) && is_string($testData['adresse'])) {
-            $user->setAdresse($testData['adresse']);
+
+        if (isset($testData['created_at'])) {
+            $user->setCreatedAt(new \DateTime($testData['created_at']));
         }
-        if (isset($testData['date_naissance']) && is_string($testData['date_naissance'])) {
-            try {
-                $user->setDateNaissance(new \DateTime($testData['date_naissance']));
-            } catch (\Exception $e) {
-                // Ignorer les dates invalides
-            }
-        }
-        
-        return $this->predict($user);
+
+        return $this->predict($user, $plainPassword);
     }
 
-    /**
-     * Vérifie si l'email est un email jetable
-     */
-    private function checkDisposableEmail(string $email): int
+    public function extractFeatures(array $inputs): array
     {
-        $disposableDomains = ['10minutemail', 'yopmail', 'tempmail', 'mailinator', 'guerrilla', 'trashmail', 'throwaway'];
-        foreach ($disposableDomains as $domain) {
-            if (strpos($email, $domain) !== false) { 
-                return 1; 
-            }
-        }
-        return 0;
+        $email = strtolower($inputs['email']);
+        $username = strtolower($inputs['username']);
+        $fullName = strtolower($inputs['full_name']);
+        $password = strtolower($inputs['password']);
+        $accountAgeDays = $this->getAccountAgeDays($inputs['created_at']);
+
+        return [
+            'email_disposable' => $this->isDisposableEmail($email) ? 1 : 0,
+            'email_suspicious_format' => $this->isSuspiciousEmailFormat($email) ? 1 : 0,
+            'name_suspect' => $this->isSuspiciousName($fullName) ? 1 : 0,
+            'username_suspect' => $this->isSuspiciousUsername($username) ? 1 : 0,
+            'password_weak' => $this->isWeakPassword($password) ? 1 : 0,
+            'account_recent' => $accountAgeDays < 7 ? 1 : 0,
+            'account_today' => $accountAgeDays < 1 ? 1 : 0,
+            'no_profile_picture' => (int) $inputs['has_profile_picture'] === 0 ? 1 : 0,
+            'account_age_normalized' => min(1.0, max(0.0, $accountAgeDays / 365)),
+        ];
     }
 
-    /**
-     * Vérifie si le nom est suspect
-     */
-    private function isSuspiciousName(?string $name): bool
-    {
-        if ($name === null || $name === '') {
-            return true;
-        }
-        return strlen($name) <= 2 || preg_match('/^(.)\1+$/', $name);
-    }
-
-    /**
-     * Vérifie si le téléphone est suspect
-     */
-    private function isSuspiciousPhone(?string $phone): bool
-    {
-        if ($phone === null || $phone === '') {
-            return true;
-        }
-        return strlen($phone) < 8 || $phone === '00000000';
-    }
-
-    /**
-     * Vérifie si l'adresse est vide
-     */
-    private function isEmptyAddress(?string $address): bool
-    {
-        return $address === null || $address === '' || $address === 'null';
-    }
-
-    /**
-     * @return array{
-     *     age: int,
-     *     email_length: int,
-     *     nom_length: int,
-     *     prenom_length: int,
-     *     telephone_length: int,
-     *     adresse_length: int,
-     *     is_disposable: int,
-     *     nom_suspect: int,
-     *     telephone_suspect: int,
-     *     age_suspect: int,
-     *     adresse_vide: int
-     * }
-     */
-    private function getDefaultDetails(User $user): array
+    private function buildPythonInputs(User $user, ?string $plainPassword): array
     {
         return [
-            'age' => 30,
-            'email_length' => strlen($user->getEmail() ?? ''),
-            'nom_length' => strlen($user->getNom() ?? ''),
-            'prenom_length' => strlen($user->getPrenom() ?? ''),
-            'telephone_length' => strlen($user->getTelephone() ?? ''),
-            'adresse_length' => strlen($user->getAdresse() ?? ''),
-            'is_disposable' => 0,
-            'nom_suspect' => 0,
-            'telephone_suspect' => 0,
-            'age_suspect' => 0,
-            'adresse_vide' => 0
+            'email' => (string) ($user->getEmail() ?? ''),
+            'username' => (string) ($user->getPrenom() ?? ''),
+            'full_name' => (string) ($user->getNom() ?? ''),
+            'password' => 'hidden',
+            'created_at' => $this->formatDate($user->getCreatedAt()),
+            'has_profile_picture' => $user->getProfilePicture() ? 1 : 0,
         ];
+    }
+
+    private function predictWithPython(array $inputs): float
+    {
+        if (!is_file($this->predictScript)) {
+            return $this->calculateHeuristicScore($this->extractFeatures($inputs)) / 100;
+        }
+
+        $process = new Process([
+            $this->pythonBinary,
+            $this->predictScript,
+            $inputs['email'],
+            $inputs['username'],
+            $inputs['full_name'],
+            $inputs['password'],
+            $inputs['created_at'],
+            (string) $inputs['has_profile_picture'],
+        ], $this->projectDir);
+
+        $process->setTimeout(15);
+        $process->run();
+
+        if (!$process->isSuccessful()) {
+            return $this->calculateHeuristicScore($this->extractFeatures($inputs)) / 100;
+        }
+
+        if (!preg_match('/PROBABILITY:([0-9]*\.?[0-9]+)/', $process->getOutput(), $matches)) {
+            return $this->calculateHeuristicScore($this->extractFeatures($inputs)) / 100;
+        }
+
+        return min(1.0, max(0.0, (float) $matches[1]));
+    }
+
+    private function calculateHeuristicScore(array $features): int
+    {
+        $score = 0;
+        $score += $features['email_disposable'] === 1 ? 30 : 0;
+        $score += $features['name_suspect'] === 1 ? 25 : 0;
+        $score += $features['username_suspect'] === 1 ? 20 : 0;
+        $score += $features['no_profile_picture'] === 1 ? 10 : 0;
+        $score += $features['account_today'] === 1 ? 15 : ($features['account_recent'] === 1 ? 10 : 0);
+
+        return min(100, $score);
+    }
+
+    private function classifyLevel(float $score): string
+    {
+        if ($score >= 60.0) {
+            return 'CRITIQUE';
+        }
+
+        if ($score >= 35.0) {
+            return 'SUSPECT';
+        }
+
+        return 'LEGITIME';
+    }
+
+    private function isDisposableEmail(string $email): bool
+    {
+        $parts = explode('@', $email);
+        if (count($parts) < 2) {
+            return false;
+        }
+
+        return in_array($parts[1], self::DISPOSABLE_DOMAINS, true);
+    }
+
+    private function isSuspiciousEmailFormat(string $email): bool
+    {
+        $localPart = explode('@', $email)[0] ?? '';
+
+        return str_contains($email, '+') || strlen($localPart) > 20;
+    }
+
+    private function isSuspiciousName(string $fullName): bool
+    {
+        return $fullName === ''
+            || strlen($fullName) <= 3
+            || (strlen($fullName) >= 4 && count(array_unique(str_split($fullName))) === 1)
+            || str_contains($fullName, 'test')
+            || str_contains($fullName, 'admin')
+            || str_contains($fullName, 'fake')
+            || str_contains($fullName, 'user')
+            || str_contains($fullName, 'temp')
+            || str_contains($fullName, 'aaa')
+            || str_contains($fullName, 'bbb')
+            || str_contains($fullName, 'xxx');
+    }
+
+    private function isSuspiciousUsername(string $username): bool
+    {
+        return $username === ''
+            || strlen($username) <= 3
+            || (strlen($username) >= 4 && count(array_unique(str_split($username))) === 1)
+            || preg_match('/^[0-9]+$/', $username) === 1
+            || str_starts_with($username, 'user')
+            || str_starts_with($username, 'test')
+            || str_starts_with($username, 'admin')
+            || str_starts_with($username, 'temp')
+            || str_starts_with($username, 'new')
+            || str_starts_with($username, 'guest');
+    }
+
+    private function isWeakPassword(string $password): bool
+    {
+        return $password === ''
+            || strlen($password) < 6
+            || in_array($password, self::WEAK_PASSWORDS, true);
+    }
+
+    private function getAccountAgeDays(string $createdAt): int
+    {
+        try {
+            $created = new \DateTimeImmutable($createdAt);
+            $now = new \DateTimeImmutable();
+
+            return max(0, (int) $created->diff($now)->format('%a'));
+        } catch (\Exception) {
+            return 30;
+        }
+    }
+
+    private function formatDate(?\DateTimeInterface $date): string
+    {
+        return ($date ?? new \DateTimeImmutable())->format('Y-m-d H:i:s');
+    }
+
+    private function parseAccuracy(string $output): string
+    {
+        if (preg_match('/ACCURACY:([0-9]*\.?[0-9]+)/', $output, $matches)) {
+            return (string) round(((float) $matches[1]) * 100, 2);
+        }
+
+        return 'n/a';
     }
 }

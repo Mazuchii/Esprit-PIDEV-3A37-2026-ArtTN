@@ -1,0 +1,321 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Rapport IA Matching{% endblock %}
+
+{% block body %}
+<link rel="stylesheet" href="{{ asset('css/java-user.css') }}">
+<script>document.body.classList.add('java-dashboard-page', 'score-report-page');</script>
+{% include 'dashboard/_sidebar.html.twig' with {'active_section': 'candidatures'} %}
+
+{% set offer = demande_job.offre %}
+{% set score = analysis.score|default(0) %}
+{% set level = score >= 75 ? 'fort' : (score >= 55 ? 'moyen' : 'faible') %}
+{% set strengths = analysis.strengths|default([]) %}
+{% set weaknesses = analysis.weaknesses|default([]) %}
+{% set details = analysis.details|default({}) %}
+{% set signals = analysis.signals|default({}) %}
+{% set reportLines = 8 + strengths|length + weaknesses|length + details|length + signals|length %}
+
+<style>
+body.score-report-page {
+    background: rgba(234, 241, 245, 0.72);
+}
+
+body.score-report-page .dashboard-navbar {
+    display: none;
+}
+
+.score-report-shell {
+    min-height: 100vh;
+    margin-left: 323px;
+    padding: 20px 28px;
+    display: grid;
+    place-items: center;
+}
+
+.score-report-window {
+    width: min(940px, calc(100vw - 380px));
+    max-height: calc(100vh - 40px);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border: 1px solid #dfe5ee;
+    border-radius: 8px;
+    background: #f7f3ee;
+    box-shadow: 0 22px 54px rgba(15, 23, 42, 0.22);
+    color: #10233b;
+}
+
+.score-report-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 20px;
+    padding: 28px 26px 16px;
+}
+
+.score-report-title {
+    margin: 0 0 8px;
+    font-size: 1.75rem;
+    font-weight: 900;
+    color: #071323;
+}
+
+.score-report-subtitle {
+    margin: 0;
+    color: #66768d;
+    font-size: 0.92rem;
+}
+
+.score-pill {
+    min-width: 118px;
+    min-height: 38px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 999px;
+    background: #d8ae2a;
+    color: #071323;
+    font-weight: 900;
+}
+
+.score-report-kpis {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+    padding: 0 26px 18px;
+}
+
+.score-kpi {
+    min-height: 74px;
+    padding: 15px;
+    border: 1px solid #e4e8f0;
+    border-radius: 8px;
+    background: #fff;
+    box-shadow: 0 5px 14px rgba(15, 23, 42, 0.08);
+}
+
+.score-kpi span {
+    display: block;
+    color: #77869a;
+    font-size: 0.78rem;
+    margin-bottom: 8px;
+}
+
+.score-kpi strong {
+    display: block;
+    color: #071323;
+    font-size: 1.04rem;
+    font-weight: 900;
+}
+
+.score-alert {
+    margin: 0 26px 18px;
+    padding: 13px 14px;
+    border-radius: 8px;
+    background: #fff0bd;
+    color: #9a6200;
+    font-size: 0.88rem;
+    font-weight: 700;
+}
+
+.score-report-body {
+    overflow: auto;
+    padding: 0 26px 20px;
+}
+
+.report-block {
+    margin-bottom: 12px;
+    padding: 14px;
+    border-radius: 8px;
+    background: #fff;
+    color: #42516a;
+    line-height: 1.45;
+}
+
+.report-block strong,
+.report-section-title {
+    color: #071323;
+    font-weight: 900;
+}
+
+.report-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.report-list {
+    margin: 10px 0 0;
+    padding-left: 18px;
+}
+
+.report-list li {
+    margin-bottom: 7px;
+}
+
+.score-meter {
+    height: 12px;
+    margin-top: 12px;
+    border-radius: 999px;
+    background: #edf1f6;
+    overflow: hidden;
+}
+
+.score-meter span {
+    display: block;
+    width: var(--score);
+    height: 100%;
+    border-radius: inherit;
+    background: linear-gradient(90deg, #df5a4f, #e0b24b 48%, #2faa6e);
+}
+
+.score-report-footer {
+    display: flex;
+    justify-content: flex-end;
+    padding: 14px 26px 24px;
+}
+
+.score-close-btn {
+    min-width: 88px;
+    min-height: 36px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 7px;
+    background: #d8ae2a;
+    color: #071323;
+    font-weight: 900;
+    text-decoration: none;
+}
+
+@media (max-width: 1100px) {
+    .score-report-shell {
+        margin-left: 0;
+        padding: 14px;
+    }
+
+    .score-report-window {
+        width: 100%;
+    }
+
+    .score-report-kpis,
+    .report-grid {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+
+<main class="score-report-shell">
+    <section class="score-report-window" role="dialog" aria-labelledby="score-report-title">
+        <header class="score-report-head">
+            <div>
+                <h1 class="score-report-title" id="score-report-title">Analyse matching score</h1>
+                <p class="score-report-subtitle">Visualisation du rapport IA pour la candidature selectionnee.</p>
+            </div>
+            <span class="score-pill">Rapport IA</span>
+        </header>
+
+        <div class="score-report-kpis">
+            <div class="score-kpi">
+                <span>Offre analysee</span>
+                <strong>{{ offer ? offer.titre : 'Sans offre' }}</strong>
+            </div>
+            <div class="score-kpi">
+                <span>Candidature comparee</span>
+                <strong>CAND{{ '%03d'|format(demande_job.id) }}</strong>
+            </div>
+            <div class="score-kpi">
+                <span>Lignes du rapport</span>
+                <strong>{{ reportLines }}</strong>
+            </div>
+        </div>
+
+        <div class="score-alert">
+            Ce panneau met en valeur les sections du rapport pour faciliter la lecture du score, des points forts, des points faibles et des recommandations.
+        </div>
+
+        <div class="score-report-body">
+            <div class="report-block">
+                <strong>Offre:</strong> {{ offer ? offer.titre : 'Sans offre associee' }}
+            </div>
+
+            <div class="report-block">
+                <strong>Description:</strong> {{ offer ? offer.description|default('Aucune description') : 'Aucune description' }}
+            </div>
+
+            <div class="report-block">
+                <div class="report-section-title">Classement du candidat</div>
+                <p><strong>1. CAND{{ '%03d'|format(demande_job.id) }} - score {{ score }}/100</strong></p>
+                <div class="score-meter" aria-hidden="true"><span style="--score: {{ score }}%;"></span></div>
+                <p>statut: {{ demande_job.status|default('pending') }}</p>
+                <p>niveau: {{ level }}</p>
+                <p>moteur: {{ analysis.engine|default('IA locale') }}</p>
+                {% if analysis.similarity is defined and analysis.similarity is not null %}
+                    <p>similarite cosinus: {{ analysis.similarity }}</p>
+                {% elseif signals.similarity is defined %}
+                    <p>similarite cosinus: {{ signals.similarity }}</p>
+                {% endif %}
+            </div>
+
+            <div class="report-grid">
+                <div class="report-block">
+                    <div class="report-section-title">Points forts</div>
+                    <ul class="report-list">
+                        {% for item in strengths %}
+                            <li>{{ item }}</li>
+                        {% else %}
+                            <li>Aucun point fort specifique detecte automatiquement.</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+
+                <div class="report-block">
+                    <div class="report-section-title">Points faibles</div>
+                    <ul class="report-list">
+                        {% for item in weaknesses %}
+                            <li>{{ item }}</li>
+                        {% else %}
+                            <li>Aucune faiblesse critique detectee automatiquement.</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </div>
+
+            <div class="report-block">
+                <div class="report-section-title">Recommandation</div>
+                <p>{{ analysis.recommendation|default('Analyse terminee.') }}</p>
+                <p>{{ analysis.summary|default('Score calcule localement a partir du CV et de l offre.') }}</p>
+            </div>
+
+            {% if details.score_components is defined %}
+                <div class="report-block">
+                    <div class="report-section-title">Details du calcul</div>
+                    <ul class="report-list">
+                        {% for name, value in details.score_components %}
+                            <li>{{ name }}: {{ value }}</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            {% endif %}
+
+            {% if details.matched_job_keywords is defined or details.missing_job_keywords is defined %}
+                <div class="report-grid">
+                    <div class="report-block">
+                        <div class="report-section-title">Mots-cles detectes</div>
+                        <p>{{ details.matched_job_keywords|default([])|join(', ')|default('Aucun') }}</p>
+                    </div>
+                    <div class="report-block">
+                        <div class="report-section-title">Mots-cles manquants</div>
+                        <p>{{ details.missing_job_keywords|default([])|join(', ')|default('Aucun') }}</p>
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+
+        <footer class="score-report-footer">
+            <a href="{{ path('app_dashboard', {'section': 'candidatures'}) }}" class="score-close-btn">Fermer</a>
+        </footer>
+    </section>
+</main>
+{% endblock %}

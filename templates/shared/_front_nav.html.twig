@@ -1,0 +1,269 @@
+<style>
+    body {
+        padding-top: 148px !important;
+    }
+
+    body.java-dashboard-page,
+    body.java-auth-page {
+        padding-top: 0 !important;
+    }
+
+    .front-fixed-navbar {
+        position: fixed !important;
+        top: 0 !important;
+        left: 0 !important;
+        right: 0 !important;
+        height: 148px !important;
+        z-index: 5000 !important;
+        background: #17172a !important;
+        box-shadow: 0 2px 14px rgba(9, 13, 40, 0.18) !important;
+        font-family: 'Poppins', sans-serif !important;
+    }
+
+    .front-fixed-navbar::after {
+        content: "";
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        height: 76px;
+        background: #fff;
+        border-bottom: 2px solid #e5e1db;
+        z-index: 0;
+    }
+
+    .front-fixed-topbar {
+        position: relative;
+        z-index: 1;
+        height: 70px;
+        display: grid;
+        grid-template-columns: 1fr minmax(260px, 438px) 1fr;
+        align-items: center;
+        gap: 24px;
+        padding: 0 36px;
+    }
+
+    .front-fixed-brand {
+        position: relative;
+        z-index: 1;
+        display: inline-flex;
+        align-items: center;
+        color: #fff !important;
+        text-decoration: none !important;
+        font-size: 1.45rem;
+        font-weight: 900;
+    }
+
+    .front-fixed-brand i {
+        margin-right: 7px;
+    }
+
+    .front-fixed-search {
+        height: 44px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 0 22px;
+        border: 2px solid #d7a928;
+        border-radius: 13px;
+        background: #fff;
+        color: #9aa3af;
+        box-shadow: 0 0 8px rgba(255, 255, 255, 0.22);
+    }
+
+    .front-fixed-search input {
+        width: 100%;
+        border: 0;
+        outline: 0;
+        background: transparent;
+        color: #132c4c;
+    }
+
+    .front-fixed-top-icons {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 34px;
+        color: #fff;
+    }
+
+    .front-fixed-top-icons a,
+    .front-fixed-top-icons span {
+        color: #fff !important;
+        text-decoration: none;
+    }
+
+    .front-fixed-avatar {
+        width: 48px;
+        height: 48px;
+        border: 3px solid #d7b528;
+        border-radius: 50%;
+        background: #fff;
+        display: inline-block;
+    }
+
+    .front-fixed-navline {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 1;
+        min-height: 76px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 24px;
+        padding: 0 56px;
+    }
+
+    .front-fixed-links {
+        display: flex;
+        align-items: center;
+        gap: 18px;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+        overflow-x: auto;
+        scrollbar-width: none;
+    }
+
+    .front-fixed-links::-webkit-scrollbar {
+        display: none;
+    }
+
+    .front-fixed-links a,
+    .front-fixed-links .front-fixed-text {
+        min-height: 48px;
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        border-radius: 7px;
+        padding: 0 12px;
+        color: #b9bfce !important;
+        text-decoration: none !important;
+        font-size: 0.86rem;
+        font-weight: 900;
+        white-space: nowrap;
+    }
+
+    .front-fixed-links li:first-child a,
+    .front-fixed-links a:hover {
+        background: #d8b32e !important;
+        color: #070b22 !important;
+    }
+
+    .front-fixed-links .front-fixed-text {
+        color: #17172a !important;
+        font-weight: 500;
+    }
+
+    .front-fixed-session {
+        display: flex;
+        align-items: center;
+        gap: 18px;
+        white-space: nowrap;
+    }
+
+    .front-fixed-lang {
+        min-width: 182px;
+        min-height: 32px;
+        padding: 0 15px;
+        border: 1px solid #d7a928;
+        border-radius: 8px;
+        background: #fff;
+        color: #101525;
+        font-size: 0.85rem;
+        text-align: center;
+    }
+
+    .front-fixed-logout {
+        color: #ff3030 !important;
+        text-decoration: none !important;
+        font-weight: 900;
+        font-size: 0.88rem;
+    }
+
+    .front-fixed-navbar ~ .museum-chrome,
+    .front-fixed-navbar ~ .museum-footer,
+    body.java-dashboard-page .front-fixed-navbar,
+    body.java-auth-page .front-fixed-navbar,
+    body .main-navbar,
+    body .museum-chrome,
+    body header.museum-topbar,
+    body .museum-forum-app > .museum-topbar {
+        display: none !important;
+    }
+
+    @media (max-width: 760px) {
+        .front-fixed-navbar {
+            height: 132px !important;
+        }
+
+        body {
+            padding-top: 132px !important;
+        }
+
+        .front-fixed-navbar::after,
+        .front-fixed-navline {
+            height: 68px;
+            min-height: 68px;
+        }
+
+        .front-fixed-topbar {
+            height: 64px;
+            grid-template-columns: 1fr auto;
+            padding: 0 18px;
+        }
+
+        .front-fixed-search {
+            display: none;
+        }
+
+        .front-fixed-navline {
+            padding: 0 18px;
+        }
+
+        .front-fixed-session {
+            display: none;
+        }
+    }
+</style>
+
+<nav class="front-fixed-navbar" aria-label="Navigation principale">
+    <div class="front-fixed-topbar">
+        <a href="{{ path('app_home') }}" class="front-fixed-brand"><i class="fas fa-landmark" aria-hidden="true"></i> MUSEUM DIGITAL</a>
+        <form class="front-fixed-search" action="{{ path('produits_front') }}" method="GET">
+            <i class="fas fa-search" aria-hidden="true"></i>
+            <input type="text" name="q" placeholder="Rechercher...">
+        </form>
+        <div class="front-fixed-top-icons">
+            <a href="{{ path('app_produit_cart') }}" title="Panier" data-cart-modal-trigger><i class="fas fa-shopping-cart" aria-hidden="true"></i></a>
+            <span title="Boutique"><i class="fas fa-shopping-bag" aria-hidden="true"></i></span>
+            {% if app.user %}
+                <a href="{{ path('app_profile') }}" class="front-fixed-avatar" title="Modifier le profil" aria-label="Modifier le profil"></a>
+            {% else %}
+                <a href="{{ path('app_login') }}" class="front-fixed-avatar" title="Connexion" aria-label="Connexion"></a>
+            {% endif %}
+        </div>
+    </div>
+    <div class="front-fixed-navline">
+        <ul class="front-fixed-links">
+            <li><a href="{{ path('app_home') }}"><i class="fas fa-home"></i> Accueil</a></li>
+            <li><a href="{{ path('produits_front') }}"><i class="fas fa-store"></i> Boutique</a></li>
+            <li><a href="{{ path('app_forum') }}"><i class="fas fa-comment"></i> Forum</a></li>
+            <li><a href="{{ path('app_offer_job_index') }}"><i class="fas fa-briefcase"></i> Offres d'Emploi</a></li>
+            <li><a href="{{ path('app_evenement_front') }}"><i class="fas fa-theater-masks"></i> Evenements</a></li>
+            {% if app.user %}
+                <li><a href="{{ path('app_user_candidatures') }}"><i class="fas fa-clipboard"></i> Mes Candidatures</a></li>
+            {% endif %}
+        </ul>
+        <div class="front-fixed-session">
+            <select class="front-fixed-lang" aria-label="Langue"><option>FR Francais</option></select>
+            {% if app.user %}
+                <a href="{{ path('app_logout') }}" class="front-fixed-logout"><i class="fas fa-door-open"></i> Deconnexion</a>
+            {% else %}
+                <a href="{{ path('app_login') }}" class="front-fixed-logout"><i class="fas fa-door-open"></i> Connexion</a>
+            {% endif %}
+        </div>
+    </div>
+</nav>

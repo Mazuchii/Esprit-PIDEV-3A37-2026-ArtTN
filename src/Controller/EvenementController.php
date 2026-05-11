@@ -7,8 +7,6 @@ use App\Entity\Reservation;
 use App\Form\EvenementType;
 use App\Repository\EvenementRepository;
 use App\Repository\ReservationRepository;
-use App\Service\PriceOptimizerService;
-use App\Service\RecommendationService;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\File\Exception\FileException;
@@ -29,8 +27,10 @@ class EvenementController extends AbstractController
     {
         $searchTerm = $request->query->get('search', '');
         $categoryFilter = $request->query->get('category', 'all');
+        $sort = $request->query->get('sort', 'date_asc');
         $page = $request->query->getInt('page', 1);
         $limit = 6;
+        $sortDirection = $sort === 'date_desc' ? 'DESC' : 'ASC';
 
         $queryBuilder = $repo->createQueryBuilder('e');
 
@@ -44,34 +44,37 @@ class EvenementController extends AbstractController
                 ->setParameter('category', $categoryFilter);
         }
 
-        $queryBuilder->orderBy('e.date_evenement', 'ASC');
+        $queryBuilder->orderBy('e.dateEvenement', $sortDirection);
 
         $totalEvenements = count($queryBuilder->getQuery()->getResult());
-        $totalPages = ceil($totalEvenements / $limit);
-        $offset = ($page - 1) * $limit;
+        $totalPages = $categoryFilter === 'all' ? 1 : ceil($totalEvenements / $limit);
 
-        $queryBuilder->setFirstResult($offset)->setMaxResults($limit);
+        if ($categoryFilter !== 'all') {
+            $offset = ($page - 1) * $limit;
+            $queryBuilder->setFirstResult($offset)->setMaxResults($limit);
+        }
+
         $evenements = $queryBuilder->getQuery()->getResult();
 
         $evenementsWithPlaces = [];
         foreach ($evenements as $evenement) {
             $totalReserved = $em->createQueryBuilder()
-                ->select('SUM(r.nbPlaces)')
+                ->select('SUM(r.numberOfTickets)')
                 ->from(Reservation::class, 'r')
                 ->where('r.evenement = :evenement')
-                ->andWhere('r.statut = :statut')
+                ->andWhere('r.status IN (:statuts)')
                 ->setParameter('evenement', $evenement)
-                ->setParameter('statut', 'acceptée')
+                ->setParameter('statuts', ['PENDING', 'CONFIRMED', 'en attente', 'acceptée'])
                 ->getQuery()
                 ->getSingleScalarResult() ?? 0;
 
-            $placesDisponibles = max(0, (int)$evenement->getNbPlaces() - (int)$totalReserved);
+            $placesDisponibles = max(0, $evenement->getNbPlaces() - $totalReserved);
             
             $evenementsWithPlaces[] = [
                 'evenement' => $evenement,
                 'places_disponibles' => $placesDisponibles,
                 'pourcentage' => $evenement->getNbPlaces() > 0 ? 
-                    (($evenement->getNbPlaces() - $placesDisponibles) / (float)$evenement->getNbPlaces()) * 100 : 0
+                    (($evenement->getNbPlaces() - $placesDisponibles) / $evenement->getNbPlaces()) * 100 : 0
             ];
         }
 
@@ -81,37 +84,37 @@ class EvenementController extends AbstractController
             'currentCategory' => $categoryFilter,
             'currentPage' => $page,
             'totalPages' => $totalPages,
-            'categories' => $repo->findAllCategories()
+            'categories' => $repo->findAllCategories(),
+            'currentSort' => $sort,
         ]);
     }
 
     /**
-     * AJOUT�? : Méthode manquante qui causait l'erreur
+     * Méthode de détails de l'événement.
      */
     #[Route('/{id}/details', name: 'app_evenement_details', methods: ['GET'])]
-    public function details(Evenement $evenement, EntityManagerInterface $em, RecommendationService $recoService): Response
+    public function details(Evenement $evenement, EntityManagerInterface $em): Response
     {
         $totalReserved = $em->createQueryBuilder()
-            ->select('SUM(r.nbPlaces)')
+            ->select('SUM(r.numberOfTickets)')
             ->from(Reservation::class, 'r')
             ->where('r.evenement = :evenement')
-            ->andWhere('r.statut = :statut')
+            ->andWhere('r.status IN (:statuts)')
             ->setParameter('evenement', $evenement)
-            ->setParameter('statut', 'acceptée')
+            ->setParameter('statuts', ['PENDING', 'CONFIRMED', 'en attente', 'acceptée'])
             ->getQuery()
             ->getSingleScalarResult() ?? 0;
 
         return $this->render('front/evenement/details.html.twig', [
             'evenement' => $evenement,
-            'places_disponibles' => max(0, (int)$evenement->getNbPlaces() - (int)$totalReserved),
+            'places_disponibles' => max(0, $evenement->getNbPlaces() - $totalReserved),
             'pourcentage_remplissage' => $evenement->getNbPlaces() > 0 ? 
-                (($evenement->getNbPlaces() - (max(0, (int)$evenement->getNbPlaces() - (int)$totalReserved))) / (float)$evenement->getNbPlaces()) * 100 : 0,
-            'recommendations' => $recoService->getRecommendations($evenement, 3)
+                (($evenement->getNbPlaces() - (max(0, $evenement->getNbPlaces() - $totalReserved))) / $evenement->getNbPlaces()) * 100 : 0
         ]);
     }
 
     /**
-     * PARTIE ADMIN - Tableau de bord
+     * PARTIE ADMIN - Tableau de bord avec prédiction IA
      */
     #[Route('/admin/dashboard', name: 'app_evenement_dashboard', methods: ['GET', 'POST'])]
     public function dashboard(
@@ -119,8 +122,7 @@ class EvenementController extends AbstractController
         EvenementRepository $evenementRepository,
         ReservationRepository $reservationRepository,
         EntityManagerInterface $em,
-        SluggerInterface $slugger,
-        PriceOptimizerService $priceOptimizer
+        SluggerInterface $slugger
     ): Response
     {
         $this->denyAccessUnlessGranted('ROLE_ADMIN');
@@ -143,15 +145,12 @@ class EvenementController extends AbstractController
             $adresse = $request->request->get('adresse');
             if ($lat) $evenement->setLat((float)$lat);
             if ($lng) $evenement->setLng((float)$lng);
-            if ($adresse) $evenement->setAdresse((string)$adresse);
+            if ($adresse) $evenement->setAdresse($adresse);
             
-            $user = $this->getUser();
-            if ($user instanceof \App\Entity\User) {
-                $evenement->setCreatedBy($user);
-            }
+            $evenement->setCreatedBy($this->getUser());
             $em->persist($evenement);
             $em->flush();
-            $this->addFlash('success', '�?vénement créé avec succès!');
+            $this->addFlash('success', 'Événement créé avec succès!');
             return $this->redirectToRoute('app_evenement_dashboard');
         }
 
@@ -160,20 +159,20 @@ class EvenementController extends AbstractController
         
         foreach ($evenements as $evt) {
             $totalReserved = $em->createQueryBuilder()
-                ->select('SUM(r.nbPlaces)')
+                ->select('SUM(r.numberOfTickets)')
                 ->from(Reservation::class, 'r')
                 ->where('r.evenement = :evenement')
-                ->andWhere('r.statut = :statut')
+                ->andWhere('r.status IN (:statuts)')
                 ->setParameter('evenement', $evt)
-                ->setParameter('statut', 'acceptée')
+                ->setParameter('statuts', ['PENDING', 'CONFIRMED', 'en attente', 'acceptée'])
                 ->getQuery()
                 ->getSingleScalarResult() ?? 0;
                 
-            $revenue = (int)$totalReserved * (float)$evt->getPrix();
-            $capacite = (int)$evt->getNbPlaces();
-            $tauxRemplissage = ($capacite > 0) ? ((int)$totalReserved / $capacite) : 0;
+            $revenue = $totalReserved * $evt->getPrix();
+            $capacite = $evt->getNbPlaces();
+            $tauxRemplissage = ($capacite > 0) ? ($totalReserved / $capacite) : 0;
 
-            // LOGIQUE DE PR�?DICTION
+            // LOGIQUE DE PRÉDICTION
             $prediction = "Stable";
             $aiClass = "secondary";
             $recommandation = "Maintenir la stratégie actuelle.";
@@ -183,32 +182,28 @@ class EvenementController extends AbstractController
                 $aiClass = "danger";
                 $recommandation = "Succès massif ! Envisagez une deuxième date.";
             } elseif ($tauxRemplissage >= 0.5) {
-                $prediction = "SUCC�^S PR�?DIT";
+                $prediction = "SUCCÈS PRÉDIT";
                 $aiClass = "warning";
                 $recommandation = "Forte demande. Boostez la communication.";
             }
 
-            // Get AI price recommendation
-            $recommendedPrice = $priceOptimizer->getRecommendedPrice($evt);
-
             $stats[] = [
                 'evenement' => $evt,
-                'reservations' => (int)$totalReserved,
-                'revenue' => (float)$revenue,
-                'places_restantes' => max(0, $capacite - (int)$totalReserved),
+                'reservations' => $totalReserved,
+                'revenue' => $revenue,
+                'places_restantes' => max(0, $capacite - $totalReserved),
                 'prediction' => $prediction,
                 'ai_class' => $aiClass,
                 'recommandation' => $recommandation,
-                'revenu_final_estime' => ($tauxRemplissage > 0) ? round($revenue / $tauxRemplissage, 2) : 0,
-                'recommended_price' => $recommendedPrice
+                'revenu_final_estime' => ($tauxRemplissage > 0) ? round($revenue / $tauxRemplissage, 2) : 0
             ];
         }
 
         // Get reservation statistics
         $totalReservations = $reservationRepository->count([]);
-        $pendingReservations = $reservationRepository->count(['statut' => 'en attente']);
-        $acceptedReservations = $reservationRepository->count(['statut' => 'acceptée']);
-        $rejectedReservations = $reservationRepository->count(['statut' => 'rejetée']);
+        $pendingReservations = $reservationRepository->count(['status' => 'PENDING']);
+        $acceptedReservations = $reservationRepository->count(['status' => 'CONFIRMED']);
+        $rejectedReservations = $reservationRepository->count(['status' => 'CANCELLED']);
 
         $reservationStats = [
             'total' => $totalReservations,
@@ -304,8 +299,8 @@ class EvenementController extends AbstractController
         $categorie = isset($formData['categorie']) ? trim($formData['categorie']) : '';
         if (empty($categorie)) {
             $errors['categorie'] = ['message' => 'La catégorie est obligatoire.', 'field' => 'Catégorie'];
-        } elseif (strlen($categorie) < 2) {
-            $errors['categorie'] = ['message' => 'La catégorie doit contenir au moins 2 caractères.', 'field' => 'Catégorie'];
+        } elseif (!in_array($categorie, Evenement::CATEGORIES, true)) {
+            $errors['categorie'] = ['message' => 'La catégorie doit être EXPOSITION, CONFERENCE, ATELIER, VISITE_GUIDEE ou SPECTACLE.', 'field' => 'Catégorie'];
         }
         
         // Validate lieu
@@ -419,17 +414,14 @@ class EvenementController extends AbstractController
                 $evenement->setMotsCles($motsCles);
             }
             
-            $user = $this->getUser();
-            if ($user instanceof \App\Entity\User) {
-                $evenement->setCreatedBy($user);
-            }
+            $evenement->setCreatedBy($this->getUser());
             $entityManager->persist($evenement);
             $entityManager->flush();
             
             // Add flash message for dashboard
-            $this->addFlash('success', '�?vénement "' . $titre . '" créé avec succès!');
+            $this->addFlash('success', 'Événement "' . $titre . '" créé avec succès!');
             
-            return $this->json(['success' => true, 'message' => '�?vénement créé avec succès']);
+            return $this->json(['success' => true, 'message' => 'Événement créé avec succès']);
         } catch (\Exception $e) {
             error_log('Error saving event: ' . $e->getMessage());
             error_log('Stack trace: ' . $e->getTraceAsString());
@@ -496,11 +488,11 @@ class EvenementController extends AbstractController
         }
         
         // Validate categorie
-        $categorie = $formData['categorie'] ?? '';
+        $categorie = isset($formData['categorie']) ? trim($formData['categorie']) : '';
         if (empty($categorie)) {
             $errors['categorie'] = ['message' => 'La catégorie est obligatoire.', 'field' => 'Catégorie'];
-        } elseif (strlen($categorie) < 2) {
-            $errors['categorie'] = ['message' => 'La catégorie doit contenir au moins 2 caractères.', 'field' => 'Catégorie'];
+        } elseif (!in_array($categorie, Evenement::CATEGORIES, true)) {
+            $errors['categorie'] = ['message' => 'La catégorie doit être EXPOSITION, CONFERENCE, ATELIER, VISITE_GUIDEE ou SPECTACLE.', 'field' => 'Catégorie'];
         }
         
         // Validate lieu
@@ -542,11 +534,7 @@ class EvenementController extends AbstractController
         } else {
             $dateObj = \DateTime::createFromFormat('Y-m-d H:i', $dateEvenement);
             if (!$dateObj) {
-                try {
-                    $dateObj = new \DateTime($dateEvenement);
-                } catch (\Exception $e) {
-                    $dateObj = false;
-                }
+                $dateObj = new \DateTime($dateEvenement);
             }
             if ($dateObj === false) {
                 $errors['dateEvenement'] = ['message' => 'Format de date invalide. Utilisez YYYY-MM-DD HH:MM.', 'field' => 'Date de l\'événement'];
@@ -597,9 +585,9 @@ class EvenementController extends AbstractController
             $entityManager->flush();
             
             // Add flash message for dashboard
-            $this->addFlash('success', '�?vénement "' . $titre . '" modifié avec succès!');
+            $this->addFlash('success', 'Événement "' . $titre . '" modifié avec succès!');
             
-            return $this->json(['success' => true, 'message' => '�?vénement modifié avec succès']);
+            return $this->json(['success' => true, 'message' => 'Événement modifié avec succès']);
         } catch (\Exception $e) {
             error_log('Error updating event: ' . $e->getMessage());
             return $this->json(['success' => false, 'errors' => ['_form' => ['message' => 'Erreur serveur: ' . $e->getMessage(), 'field' => 'Formulaire']]], 400);
@@ -652,7 +640,7 @@ class EvenementController extends AbstractController
     public function delete(Request $request, Evenement $evenement, EntityManagerInterface $entityManager): Response
     {
         $this->denyAccessUnlessGranted('ROLE_ADMIN');
-        if ($this->isCsrfTokenValid('delete'.$evenement->getId(), (string)$request->request->get('_token'))) {
+        if ($this->isCsrfTokenValid('delete'.$evenement->getId(), $request->request->get('_token'))) {
             if ($evenement->getImage() && $evenement->getImage() !== 'default.jpg') $this->deleteOldImage($evenement->getImage());
             $entityManager->remove($evenement);
             $entityManager->flush();
@@ -668,7 +656,7 @@ class EvenementController extends AbstractController
     {
         $this->denyAccessUnlessGranted('ROLE_ADMIN');
         
-        if ($this->isCsrfTokenValid('delete'.$evenement->getId(), (string)$request->request->get('_token'))) {
+        if ($this->isCsrfTokenValid('delete'.$evenement->getId(), $request->request->get('_token'))) {
             if ($evenement->getImage() && $evenement->getImage() !== 'default.jpg') {
                 $this->deleteOldImage($evenement->getImage());
             }
@@ -676,11 +664,11 @@ class EvenementController extends AbstractController
             $entityManager->flush();
             
             // Add flash message for dashboard
-            $this->addFlash('success', '�?vénement supprimé avec succès!');
+            $this->addFlash('success', 'Événement supprimé avec succès!');
             
             return $this->json([
                 'success' => true,
-                'message' => '�?vénement supprimé avec succès'
+                'message' => 'Événement supprimé avec succès'
             ]);
         }
         
@@ -694,9 +682,7 @@ class EvenementController extends AbstractController
     {
         $safeFilename = $slugger->slug(pathinfo($imageFile->getClientOriginalName(), PATHINFO_FILENAME));
         $newFilename = $safeFilename.'-'.uniqid().'.'.$imageFile->guessExtension();
-        $projectDir = $this->getParameter('kernel.project_dir');
-        $safeProjectDir = is_string($projectDir) ? $projectDir : '';
-        $destination = $safeProjectDir.'/public/uploads/evenements';
+        $destination = $this->getParameter('kernel.project_dir').'/public/uploads/evenements';
         if (!file_exists($destination)) mkdir($destination, 0777, true);
         $imageFile->move($destination, $newFilename);
         return $newFilename;
@@ -704,9 +690,7 @@ class EvenementController extends AbstractController
 
     private function deleteOldImage(string $filename): void
     {
-        $projectDir = $this->getParameter('kernel.project_dir');
-        $safeProjectDir = is_string($projectDir) ? $projectDir : '';
-        $filePath = $safeProjectDir.'/public/uploads/evenements/'.$filename;
+        $filePath = $this->getParameter('kernel.project_dir').'/public/uploads/evenements/'.$filename;
         if (file_exists($filePath) && is_file($filePath)) unlink($filePath);
     }
 }

@@ -3,184 +3,360 @@
 namespace App\Entity;
 
 use App\Repository\ReservationRepository;
-use Doctrine\Common\Collections\ArrayCollection;
-use Doctrine\Common\Collections\Collection;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity(repositoryClass: ReservationRepository::class)]
+#[ORM\Table(name: 'reservations')]
 class Reservation
 {
     #[ORM\Id]
     #[ORM\GeneratedValue]
-    #[ORM\Column]
+    #[ORM\Column(name: 'id', type: 'integer')]
     private ?int $id = null;
 
     #[ORM\ManyToOne(inversedBy: 'reservations')]
-    #[ORM\JoinColumn(nullable: false)]
+    #[ORM\JoinColumn(name: 'event_id', referencedColumnName: 'id', nullable: false)]
     #[Assert\NotNull(message: 'Un événement doit être sélectionné.')]
     private ?Evenement $evenement = null;
 
-    #[ORM\Column]
-    private ?\DateTimeImmutable $dateReservation = null;
+    #[ORM\Column(name: 'client_name', length: 100)]
+    #[Assert\NotBlank(message: 'Le nom du client est obligatoire.')]
+    private ?string $clientName = null;
 
-    #[ORM\Column]
-    #[Assert\NotBlank(message: 'Le nombre de places est obligatoire.')]
-    #[Assert\Positive(message: 'Le nombre de places doit être supérieur à 0.')]
-    #[Assert\Range(
-        min: 1,
-        max: 500,
-        notInRangeMessage: 'Le nombre de places doit être entre 1 et 500.'
-    )]
-    private ?int $nbPlaces = null;
+    #[ORM\Column(name: 'client_email', length: 100)]
+    #[Assert\NotBlank(message: "L'email du client est obligatoire.")]
+    #[Assert\Email(message: "L'email n'est pas valide.")]
+    private ?string $clientEmail = null;
 
-    #[ORM\Column]
-    private ?float $prixTotal = null;
+    #[ORM\Column(name: 'client_phone', length: 20, nullable: true)]
+    private ?string $clientPhone = null;
 
-    #[ORM\Column(length: 255)]
-    private ?string $statut = null;
+    #[ORM\Column(name: 'reservation_date', type: Types::DATETIME_MUTABLE, nullable: true, options: ['default' => 'CURRENT_TIMESTAMP'])]
+    private ?\DateTimeInterface $reservationDate = null;
 
-    #[ORM\Column(length: 255, nullable: true)]
-    #[Assert\When(
-        expression: 'this.getUser() === null',
-        constraints: [
-            new Assert\NotBlank(message: 'Le nom est obligatoire.'),
-            new Assert\Length(
-                min: 2,
-                max: 100,
-                minMessage: 'Le nom doit contenir au minimum 2 caractères.',
-                maxMessage: 'Le nom ne peut pas dépasser 100 caractères.'
-            ),
-            new Assert\Regex(
-                pattern: '/^[a-zA-Z�?-ÿ\s\'-]+$/',
-                message: 'Le nom ne peut contenir que des lettres, espaces, apostrophes et tirets.'
-            )
-        ]
-    )]
-    private ?string $name = null;
+    #[ORM\Column(name: 'number_of_tickets', type: 'integer')]
+    #[Assert\NotBlank(message: 'Le nombre de billets est obligatoire.')]
+    #[Assert\Positive(message: 'Le nombre de billets doit être supérieur à 0.')]
+    private ?int $numberOfTickets = null;
 
-    #[ORM\Column(length: 255, nullable: true)]
-    #[Assert\When(
-        expression: 'this.getUser() === null',
-        constraints: [
-            new Assert\NotBlank(message: 'Le prénom est obligatoire.'),
-            new Assert\Length(
-                min: 2,
-                max: 100,
-                minMessage: 'Le prénom doit contenir au minimum 2 caractères.',
-                maxMessage: 'Le prénom ne peut pas dépasser 100 caractères.'
-            ),
-            new Assert\Regex(
-                pattern: '/^[a-zA-Z�?-ÿ\s\'-]+$/',
-                message: 'Le prénom ne peut contenir que des lettres, espaces, apostrophes et tirets.'
-            )
-        ]
-    )]
-    private ?string $surname = null;
+    #[ORM\Column(name: 'total_price', type: 'decimal', precision: 10, scale: 2)]
+    private ?string $totalPrice = null;
 
-    #[ORM\Column(length: 255, nullable: true)]
-    #[Assert\When(
-        expression: 'this.getUser() === null',
-        constraints: [
-            new Assert\NotBlank(message: 'L\'adresse email est obligatoire.'),
-            new Assert\Email(message: 'L\'adresse email n\'est pas valide.')
-        ]
-    )]
-    private ?string $mail = null;
+    #[ORM\Column(name: 'status', length: 50, nullable: true, options: ['default' => 'PENDING'])]
+    private ?string $status = 'PENDING';
 
-    #[ORM\Column(length: 255, nullable: true)]
-    #[Assert\When(
-        expression: 'this.getUser() === null',
-        constraints: [
-            new Assert\NotBlank(message: 'Le numéro de téléphone est obligatoire.'),
-            new Assert\Regex(
-                pattern: '/^[0-9+\-\s()]+$/',
-                message: 'Le numéro de téléphone n\'est pas valide.'
-            ),
-            new Assert\Length(
-                min: 8,
-                max: 20,
-                minMessage: 'Le numéro doit contenir au minimum 8 caractères.',
-                maxMessage: 'Le numéro ne peut pas dépasser 20 caractères.'
-            )
-        ]
-    )]
-    private ?string $tel = null;
+    #[ORM\Column(name: 'payment_method', length: 50, nullable: true)]
+    private ?string $paymentMethod = null;
 
-    #[ORM\Column(type: Types::TEXT, nullable: true)]
-    #[Assert\Length(
-        max: 1000,
-        maxMessage: 'Les informations supplémentaires ne peuvent pas dépasser 1000 caractères.'
-    )]
-    private ?string $informations = null;
+    #[ORM\Column(name: 'special_requests', type: Types::TEXT, nullable: true)]
+    private ?string $specialRequests = null;
 
-    #[ORM\ManyToOne(targetEntity: User::class, inversedBy: 'reservations')]
-    #[ORM\JoinColumn(name: 'user_id', referencedColumnName: 'id', nullable: true)]
+    #[ORM\Column(name: 'qr_code', length: 255, nullable: true)]
+    private ?string $qrCode = null;
+
+    #[ORM\Column(name: 'selected_seats', type: Types::TEXT, nullable: true)]
+    private ?string $selectedSeats = null;
+
+    #[ORM\Column(name: 'event_date', type: Types::DATE_MUTABLE, nullable: true)]
+    private ?\DateTimeInterface $eventDate = null;
+
+    #[ORM\Transient]
     private ?User $user = null;
 
-    /**
-     * @var Collection<int, Siege>
-     * AJOUT DU CASCADE PERSIST POUR LA COH�?RENCE
-     */
-    #[ORM\OneToMany(targetEntity: Siege::class, mappedBy: 'reservation', cascade: ['persist'])]
-    private Collection $siegesSelectionnes;
+    #[ORM\Transient]
+    private ?string $surname = null;
 
     public function __construct()
     {
-        $this->siegesSelectionnes = new ArrayCollection();
+        $this->reservationDate = new \DateTime();
+        $this->status = 'PENDING';
     }
 
-    // ... (Garder tous tes getters et setters tels quels) ...
-    public function getId(): ?int { return $this->id; }
-    public function getEvenement(): ?Evenement { return $this->evenement; }
-    public function setEvenement(?Evenement $evenement): static { $this->evenement = $evenement; return $this; }
-    public function getDateReservation(): ?\DateTimeImmutable { return $this->dateReservation; }
-    public function setDateReservation(\DateTimeImmutable $dateReservation): static { $this->dateReservation = $dateReservation; return $this; }
-    public function getNbPlaces(): ?int { return $this->nbPlaces; }
-    public function setNbPlaces(int $nbPlaces): static { $this->nbPlaces = $nbPlaces; return $this; }
-    public function getPrixTotal(): ?float { return $this->prixTotal; }
-    public function setPrixTotal(float $prixTotal): static { $this->prixTotal = $prixTotal; return $this; }
-    public function getStatut(): ?string { return $this->statut; }
-    public function setStatut(string $statut): static { $this->statut = $statut; return $this; }
-    public function getName(): ?string { return $this->name; }
-    public function setName(?string $name): static { $this->name = $name; return $this; }
-    public function getSurname(): ?string { return $this->surname; }
-    public function setSurname(?string $surname): static { $this->surname = $surname; return $this; }
-    public function getMail(): ?string { return $this->mail; }
-    public function setMail(?string $mail): static { $this->mail = $mail; return $this; }
-    public function getTel(): ?string { return $this->tel; }
-    public function setTel(?string $tel): static { $this->tel = $tel; return $this; }
-    public function getInformations(): ?string { return $this->informations; }
-    public function setInformations(?string $informations): static { $this->informations = $informations; return $this; }
-    public function getUser(): ?User { return $this->user; }
-    public function setUser(?User $user): static { $this->user = $user; return $this; }
-    
-    public function getFullName(): string {
-        return $this->user ? $this->user->getNom() . ' ' . $this->user->getPrenom() : $this->name . ' ' . $this->surname;
-    }
-
-    /**
-     * @return Collection<int, Siege>
-     */
-    public function getSiegesSelectionnes(): Collection { return $this->siegesSelectionnes; }
-
-    public function addSiegesSelectionne(Siege $siegesSelectionne): static
+    public function getId(): ?int
     {
-        if (!$this->siegesSelectionnes->contains($siegesSelectionne)) {
-            $this->siegesSelectionnes->add($siegesSelectionne);
-            $siegesSelectionne->setReservation($this);
-        }
+        return $this->id;
+    }
+
+    public function getEvenement(): ?Evenement
+    {
+        return $this->evenement;
+    }
+
+    public function setEvenement(?Evenement $evenement): static
+    {
+        $this->evenement = $evenement;
         return $this;
     }
 
-    public function removeSiegesSelectionne(Siege $siegesSelectionne): static
+    public function getClientName(): ?string
     {
-        if ($this->siegesSelectionnes->removeElement($siegesSelectionne)) {
-            if ($siegesSelectionne->getReservation() === $this) {
-                $siegesSelectionne->setReservation(null);
-            }
-        }
+        return $this->clientName;
+    }
+
+    public function setClientName(string $clientName): static
+    {
+        $this->clientName = $clientName;
         return $this;
+    }
+
+    public function getClientEmail(): ?string
+    {
+        return $this->clientEmail;
+    }
+
+    public function setClientEmail(string $clientEmail): static
+    {
+        $this->clientEmail = $clientEmail;
+        return $this;
+    }
+
+    public function getClientPhone(): ?string
+    {
+        return $this->clientPhone;
+    }
+
+    public function setClientPhone(?string $clientPhone): static
+    {
+        $this->clientPhone = $clientPhone;
+        return $this;
+    }
+
+    public function getReservationDate(): ?\DateTimeInterface
+    {
+        return $this->reservationDate;
+    }
+
+    public function setReservationDate(\DateTimeInterface $reservationDate): static
+    {
+        $this->reservationDate = $reservationDate;
+        return $this;
+    }
+
+    // Alias pour compatibilité
+    public function getDateReservation(): ?\DateTimeInterface
+    {
+        return $this->reservationDate;
+    }
+
+    public function setDateReservation(\DateTimeInterface $dateReservation): static
+    {
+        $this->reservationDate = $dateReservation;
+        return $this;
+    }
+
+    public function getNumberOfTickets(): ?int
+    {
+        return $this->numberOfTickets;
+    }
+
+    public function setNumberOfTickets(int $numberOfTickets): static
+    {
+        $this->numberOfTickets = $numberOfTickets;
+        return $this;
+    }
+
+    // Alias pour compatibilité
+    public function getNbPlaces(): ?int
+    {
+        return $this->numberOfTickets;
+    }
+
+    public function setNbPlaces(int $nbPlaces): static
+    {
+        $this->numberOfTickets = $nbPlaces;
+        return $this;
+    }
+
+    public function getTotalPrice(): ?string
+    {
+        return $this->totalPrice;
+    }
+
+    public function setTotalPrice(string $totalPrice): static
+    {
+        $this->totalPrice = $totalPrice;
+        return $this;
+    }
+
+    // Alias pour compatibilité
+    public function getPrixTotal(): ?string
+    {
+        return $this->totalPrice;
+    }
+
+    public function setPrixTotal(string $prixTotal): static
+    {
+        $this->totalPrice = $prixTotal;
+        return $this;
+    }
+
+    public function getStatus(): ?string
+    {
+        return $this->status;
+    }
+
+    public function setStatus(string $status): static
+    {
+        $this->status = $status;
+        return $this;
+    }
+
+    // Alias pour compatibilité
+    public function getStatut(): ?string
+    {
+        return $this->status;
+    }
+
+    public function setStatut(string $statut): static
+    {
+        $this->status = $statut;
+        return $this;
+    }
+
+    public function getPaymentMethod(): ?string
+    {
+        return $this->paymentMethod;
+    }
+
+    public function setPaymentMethod(?string $paymentMethod): static
+    {
+        $this->paymentMethod = $paymentMethod;
+        return $this;
+    }
+
+    public function getSpecialRequests(): ?string
+    {
+        return $this->specialRequests;
+    }
+
+    public function setSpecialRequests(?string $specialRequests): static
+    {
+        $this->specialRequests = $specialRequests;
+        return $this;
+    }
+
+    // Alias pour compatibilité
+    public function getInformations(): ?string
+    {
+        return $this->specialRequests;
+    }
+
+    public function setInformations(?string $informations): static
+    {
+        $this->specialRequests = $informations;
+        return $this;
+    }
+
+    public function getQrCode(): ?string
+    {
+        return $this->qrCode;
+    }
+
+    public function setQrCode(?string $qrCode): static
+    {
+        $this->qrCode = $qrCode;
+        return $this;
+    }
+
+    public function getSelectedSeats(): ?string
+    {
+        return $this->selectedSeats;
+    }
+
+    public function setSelectedSeats(?string $selectedSeats): static
+    {
+        $this->selectedSeats = $selectedSeats;
+        return $this;
+    }
+
+    public function getEventDate(): ?\DateTimeInterface
+    {
+        return $this->eventDate;
+    }
+
+    public function setEventDate(?\DateTimeInterface $eventDate): static
+    {
+        $this->eventDate = $eventDate;
+        return $this;
+    }
+
+    // Alias pour compatibilité - anciens champs
+    public function getName(): ?string
+    {
+        return $this->clientName;
+    }
+
+    public function setName(?string $name): static
+    {
+        $this->clientName = $name;
+        return $this;
+    }
+
+    public function getMail(): ?string
+    {
+        return $this->clientEmail;
+    }
+
+    public function setMail(?string $mail): static
+    {
+        $this->clientEmail = $mail;
+        return $this;
+    }
+
+    public function getTel(): ?string
+    {
+        return $this->clientPhone;
+    }
+
+    public function setTel(?string $tel): static
+    {
+        $this->clientPhone = $tel;
+        return $this;
+    }
+
+    public function getUser(): ?User
+    {
+        return $this->user;
+    }
+
+    public function setUser(?User $user): static
+    {
+        $this->user = $user;
+        return $this;
+    }
+
+    public function getSurname(): ?string
+    {
+        return $this->surname;
+    }
+
+    public function setSurname(?string $surname): static
+    {
+        $this->surname = $surname;
+        return $this;
+    }
+
+    public function getSiegesSelectionnes(): array
+    {
+        if (!$this->selectedSeats) {
+            return [];
+        }
+
+        return array_map(
+            fn (string $seatId): array => ['reference' => trim($seatId)],
+            array_filter(explode(',', $this->selectedSeats))
+        );
+    }
+
+    public function getFullName(): string
+    {
+        return $this->clientName ?? '';
+    }
+
+    public function __toString(): string
+    {
+        return $this->clientName . ' - ' . $this->clientEmail;
     }
 }

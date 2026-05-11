@@ -1,0 +1,224 @@
+<link rel="stylesheet" href="{{ asset('css/java-user.css') }}">
+{% if not front_only|default(false) %}
+    <script>document.body.classList.add('java-dashboard-page', 'candidate-modal-page');</script>
+    {% include 'dashboard/_sidebar.html.twig' with {'active_section': 'candidatures'} %}
+{% endif %}
+
+<style>
+body.candidate-modal-page {
+    background: #eaf1f5;
+}
+
+body.candidate-modal-page .dashboard-navbar,
+body.candidate-modal-page .main-navbar {
+    display: none;
+}
+
+.candidate-modal-backdrop {
+    min-height: 100vh;
+    margin-left: 323px;
+    display: grid;
+    place-items: center;
+    padding: 24px;
+    background:
+        linear-gradient(rgba(255,255,255,0.64), rgba(255,255,255,0.64)),
+        #f8f6f2;
+}
+
+.candidate-modal-window {
+    width: min(532px, calc(100vw - 380px));
+    border: 1px solid #d8ae2a;
+    border-radius: 8px;
+    background: #fff;
+    box-shadow: 0 26px 58px rgba(15, 23, 42, 0.28);
+    overflow: hidden;
+}
+
+.candidate-modal-titlebar {
+    height: 31px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 12px 0 8px;
+    border-bottom: 1px solid #d9dde6;
+    background: #f7f8fb;
+    color: #1f2937;
+    font-size: 0.78rem;
+}
+
+.candidate-window-controls {
+    display: inline-flex;
+    gap: 18px;
+    color: #20242b;
+    font-size: 0.9rem;
+}
+
+.candidate-modal-content {
+    padding: 28px 26px 26px;
+}
+
+.candidate-modal-heading {
+    margin: 0 0 16px;
+    padding-bottom: 16px;
+    border-bottom: 2px solid #e5e7eb;
+    color: #d49a1d;
+    font-size: 1.28rem;
+    font-weight: 900;
+}
+
+.candidate-modal-form {
+    display: grid;
+    gap: 15px;
+}
+
+.modal-field label,
+.modal-field > label {
+    display: block;
+    margin-bottom: 6px;
+    color: #1f2937;
+    font-size: 0.8rem;
+    font-weight: 900;
+}
+
+.modal-select,
+.modal-textarea {
+    width: 100%;
+    border: 1px solid #e1e5ed;
+    border-radius: 7px;
+    background: #fff;
+    color: #1f2937;
+    font-size: 0.82rem;
+    outline: none;
+    box-shadow: inset 0 1px 3px rgba(15, 23, 42, 0.08);
+}
+
+.modal-select {
+    height: 27px;
+    padding: 0 18px;
+    border-color: #d8ae2a;
+}
+
+.modal-textarea {
+    min-height: 98px;
+    resize: vertical;
+    padding: 10px;
+}
+
+.modal-textarea::placeholder {
+    color: #b8bfca;
+}
+
+.modal-file-row {
+    display: grid;
+    grid-template-columns: 1fr 94px;
+    gap: 10px;
+    align-items: center;
+}
+
+.modal-file-name {
+    height: 18px;
+    display: flex;
+    align-items: center;
+    min-width: 0;
+    padding: 0 13px;
+    border: 1px solid #e1e5ed;
+    border-radius: 999px;
+    color: #b8bfca;
+    font-size: 0.8rem;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    box-shadow: inset 0 1px 3px rgba(15, 23, 42, 0.06);
+}
+
+.modal-file-button {
+    height: 34px;
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    margin: 0 !important;
+    border-radius: 8px;
+    background: #d8ae2a;
+    color: #071323 !important;
+    font-size: 0.78rem !important;
+    font-weight: 900 !important;
+    cursor: pointer;
+}
+
+.modal-file-input {
+    display: none;
+}
+
+.modal-error {
+    margin-top: 5px;
+    color: #c0392b;
+    font-size: 0.78rem;
+    font-weight: 700;
+}
+
+.candidate-modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 14px;
+    margin-top: 10px;
+}
+
+.candidate-modal-btn {
+    min-width: 86px;
+    min-height: 36px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid #d9e1ef;
+    border-radius: 8px;
+    font-size: 0.78rem;
+    font-weight: 900;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.candidate-modal-btn.light {
+    background: #fff;
+    color: #10233b;
+}
+
+.candidate-modal-btn.gold {
+    border-color: #d8ae2a;
+    background: #d8ae2a;
+    color: #071323;
+}
+
+.candidate-modal-flash {
+    margin-bottom: 12px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    background: #fdecea;
+    color: #8a1f17;
+    font-size: 0.82rem;
+    font-weight: 700;
+}
+
+@media (max-width: 1100px) {
+    .candidate-modal-backdrop {
+        margin-left: 0;
+    }
+
+    .candidate-modal-window {
+        width: min(532px, calc(100vw - 28px));
+    }
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    document.querySelectorAll('[data-file-input]').forEach(function(input) {
+        input.addEventListener('change', function() {
+            const shell = input.closest('.modal-file-row');
+            const label = shell ? shell.querySelector('[data-file-name]') : null;
+            if (label) {
+                label.textContent = input.files && input.files.length ? input.files[0].name : 'Aucun fichier selectionne';
+            }
+        });
+    });
+});
+</script>

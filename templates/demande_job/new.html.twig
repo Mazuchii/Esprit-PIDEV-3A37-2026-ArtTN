@@ -1,89 +1,247 @@
-{# templates/demande_job/new.html.twig #}
 {% extends 'base.html.twig' %}
 
-{% block title %}Deposer une candidature - Art.tn{% endblock %}
+{% block title %}{{ is_front_apply|default(false) and demande_job.offre ? 'Postuler - ' ~ demande_job.offre.titre : 'Nouvelle Candidature' }}{% endblock %}
 
 {% block body %}
-    <style>
-        .action-btn {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 6px;
-            border: 1px solid transparent;
-            border-radius: 10px;
-            padding: 9px 14px;
-            font-size: 0.88rem;
-            font-weight: 700;
-            text-decoration: none;
-            cursor: pointer;
-            transition: all 0.2s ease;
-        }
-        .action-btn:hover { transform: translateY(-1px); }
-        .action-btn-view {
-            background: #fff;
-            color: #3d2410;
-            border-color: #ccb191;
-        }
-    </style>
+    {% if is_front_apply|default(false) %}
+        <style>
+            body {
+                background: #f6f2ec !important;
+                color: #17172a;
+                overflow: hidden;
+            }
 
-    <h1 class="main-page-title">Nouvelle Candidature</h1>
+            body::before { display: none !important; }
 
-    <div class="glass-section-card" style="padding: 40px;">
-        {% for message in app.flashes('success') %}
-            <div style="background: #d4edda; color: #155724; padding: 15px; border-radius: 8px; margin-bottom: 20px; border-left: 4px solid #28a745;">
-                <i class="fas fa-check-circle"></i> {{ message }}
+            body > .page-container {
+                max-width: none !important;
+                padding: 0 !important;
+                margin: 0 !important;
+            }
+
+            .main-page-title { display: none !important; }
+
+            .front-fixed-links li:nth-child(4) a {
+                background: #d8b32e !important;
+                color: #070b22 !important;
+                box-shadow: 0 8px 18px rgba(216, 179, 46, 0.3);
+            }
+
+            .front-offers-backdrop {
+                min-height: calc(100vh - 148px);
+                padding: 38px 44px 96px;
+                position: relative;
+                background: #f6f2ec;
+                overflow: hidden;
+            }
+
+            .front-offers-heading {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 20px;
+                margin-bottom: 34px;
+                padding-bottom: 14px;
+                border-bottom: 1px solid #e7e0d4;
+            }
+
+            .front-offers-heading h1 {
+                margin: 0;
+                color: #17172a;
+                font-size: 1.55rem;
+                font-weight: 900;
+            }
+
+            .front-favorites-btn {
+                min-height: 36px;
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                padding: 0 26px;
+                border-radius: 999px;
+                background: #d8b32e;
+                color: #070b22;
+                font-size: 0.92rem;
+                font-weight: 900;
+                text-decoration: none;
+                box-shadow: 0 8px 18px rgba(216, 179, 46, 0.24);
+            }
+
+            .front-offer-grid {
+                display: grid;
+                grid-template-columns: repeat(4, minmax(240px, 1fr));
+                gap: 22px;
+                max-width: 1190px;
+            }
+
+            .front-offer-card {
+                min-height: 195px;
+                display: flex;
+                flex-direction: column;
+                padding: 20px;
+                border: 1px solid #d7a928;
+                border-radius: 8px;
+                background: #fff;
+                box-shadow: 0 8px 16px rgba(15, 23, 42, 0.08);
+            }
+
+            .front-offer-card h2 {
+                margin: 0;
+                color: #172234;
+                font-size: 1.05rem;
+                line-height: 1.25;
+                font-weight: 900;
+            }
+
+            .front-offer-salary {
+                margin-top: 10px;
+                color: #cf8900;
+                font-size: 0.83rem;
+                font-weight: 900;
+            }
+
+            .front-offer-desc {
+                margin-top: 20px;
+                color: #5f6f86;
+                line-height: 1.38;
+                font-size: 0.84rem;
+            }
+
+            .front-offer-actions {
+                margin-top: auto;
+                display: flex;
+                gap: 10px;
+            }
+
+            .front-offer-action {
+                min-height: 35px;
+                min-width: 114px;
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                border-radius: 7px;
+                background: #d8b32e;
+                color: #070b22;
+                font-size: 0.8rem;
+                font-weight: 900;
+                text-decoration: none;
+            }
+
+            .candidate-modal-overlay {
+                position: fixed;
+                inset: 0;
+                z-index: 1800;
+                display: grid;
+                place-items: start center;
+                padding-top: 116px;
+                background: rgba(255, 255, 255, 0.55);
+            }
+
+            .candidate-modal-window {
+                width: 534px;
+                max-width: calc(100vw - 30px);
+                border: 1px solid #d8ae2a;
+                border-radius: 8px;
+                background: #fff;
+                box-shadow: 0 26px 58px rgba(15, 23, 42, 0.28);
+                overflow: hidden;
+            }
+
+            .candidate-modal-titlebar {
+                height: 31px;
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                padding: 0 12px 0 8px;
+                border-bottom: 1px solid #d9dde6;
+                background: #f7f8fb;
+                color: #1f2937;
+                font-size: 0.78rem;
+            }
+
+            .candidate-window-controls {
+                display: inline-flex;
+                gap: 18px;
+                color: #20242b;
+                font-size: 0.9rem;
+            }
+
+            .candidate-modal-content { padding: 28px 26px 26px; }
+
+            .candidate-modal-heading {
+                margin: 0 0 16px;
+                padding-bottom: 16px;
+                border-bottom: 2px solid #e5e7eb;
+                color: #d49a1d;
+                font-size: 1.28rem;
+                font-weight: 900;
+            }
+        </style>
+        {% include 'demande_job/_modal_shell_style.html.twig' with {'front_only': true} %}
+
+        <main class="front-offers-backdrop">
+            <div class="front-offers-heading">
+                <h1>Opportunites a la une</h1>
+                <a href="{{ path('app_offer_job_favorites') }}" class="front-favorites-btn"><i class="fas fa-star" aria-hidden="true"></i>&nbsp; Mes favoris</a>
             </div>
-        {% endfor %}
 
-        {% for message in app.flashes('warning') %}
-            <div style="background: #fff3cd; color: #856404; padding: 15px; border-radius: 8px; margin-bottom: 20px; border-left: 4px solid #ffc107;">
-                <i class="fas fa-exclamation-triangle"></i> {{ message }}
+            <div class="front-offer-grid">
+                {% for offer in front_offers|default([]) %}
+                    <article class="front-offer-card">
+                        <h2>{{ offer.titre }}</h2>
+                        <div class="front-offer-salary">Salaire: {{ offer.salaire ? offer.salaire ~ ' DT' : 'A negocier' }}</div>
+                        <div class="front-offer-desc">
+                            {{ offer.description|default('Aucune description')|slice(0, 115) }}{% if offer.description and offer.description|length > 115 %}...{% endif %}
+                        </div>
+                        <div class="front-offer-actions">
+                            <a href="{{ path('app_demande_job_new', {'offre_id': offer.id}) }}" class="front-offer-action">Postuler</a>
+                            <a href="{{ path('app_offer_job_favorites') }}" class="front-offer-action">Ajouter fav...</a>
+                        </div>
+                    </article>
+                {% endfor %}
             </div>
-        {% endfor %}
+        </main>
 
-        {% for message in app.flashes('error') %}
-            <div style="background: #f8d7da; color: #721c24; padding: 15px; border-radius: 8px; margin-bottom: 20px; border-left: 4px solid #dc3545;">
-                <i class="fas fa-times-circle"></i> {{ message }}
-            </div>
-        {% endfor %}
+        <div class="candidate-modal-overlay">
+            <section class="candidate-modal-window">
+                <div class="candidate-modal-titlebar">
+                    <span>Postuler - {{ demande_job.offre ? demande_job.offre.titre : 'Nouvelle Candidature' }}</span>
+                    <span class="candidate-window-controls"><span>-</span><span>□</span><span>×</span></span>
+                </div>
+                <div class="candidate-modal-content">
+                    <h1 class="candidate-modal-heading">Nouvelle Candidature</h1>
 
-        <div style="margin-bottom: 30px; border-bottom: 2px solid var(--gold); padding-bottom: 15px;">
-            <h2 style="color: var(--marron); font-family: 'Playfair Display'; margin: 0; font-style: italic;">
-                {% if demande_job.offre %}
-                    Postuler a : <span style="color: #c49555;">{{ demande_job.offre.titre }}</span>
-                {% else %}
-                    Formulaire de candidature
-                {% endif %}
-            </h2>
-            <p style="font-size: 0.85rem; color: #666; margin-top: 5px;">
-                Champs obligatoires controles par le serveur de <strong>art_db</strong>.
-            </p>
+                    {% for message in app.flashes('error') %}
+                        <div class="candidate-modal-flash">{{ message }}</div>
+                    {% endfor %}
+
+                    {{ include('demande_job/_modal_form.html.twig', {
+                        'button_label': 'Enregistrer',
+                        'cancel_url': path('app_offer_job_index'),
+                        'return_dashboard': false
+                    }) }}
+                </div>
+            </section>
         </div>
+    {% else %}
+        {% include 'demande_job/_modal_shell_style.html.twig' %}
 
-        {% if demande_job.offre %}
-            <div style="background: rgba(196, 149, 85, 0.1); border-left: 4px solid var(--gold); padding: 20px; border-radius: 8px; margin-bottom: 30px;">
-                <h3 style="color: var(--marron); margin-top: 0; font-size: 1.1rem;">Details de l'offre</h3>
-                <p style="margin: 8px 0;"><strong>Poste :</strong> {{ demande_job.offre.titre }}</p>
-                <p style="margin: 8px 0;"><strong>Salaire :</strong> {{ demande_job.offre.salaire ? demande_job.offre.salaire ~ ' DT' : 'A negocier' }}</p>
-                <a href="{{ path('app_offer_job_show', {'id': demande_job.offre.id}) }}" style="display: inline-block; margin-top: 10px; color: var(--marron); text-decoration: none; font-weight: bold;">
-                    <i class="fas fa-external-link-alt"></i> Voir l'offre complete
-                </a>
-            </div>
-        {% endif %}
+        <main class="candidate-modal-backdrop">
+            <section class="candidate-modal-window">
+                <div class="candidate-modal-titlebar">
+                    <span>Nouvelle Candidature</span>
+                    <span class="candidate-window-controls"><span>-</span><span>□</span><span>×</span></span>
+                </div>
+                <div class="candidate-modal-content">
+                    <h1 class="candidate-modal-heading">Nouvelle Candidature</h1>
 
-        {{ include('demande_job/_form.html.twig', {'button_label': 'Envoyer ma candidature'}) }}
+                    {% for message in app.flashes('error') %}
+                        <div class="candidate-modal-flash">{{ message }}</div>
+                    {% endfor %}
 
-        <div style="margin-top: 40px; border-top: 1px solid rgba(212, 175, 55, 0.2); padding-top: 30px;">
-            {% if demande_job.offre %}
-                <a href="{{ path('app_offer_job_show', {'id': demande_job.offre.id}) }}" class="action-btn action-btn-view">
-                    <i class="fas fa-arrow-left"></i> Retour a l'offre
-                </a>
-            {% else %}
-                <a href="{{ path('app_offer_job_index') }}" class="action-btn action-btn-view">
-                    <i class="fas fa-arrow-left"></i> Retour aux offres
-                </a>
-            {% endif %}
-        </div>
-    </div>
+                    {{ include('demande_job/_modal_form.html.twig', {'button_label': 'Enregistrer', 'return_dashboard': true}) }}
+                </div>
+            </section>
+        </main>
+    {% endif %}
 {% endblock %}

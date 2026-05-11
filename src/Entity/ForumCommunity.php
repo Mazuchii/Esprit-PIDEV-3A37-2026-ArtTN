@@ -5,38 +5,43 @@ namespace App\Entity;
 use App\Repository\ForumCommunityRepository;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
+use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
+use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity(repositoryClass: ForumCommunityRepository::class)]
+#[ORM\Table(name: 'categories')]
+#[ORM\UniqueConstraint(name: 'uniq_forum_category_name', columns: ['name'])]
 class ForumCommunity
 {
     #[ORM\Id]
     #[ORM\GeneratedValue]
-    #[ORM\Column]
+    #[ORM\Column(name: 'id', type: 'integer')]
     private ?int $id = null;
 
-    #[ORM\Column(length: 100, nullable: true)]
-    private ?string $communityName = null;
+    #[ORM\Column(name: 'name', length: 100)]
+    #[Assert\NotBlank(message: "Le nom de la catégorie est requis")]
+    private ?string $name = null;
 
-    #[ORM\Column(length: 100, nullable: true)]
-    private ?string $communitySlug = null;
+    #[ORM\Column(name: 'description', type: Types::TEXT, nullable: true)]
+    private ?string $description = null;
 
-    #[ORM\Column(nullable: false)]
-    private \DateTimeImmutable $communityCreatedAt;
+    #[ORM\Column(name: 'icon', length: 50, nullable: true)]
+    private ?string $icon = null;
 
-    #[ORM\Column(nullable: true)]
-    private ?int $communityMemberCount = null;
+    #[ORM\Column(name: 'created_at', type: Types::DATETIME_MUTABLE, nullable: true, options: ['default' => 'CURRENT_TIMESTAMP'])]
+    private ?\DateTimeInterface $createdAt = null;
 
     /**
      * @var Collection<int, ForumPost>
      */
     #[ORM\OneToMany(targetEntity: ForumPost::class, mappedBy: 'postCommunity')]
-    private Collection $communityPosts;
+    private Collection $posts;
 
     public function __construct()
     {
-        $this->communityCreatedAt = new \DateTimeImmutable();
-        $this->communityPosts = new ArrayCollection();
+        $this->posts = new ArrayCollection();
+        $this->createdAt = new \DateTime();
     }
 
     public function getId(): ?int
@@ -44,81 +49,101 @@ class ForumCommunity
         return $this->id;
     }
 
+    public function getName(): ?string
+    {
+        return $this->name;
+    }
+
+    public function setName(string $name): static
+    {
+        $this->name = $name;
+        return $this;
+    }
+
+    // Alias pour compatibilité
     public function getCommunityName(): ?string
     {
-        return $this->communityName;
+        return $this->name;
     }
 
-    public function setCommunityName(?string $communityName): static
+    public function setCommunityName(string $communityName): static
     {
-        $this->communityName = $communityName;
-
+        $this->name = $communityName;
         return $this;
     }
 
-    public function getCommunitySlug(): ?string
+    public function getDescription(): ?string
     {
-        return $this->communitySlug;
+        return $this->description;
     }
 
-    public function setCommunitySlug(string $communitySlug): static
+    public function setDescription(?string $description): static
     {
-        $this->communitySlug = $communitySlug;
-
+        $this->description = $description;
         return $this;
     }
 
-    public function getCommunityCreatedAt(): \DateTimeImmutable
+    // Alias pour compatibilité
+    public function getCommunityDescription(): ?string
     {
-        return $this->communityCreatedAt;
+        return $this->description;
     }
 
-    public function setCommunityCreatedAt(\DateTimeImmutable $communityCreatedAt): static
+    public function setCommunityDescription(?string $communityDescription): static
     {
-        $this->communityCreatedAt = $communityCreatedAt;
-
+        $this->description = $communityDescription;
         return $this;
     }
 
-    public function getCommunityMemberCount(): ?int
+    public function getIcon(): ?string
     {
-        return $this->communityMemberCount;
+        return $this->icon;
     }
 
-    public function setCommunityMemberCount(int $communityMemberCount): static
+    public function setIcon(?string $icon): static
     {
-        $this->communityMemberCount = $communityMemberCount;
+        $this->icon = $icon;
+        return $this;
+    }
 
+    // Alias pour compatibilité
+    public function getCommunityIcon(): ?string
+    {
+        return $this->icon;
+    }
+
+    public function setCommunityIcon(?string $communityIcon): static
+    {
+        $this->icon = $communityIcon;
+        return $this;
+    }
+
+    public function getCreatedAt(): ?\DateTimeInterface
+    {
+        return $this->createdAt;
+    }
+
+    public function setCreatedAt(?\DateTimeInterface $createdAt): static
+    {
+        $this->createdAt = $createdAt;
         return $this;
     }
 
     /**
      * @return Collection<int, ForumPost>
      */
-    public function getCommunityPosts(): Collection
+    public function getPosts(): Collection
     {
-        return $this->communityPosts;
+        return $this->posts;
     }
 
-    public function addCommunityPost(ForumPost $communityPost): static
+    public function getCommunityMemberCount(): int
     {
-        if (!$this->communityPosts->contains($communityPost)) {
-            $this->communityPosts->add($communityPost);
-            $communityPost->setPostCommunity($this);
-        }
-
-        return $this;
+        return max(1, $this->posts->count());
     }
 
-    public function removeCommunityPost(ForumPost $communityPost): static
+    public function __toString(): string
     {
-        if ($this->communityPosts->removeElement($communityPost)) {
-            // set the owning side to null (unless already changed)
-            if ($communityPost->getPostCommunity() === $this) {
-                $communityPost->setPostCommunity(null);
-            }
-        }
-
-        return $this;
+        return $this->name ?? '';
     }
 }

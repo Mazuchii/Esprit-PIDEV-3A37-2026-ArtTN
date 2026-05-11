@@ -1,8 +1,9 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Compléter mon profil{% endblock %}
+{% block title %}Completer mon profil{% endblock %}
 
 {% block nav %}
+{% include 'shared/_front_nav.html.twig' %}
 <nav class="main-navbar">
     <a href="/" class="nav-logo">Art<span>.tn</span></a>
     <ul class="nav-links">
@@ -20,54 +21,29 @@
 {% block body %}
 <div class="page-container" style="display: flex; align-items: center; justify-content: center; min-height: calc(100vh - 100px);">
     <div class="glass-section-card" style="max-width: 600px; width: 100%; position: relative;">
-        <a href="{{ path('app_home') }}" title="Retour à l'accueil" style="position: absolute; top: 20px; left: 20px; color: var(--marron); font-size: 1.5rem;"><i class="fas fa-arrow-left"></i></a>
+        <a href="{{ path('app_home') }}" title="Retour a l'accueil" style="position: absolute; top: 20px; left: 20px; color: var(--marron); font-size: 1.5rem;"><i class="fas fa-arrow-left"></i></a>
 
-        <form method="post" class="modern-form">
-            <h3 class="text-center mb-4" style="color: var(--marron); font-family: 'Playfair Display', serif; font-style: italic; font-size: 2.5rem; font-weight: bold;">Compléter mon profil</h3>
-            <p class="text-center mb-4" style="color: var(--gris); font-size: 1rem;">Votre compte a été créé avec Google. Veuillez compléter vos informations.</p>
+        {{ form_start(form, {'attr': {'class': 'modern-form'}}) }}
+            <h3 class="text-center mb-4" style="color: var(--marron); font-family: 'Playfair Display', serif; font-style: italic; font-size: 2.5rem; font-weight: bold;">Completer mon profil</h3>
 
             {% for message in app.flashes('error') %}
                 <div class="alert alert-danger">{{ message }}</div>
             {% endfor %}
 
-            {{ form_start(form) }}
-
             <div class="form-group">
-                {{ form_label(form.nom) }}
-                {{ form_widget(form.nom, {'attr': {'class': 'form-control', 'placeholder': 'Votre nom'}}) }}
-                {{ form_errors(form.nom) }}
+                {{ form_row(form.nom) }}
             </div>
 
             <div class="form-group">
-                {{ form_label(form.prenom) }}
-                {{ form_widget(form.prenom, {'attr': {'class': 'form-control', 'placeholder': 'Votre prénom'}}) }}
-                {{ form_errors(form.prenom) }}
+                {{ form_row(form.prenom) }}
             </div>
 
             <div class="form-group">
-                {{ form_label(form.telephone) }}
-                {{ form_widget(form.telephone, {'attr': {'class': 'form-control', 'placeholder': 'Votre numéro de téléphone'}}) }}
-                {{ form_errors(form.telephone) }}
+                {{ form_row(form.profilePictureFile) }}
             </div>
 
-            <div class="form-group">
-                {{ form_label(form.dateNaissance) }}
-                {{ form_widget(form.dateNaissance, {'attr': {'class': 'form-control'}}) }}
-                {{ form_errors(form.dateNaissance) }}
-            </div>
-
-            <div class="form-group">
-                {{ form_label(form.adresse) }}
-                {{ form_widget(form.adresse, {'attr': {'class': 'form-control', 'placeholder': 'Votre adresse'}}) }}
-                {{ form_errors(form.adresse) }}
-            </div>
-
-            <button class="btn btn-primary" type="submit">
-                Enregistrer
-            </button>
-
-            {{ form_end(form) }}
-        </form>
+            <button class="btn btn-primary" type="submit">Enregistrer</button>
+        {{ form_end(form) }}
     </div>
 </div>
 {% endblock %}

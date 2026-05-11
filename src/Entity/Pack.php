@@ -32,19 +32,11 @@ class Pack
     private ?string $avantages = null;
 
     #[ORM\ManyToOne(inversedBy: 'packs')]
-    #[ORM\JoinColumn(nullable: false)]
-    #[Assert\NotNull(message: "L'événement est requis pour le pack.")]
+    #[ORM\JoinColumn(name: 'event_id', referencedColumnName: 'id', nullable: true)]
     private ?Evenement $evenement = null;
-
-    /**
-     * @var Collection<int, Don>
-     */
-    #[ORM\OneToMany(targetEntity: Don::class, mappedBy: 'pack')]
-    private Collection $dons;
 
     public function __construct()
     {
-        $this->dons = new ArrayCollection();
     }
 
     public function getId(): ?int
@@ -100,37 +92,13 @@ class Pack
         return $this;
     }
 
-    /**
-     * @return Collection<int, Don>
-     */
-    public function getDons(): Collection
-    {
-        return $this->dons;
-    }
-
-    public function addDon(Don $don): static
-    {
-        if (!$this->dons->contains($don)) {
-            $this->dons->add($don);
-            $don->setPack($this);
-        }
-
-        return $this;
-    }
-
-    public function removeDon(Don $don): static
-    {
-        if ($this->dons->removeElement($don)) {
-            if ($don->getPack() === $this) {
-                $don->setPack(null);
-            }
-        }
-
-        return $this;
-    }
-
     public function __toString(): string
     {
         return (string) ($this->nom ?? '');
+    }
+
+    public function getDons(): array
+    {
+        return [];
     }
 }

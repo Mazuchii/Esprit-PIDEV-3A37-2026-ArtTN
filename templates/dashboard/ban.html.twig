@@ -3,6 +3,9 @@
 {% block title %}Bannir un utilisateur{% endblock %}
 
 {% block body %}
+<link rel="stylesheet" href="{{ asset('css/java-user.css') }}">
+<script>document.body.classList.add('java-dashboard-page');</script>
+{% include 'dashboard/_sidebar.html.twig' with {'active_section': 'users'} %}
 <div class="dashboard-container">
     <div class="dashboard-header">
         <h1 class="dashboard-title">�Ys� Bannir un utilisateur</h1>

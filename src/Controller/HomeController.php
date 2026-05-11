@@ -2,6 +2,8 @@
 
 namespace App\Controller;
 
+use App\Repository\EvenementRepository;
+use App\Repository\ProduitRepository;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
@@ -20,17 +22,22 @@ class HomeController extends AbstractController
             return $this->redirectToRoute('app_user_home');
         }
 
-        return $this->render('home/index.html.twig');
+        return $this->redirectToRoute('app_login');
     }
 
     #[Route('/user-home', name: 'app_user_home')]
-    public function userHome(): Response
+    public function userHome(EvenementRepository $evenementRepository, ProduitRepository $produitRepository): Response
     {
         $user = $this->getUser();
         if (!$user) {
             return $this->redirectToRoute('app_login');
         }
 
-        return $this->render('user_home/index.html.twig');
+        return $this->render('user_home/index.html.twig', [
+            'evenements' => $evenementRepository->findBy([], ['dateEvenement' => 'ASC'], 3),
+            'produits' => $produitRepository->findBy(['isAvailable' => true], ['id' => 'DESC'], 3),
+            'totalEvenements' => $evenementRepository->count([]),
+            'totalProduits' => $produitRepository->count(['isAvailable' => true]),
+        ]);
     }
 }

@@ -34,7 +34,7 @@ class SalesPredictionService
             );
 
             $response = $this->httpClient->request('GET', $url, [
-                'timeout' => 30,  # Utilise le timeout configuré dans framework.yaml
+                'timeout' => 10,
                 'headers' => [
                     'Accept' => 'application/json',
                 ]

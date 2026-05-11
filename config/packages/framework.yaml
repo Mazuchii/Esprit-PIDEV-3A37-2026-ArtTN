@@ -5,18 +5,6 @@ framework:
     http_method_override: false
     handle_all_throwables: true
 
-    # Configure HTTP Client with timeouts to prevent hanging
-    # This fixes the "Maximum execution time exceeded" error in UriTemplateHttpClient
-    http_client:
-        default_options:
-            timeout: 30
-            max_redirects: 5
-            # Resolve DNS locally to avoid network hangs
-            bindto: '0.0.0.0'
-            # SSL verification
-            verify_peer: true
-            verify_host: true
-
     # Enables session support. Note that the session will ONLY be started if you read or write from it.
     # Remove or comment this section to explicitly disable session support.
     session:

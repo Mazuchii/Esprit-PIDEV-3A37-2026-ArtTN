@@ -5,105 +5,123 @@ namespace App\Entity;
 use App\Repository\ForumCommentRepository;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
+use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity(repositoryClass: ForumCommentRepository::class)]
+#[ORM\Table(name: 'commentaire')]
 class ForumComment
 {
     #[ORM\Id]
     #[ORM\GeneratedValue]
-    #[ORM\Column]
-    private ?int $id = null;
+    #[ORM\Column(name: 'comment_id', type: 'integer')]
+    private ?int $commentId = null;
 
-    #[ORM\Column(type: Types::TEXT, nullable: true)]
-    private ?string $commentContent = null;
+    #[ORM\ManyToOne(targetEntity: ForumPost::class, inversedBy: 'comments')]
+    #[ORM\JoinColumn(name: 'post_id', referencedColumnName: 'post_id', nullable: false)]
+    private ?ForumPost $post = null;
 
-    #[ORM\Column(nullable: true)]
-    private ?int $commentVoteScore = null;
+    #[ORM\Column(name: 'contenu', type: Types::TEXT)]
+    #[Assert\NotBlank(message: "Le contenu du commentaire est requis")]
+    #[Assert\Length(max: 5000, maxMessage: "Le commentaire ne peut pas dépasser {{ limit }} caractères")]
+    private ?string $contenu = null;
 
-    #[ORM\Column(nullable: false)]
-    private \DateTimeImmutable $commentCreatedAt;
+    #[ORM\Column(name: 'author_id', length: 100)]
+    private ?string $authorId = null;
 
-    #[ORM\Column(nullable: true)]
-    private ?\DateTimeImmutable $commentUpdatedAt = null;
+    #[ORM\Column(name: 'date_creation', type: Types::DATETIME_MUTABLE, nullable: true, options: ['default' => 'CURRENT_TIMESTAMP'])]
+    private ?\DateTimeInterface $dateCreation = null;
 
-    #[ORM\ManyToOne(inversedBy: 'forumComments')]
-    #[ORM\JoinColumn(nullable: false)]
+    #[ORM\Transient]
     private ?User $commentAuthor = null;
 
-    #[ORM\ManyToOne(inversedBy: 'postComments')]
-    #[ORM\JoinColumn(nullable: false, onDelete: 'CASCADE')]
-    private ?ForumPost $commentPost = null;
+    #[ORM\Transient]
+    private string $moderationStatus = 'approved';
 
-    #[ORM\Column(length: 20, options: ['default' => 'pending'])]
-    private string $moderationStatus = 'pending';
-
-    #[ORM\Column(type: Types::FLOAT, nullable: true)]
+    #[ORM\Transient]
     private ?float $moderationScore = null;
 
-    #[ORM\Column(length: 255, nullable: true)]
+    #[ORM\Transient]
     private ?string $moderationReason = null;
 
-    #[ORM\Column(type: Types::DATETIME_MUTABLE, nullable: true)]
+    #[ORM\Transient]
     private ?\DateTimeInterface $moderatedAt = null;
 
-    #[ORM\ManyToOne]
+    #[ORM\Transient]
     private ?User $moderatedBy = null;
+
+    #[ORM\Transient]
+    private ?\DateTimeInterface $commentCreatedAt = null;
 
     public function __construct()
     {
-        $this->commentCreatedAt = new \DateTimeImmutable();
+        $this->dateCreation = new \DateTime();
     }
 
+    public function getCommentId(): ?int
+    {
+        return $this->commentId;
+    }
+
+    // Alias pour compatibilité
     public function getId(): ?int
     {
-        return $this->id;
+        return $this->commentId;
     }
 
+    public function getPost(): ?ForumPost
+    {
+        return $this->post;
+    }
+
+    public function setPost(?ForumPost $post): static
+    {
+        $this->post = $post;
+        return $this;
+    }
+
+    // Alias pour compatibilité
+    public function getCommentPost(): ?ForumPost
+    {
+        return $this->post;
+    }
+
+    public function setCommentPost(?ForumPost $commentPost): static
+    {
+        $this->post = $commentPost;
+        return $this;
+    }
+
+    public function getContenu(): ?string
+    {
+        return $this->contenu;
+    }
+
+    public function setContenu(string $contenu): static
+    {
+        $this->contenu = $contenu;
+        return $this;
+    }
+
+    // Alias pour compatibilité
     public function getCommentContent(): ?string
     {
-        return $this->commentContent;
+        return $this->contenu;
     }
 
     public function setCommentContent(string $commentContent): static
     {
-        $this->commentContent = $commentContent;
-
+        $this->contenu = $commentContent;
         return $this;
     }
 
-    public function getCommentVoteScore(): ?int
+    public function getAuthorId(): ?string
     {
-        return $this->commentVoteScore;
+        return $this->authorId;
     }
 
-    public function setCommentVoteScore(int $commentVoteScore): static
+    public function setAuthorId(string $authorId): static
     {
-        $this->commentVoteScore = $commentVoteScore;
-
-        return $this;
-    }
-
-    public function getCommentCreatedAt(): \DateTimeImmutable
-    {
-        return $this->commentCreatedAt;
-    }
-
-    public function setCommentCreatedAt(\DateTimeImmutable $commentCreatedAt): static
-    {
-        $this->commentCreatedAt = $commentCreatedAt;
-
-        return $this;
-    }
-
-    public function getCommentUpdatedAt(): ?\DateTimeImmutable
-    {
-        return $this->commentUpdatedAt;
-    }
-
-    public function setCommentUpdatedAt(?\DateTimeImmutable $commentUpdatedAt): static
-    {
-        $this->commentUpdatedAt = $commentUpdatedAt;
-
+        $this->authorId = $authorId;
         return $this;
     }
 
@@ -115,23 +133,48 @@ class ForumComment
     public function setCommentAuthor(?User $commentAuthor): static
     {
         $this->commentAuthor = $commentAuthor;
-
+        $this->authorId = $commentAuthor ? (string) $commentAuthor->getId() : null;
         return $this;
     }
 
-    public function getCommentPost(): ?ForumPost
+    public function getCommentCreatedAt(): \DateTimeInterface
     {
-        return $this->commentPost;
+        return $this->dateCreation ?? $this->commentCreatedAt ?? new \DateTimeImmutable();
     }
 
-    public function setCommentPost(?ForumPost $commentPost): static
+    public function setCommentCreatedAt(?\DateTimeInterface $commentCreatedAt): static
     {
-        $this->commentPost = $commentPost;
-
+        $this->dateCreation = $commentCreatedAt;
         return $this;
     }
 
-    public function getModerationStatus(): ?string
+    public function getDateCreation(): ?\DateTimeInterface
+    {
+        return $this->dateCreation;
+    }
+
+    public function setDateCreation(?\DateTimeInterface $dateCreation): static
+    {
+        $this->dateCreation = $dateCreation;
+        return $this;
+    }
+
+    public function setCommentUpdatedAt(?\DateTimeInterface $updatedAt): static
+    {
+        return $this;
+    }
+
+    public function getCommentVoteScore(): int
+    {
+        return 0;
+    }
+
+    public function setCommentVoteScore(int $score): static
+    {
+        return $this;
+    }
+
+    public function getModerationStatus(): string
     {
         return $this->moderationStatus;
     }
@@ -139,7 +182,6 @@ class ForumComment
     public function setModerationStatus(string $moderationStatus): static
     {
         $this->moderationStatus = $moderationStatus;
-
         return $this;
     }
 
@@ -151,7 +193,6 @@ class ForumComment
     public function setModerationScore(?float $moderationScore): static
     {
         $this->moderationScore = $moderationScore;
-
         return $this;
     }
 
@@ -163,7 +204,6 @@ class ForumComment
     public function setModerationReason(?string $moderationReason): static
     {
         $this->moderationReason = $moderationReason;
-
         return $this;
     }
 
@@ -175,7 +215,6 @@ class ForumComment
     public function setModeratedAt(?\DateTimeInterface $moderatedAt): static
     {
         $this->moderatedAt = $moderatedAt;
-
         return $this;
     }
 
@@ -187,7 +226,11 @@ class ForumComment
     public function setModeratedBy(?User $moderatedBy): static
     {
         $this->moderatedBy = $moderatedBy;
-
         return $this;
+    }
+
+    public function __toString(): string
+    {
+        return substr($this->contenu ?? '', 0, 50) . '...';
     }
 }

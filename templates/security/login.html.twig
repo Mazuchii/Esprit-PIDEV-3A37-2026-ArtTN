@@ -1,100 +1,74 @@
 {% extends 'base.html.twig' %}
 
-
 {% block title %}Connexion{% endblock %}
 
-{% block nav %}
-<nav class="main-navbar">
-    <a href="/" class="nav-logo">Art<span>.tn</span></a>
-    <ul class="nav-links">
-        <li class="user-dropdown">
-            <i class="fas fa-user user-icon"></i>
-            <ul class="dropdown-menu">
-                <li><a href="{{ path('app_login') }}">Connexion</a></li>
-                <li><a href="{{ path('app_register') }}">Inscription</a></li>
-            </ul>
-        </li>
-    </ul>
-</nav>
-{% endblock %}
+{% block nav %}{% endblock %}
 
 {% block body %}
+<link rel="stylesheet" href="{{ asset('css/java-user.css') }}">
+<script>document.body.classList.add('java-auth-page');</script>
 
+<a href="{{ path('app_home') }}" class="java-back-link" title="Retour a l'accueil"><i class="fas fa-arrow-left"></i></a>
 
-<div class="page-container" style="display: flex; align-items: center; justify-content: center; min-height: calc(100vh - 100px);">
-    <div class="glass-section-card" style="max-width: 600px; width: 100%; position: relative;">
-        <a href="{{ path('app_home') }}" title="Retour à l'accueil" style="position: absolute; top: 20px; left: 20px; color: var(--marron); font-size: 1.5rem;"><i class="fas fa-arrow-left"></i></a>
-        
-        <form method="post" class="modern-form">
-            <h3 class="text-center mb-4" style="color: var(--marron); font-family: 'Playfair Display', serif; font-style: italic; font-size: 2.5rem; font-weight: bold;">Connexion</h3>
-            
+<div class="java-auth-shell">
+    <section class="java-auth-visual">
+        <div class="java-auth-poster">
+            <img src="{{ asset('images/background.jpg') }}" alt="Musee Digital">
+            <div class="java-auth-caption">
+                <strong>Explorez les profondeurs de l'histoire.</strong>
+                <span>Bienvenue sur le Portail National des Musees.</span>
+            </div>
+        </div>
+    </section>
+
+    <section class="java-auth-panel">
+        <form method="post" class="java-auth-card">
+            <div class="java-lang-select">FR Francais <i class="fas fa-caret-down" style="float: right; margin-top: 3px;"></i></div>
+            <h1 class="java-auth-title">Connexion</h1>
+
             {% if error %}
                 <div class="alert alert-danger">{{ error.messageKey|trans(error.messageData, 'security') }}</div>
             {% endif %}
 
             {% if app.user %}
-                <div class="form-group">
-                    Vous êtes connecté en tant que {{ app.user.userIdentifier }},
-                    <a href="{{ path('app_logout') }}">Déconnexion</a>
+                <div class="alert alert-info">
+                    Vous etes connecte en tant que {{ app.user.userIdentifier }},
+                    <a href="{{ path('app_logout') }}">Deconnexion</a>
                 </div>
             {% endif %}
 
             <div class="form-group">
-                <label for="inputEmail" class="form-label">Email</label>
-                <input type="email" value="{{ last_username }}" name="email"
-                       id="inputEmail" class="form-control"
-                       autocomplete="email" autofocus placeholder="Votre adresse email">
+                <label for="inputEmail" class="form-label">Email / Nom d'utilisateur</label>
+                <input type="email" value="{{ last_username }}" name="email" id="inputEmail" class="form-control" autocomplete="email" autofocus required>
             </div>
 
             <div class="form-group">
                 <label for="inputPassword" class="form-label">Mot de passe</label>
-                <input type="password" name="password" id="inputPassword"
-                       class="form-control" autocomplete="current-password" required placeholder="Votre mot de passe">
+                <input type="password" name="password" id="inputPassword" class="form-control" autocomplete="current-password" required>
             </div>
 
             <input type="hidden" name="_csrf_token" value="{{ csrf_token('authenticate') }}">
 
-            <button class="btn btn-primary" type="submit">
-                Se connecter
-            </button>
-
-            <div class="form-group" style="text-align: right;">
-                <a href="{{ path('app_forgot_password_request') }}" style="color: var(--marron); font-size: 0.85rem; text-decoration: none;">
-                    <i class="fas fa-key"></i> Mot de passe oublié ?
-                </a>
+            <div class="java-auth-options">
+                <label class="java-check"><input type="checkbox" name="_remember_me" checked> Se souvenir de moi</label>
+                <a href="{{ path('app_forgot_password_request') }}">Mot de passe oublie ?</a>
             </div>
 
-            <!-- AJOUT : Séparateur et bouton Google -->
-            <div class="separator">
-                <span>OU</span>
-            </div>
+            <button class="java-gold-button" type="submit">Connexion</button>
 
-            <div style="text-align: center; margin-top: 20px;">
-                <a href="{{ path('connect_google_start') }}" 
-                   style="display: inline-flex; align-items: center; justify-content: center; gap: 10px; 
-                          background: white; color: #757575; border: 1px solid #ddd; 
-                          padding: 12px 25px; border-radius: 25px; text-decoration: none; 
-                          font-weight: 600; transition: all 0.3s ease; width: 100%; max-width: 300px; 
-                          margin: 0 auto; box-shadow: 0 2px 5px rgba(0,0,0,0.1);"
-                   onmouseover="this.style.background='#f8f9fa'; this.style.boxShadow='0 4px 10px rgba(0,0,0,0.15)';"
-                   onmouseout="this.style.background='white'; this.style.boxShadow='0 2px 5px rgba(0,0,0,0.1)';">
-                    <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" 
-                         alt="Google" style="width: 20px; height: 20px;">
-                    Se connecter avec Google
-                </a>
-            </div>
-            <!-- FIN AJOUT -->
+            <a href="{{ path('connect_google_start') }}" class="java-google-button">
+                <i class="fab fa-google"></i>
+                Se connecter avec Google
+            </a>
 
-            <div class="text-center mt-3">
-                <p style="margin-top: 30px;">Pas encore de compte ?
-                    <a href="{{ path('app_register') }}">S'inscrire ici</a>
-                </p>
+            <div class="java-auth-footer">
+                Vous n'avez pas de compte ?
+                <a href="{{ path('app_register') }}" class="java-auth-link">S'inscrire</a>
             </div>
         </form>
-    </div>
+    </section>
 </div>
 
-<!-- MODAL DE BANNISSEMENT -->
 {% if banned_info is defined and banned_info %}
 <div id="banModal" class="modal-overlay" style="display: flex;">
     <div class="modal-content">
@@ -103,10 +77,10 @@
                 <i class="fas fa-ban"></i> Compte banni
             </h2>
         </div>
-        
+
         <div class="modal-body" style="padding: 20px 0;">
             <div class="alert alert-danger" style="background: #f8d7da; color: #721c24; padding: 15px; border-radius: 8px; margin-bottom: 20px;">
-                <strong>�>" Accès refusé</strong>
+                <strong>Acces refuse</strong>
             </div>
 
             <div style="margin-bottom: 15px;">
@@ -117,7 +91,7 @@
             </div>
 
             <div class="alert alert-info" style="background: #d1ecf1; color: #0c5460; padding: 10px; border-radius: 5px; margin-top: 15px;">
-                <i class="fas fa-info-circle"></i> 
+                <i class="fas fa-info-circle"></i>
                 Vous ne pourrez pas vous connecter tant que le bannissement est actif.
             </div>
         </div>
@@ -129,10 +103,8 @@
 </div>
 
 <script>
-    // Empêcher le scroll du body quand le modal est ouvert
     document.body.style.overflow = 'hidden';
-    
-    // Fermer le modal avec la touche Echap
+
     document.addEventListener('keydown', function(e) {
         if (e.key === 'Escape') {
             window.location.href = "{{ path('app_clear_banned_session') }}";
@@ -142,26 +114,14 @@
 {% endif %}
 
 <style>
-/* Styles pour le modal */
 .modal-overlay {
     position: fixed;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
+    inset: 0;
     background: rgba(0, 0, 0, 0.7);
     display: none;
     align-items: center;
     justify-content: center;
     z-index: 10000;
-    opacity: 0;
-    visibility: hidden;
-    transition: all 0.3s ease;
-}
-
-.modal-overlay[style*="display: flex"] {
-    opacity: 1;
-    visibility: visible;
 }
 
 .modal-content {
@@ -172,51 +132,13 @@
     width: 90%;
     max-height: 90vh;
     overflow-y: auto;
-    position: relative;
-    transform: scale(0.9);
-    transition: transform 0.3s ease;
     box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
-}
-
-.modal-overlay[style*="display: flex"] .modal-content {
-    transform: scale(1);
-}
-
-.modal-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 25px;
-    padding-bottom: 15px;
 }
 
 .modal-title {
     font-size: 1.5rem;
     font-weight: bold;
     margin: 0;
-}
-
-.modal-footer {
-    display: flex;
-    justify-content: flex-end;
-    gap: 10px;
-}
-
-.btn-secondary {
-    background: #6c757d;
-    color: white;
-    padding: 10px 20px;
-    border: none;
-    border-radius: 8px;
-    cursor: pointer;
-    text-decoration: none;
-    display: inline-block;
-    transition: all 0.3s ease;
-}
-
-.btn-secondary:hover {
-    background: #5a6268;
-    transform: translateY(-2px);
 }
 
 .remaining-time {

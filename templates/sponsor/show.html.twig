@@ -24,7 +24,9 @@
                 <h3 class="sponsor-detail-name">{{ sponsor.nom }}</h3>
                 <span class="sponsor-detail-type">{{ sponsor.type }}</span>
                 <div class="sponsor-detail-status">
-                    <span class="statut {{ sponsor.statut == 'actif' ? 'actif' : 'inactif' }}">{{ sponsor.statut|capitalize }}</span>
+                    {% set sponsorStatus = sponsor.status|default('en attente')|trim|lower %}
+                    {% set normalizedStatus = sponsorStatus in ['actif', 'active', 'accepted', 'accepte'] ? 'accepted' : (sponsorStatus in ['refuse', 'refused', 'declined'] ? 'declined' : 'pending') %}
+                    <span class="status {{ normalizedStatus }}">{{ sponsorStatus|capitalize }}</span>
                 </div>
             </div>
 
@@ -188,14 +190,22 @@
             margin-top: 10px;
         }
 
-        .statut.actif {
+        .status.accepted,
+        .status.actif {
             color: green;
             font-weight: 600;
             font-size: 1.1rem;
         }
 
-        .statut.inactif {
+        .status.declined,
+        .status.inactif {
             color: red;
+            font-weight: 600;
+            font-size: 1.1rem;
+        }
+
+        .status.pending {
+            color: #b8860b;
             font-weight: 600;
             font-size: 1.1rem;
         }

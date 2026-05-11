@@ -1,4 +1,4 @@
-<style>
+﻿<style>
     .modal-product-form-container {
         padding: 20px;
     }
@@ -38,7 +38,7 @@
         text-transform: uppercase;
     }
     
-    .modal-field-group input,
+    .modal-field-group input:not([type="checkbox"]),
     .modal-field-group select,
     .modal-field-group textarea {
         padding: 12px;
@@ -56,6 +56,25 @@
         outline: none;
         border-color: var(--marron);
         box-shadow: 0 0 0 3px rgba(79, 46, 20, 0.1);
+    }
+
+    .modal-checkbox-field {
+        align-self: start;
+    }
+
+    .modal-checkbox-control {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        width: fit-content;
+    }
+
+    .modal-checkbox-control input[type="checkbox"] {
+        width: 18px;
+        height: 18px;
+        margin: 0;
+        accent-color: var(--marron);
+        cursor: pointer;
     }
     
     .modal-field-error {
@@ -168,9 +187,9 @@
 
 <div class="modal-product-form-container" id="productModalForm">
     {% if modal_type == 'new' %}
-        <h2 class="modal-product-title">Créer un Nouveau Produit</h2>
+        <h2 class="modal-product-title">Créer un nouveau produit</h2>
     {% else %}
-        <h2 class="modal-product-title">Modifier le Produit</h2>
+        <h2 class="modal-product-title">Modifier le produit</h2>
     {% endif %}
     
     {# Form start #}
@@ -178,7 +197,6 @@
         'attr': {
             'id': modal_type == 'edit' ? 'productEditModalFormElement' : 'productModalFormElement',
             'data-product-id': modal_type == 'edit' ? produit.id : '',
-            'enctype': 'multipart/form-data',
             'novalidate': 'novalidate'
         }
     }) }}
@@ -186,7 +204,7 @@
     {# Global errors #}
     {% if not form.vars.valid %}
         <div class="modal-alert-error">
-            <strong>Attention :</strong> Le formulaire contient des erreurs qui empêchent l'enregistrement.
+            <strong>Attention :</strong> Le formulaire contient des erreurs qui empأھchent l'enregistrement.
         </div>
     {% endif %}
     
@@ -202,7 +220,19 @@
             {{ form_widget(form.prix) }}
             <div class="modal-field-error">{{ form_errors(form.prix) }}</div>
         </div>
-        
+
+        <div class="modal-field-group">
+            <label for="{{ form.stock.vars.id }}"><i class="fas fa-boxes"></i> {{ form.stock.vars.label }}</label>
+            {{ form_widget(form.stock) }}
+            <div class="modal-field-error">{{ form_errors(form.stock) }}</div>
+        </div>
+
+        <div class="modal-field-group">
+            <label for="{{ form.category.vars.id }}"><i class="fas fa-tags"></i> {{ form.category.vars.label }}</label>
+            {{ form_widget(form.category) }}
+            <div class="modal-field-error">{{ form_errors(form.category) }}</div>
+        </div>
+
         <div class="modal-field-group modal-full-width">
             {{ form_label(form.description) }}
             {{ form_widget(form.description, {'attr': {'rows': 4}}) }}
@@ -211,8 +241,16 @@
         
         <div class="modal-field-group modal-full-width">
             {{ form_label(form.image) }}
-            {{ form_widget(form.image) }}
+            {{ form_widget(form.image, {'attr': {'placeholder': 'https://exemple.com/image.jpg'}}) }}
             <div class="modal-field-error">{{ form_errors(form.image) }}</div>
+        </div>
+
+        <div class="modal-field-group modal-checkbox-field">
+            <label for="{{ form.isAvailable.vars.id }}"><i class="fas fa-check-circle"></i> Disponibilite</label>
+            <div class="modal-checkbox-control">
+                {{ form_widget(form.isAvailable, {'label': false}) }}
+            </div>
+            <div class="modal-field-error">{{ form_errors(form.isAvailable) }}</div>
         </div>
     </div>
     
@@ -220,9 +258,9 @@
         <button type="button" class="modal-btn-cancel" onclick="{% if modal_type == 'edit' %}closeProductModal(){% else %}closeProductModal(){% endif %}">Annuler</button>
         <button type="submit" class="modal-btn-submit" id="productSubmitBtn">
             {% if modal_type == 'new' %}
-                Créer le Produit
+                Créer le produit
             {% else %}
-                Enregistrer les Modifications
+                Enregistrer les modifications
             {% endif %}
         </button>
     </div>

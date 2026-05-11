@@ -115,6 +115,9 @@
 {% endblock %}
 
 {% block body %}
+<link rel="stylesheet" href="{{ asset('css/java-user.css') }}">
+<script>document.body.classList.add('java-dashboard-page');</script>
+{% include 'dashboard/_sidebar.html.twig' with {'active_section': 'events'} %}
 <div class="pack-edit-page">
     <div class="pack-edit-card">
         <h1 class="pack-edit-title">Modifier le pack</h1>

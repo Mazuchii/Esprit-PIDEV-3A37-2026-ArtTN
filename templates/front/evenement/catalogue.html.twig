@@ -4,250 +4,560 @@
 
 {% block body %}
 <style>
-    /* --- BOUTON MES RESERVATIONS --- */
-    .history-container {
-        display: flex;
-        justify-content: flex-end;
-        padding: 0 5%;
-        margin-bottom: 20px;
+    :root {
+        --catalog-navy: #090d28;
+        --catalog-gold: #d8b32e;
+        --catalog-bg: #f4f1ec;
+        --catalog-muted: #718287;
+        --catalog-border: #e7e2d9;
     }
 
-    .btn-my-reservations {
+    body {
+        background: var(--catalog-bg) !important;
+        color: var(--catalog-navy);
+    }
+
+    .main-page-title {
+        display: none;
+    }
+
+    .catalog-page {
+        min-height: 100vh;
+        background: var(--catalog-bg);
+    }
+
+    .catalog-toolbar {
+        position: sticky;
+        top: 0;
+        z-index: 20;
+        display: grid;
+        grid-template-columns: minmax(220px, 1fr) minmax(260px, 300px) 182px 206px auto;
+        gap: 14px;
+        align-items: center;
+        padding: 14px 36px;
+        background: #fff;
+        border-top: 1px solid var(--catalog-border);
+        border-bottom: 2px solid var(--catalog-border);
+        box-shadow: 0 4px 14px rgba(9, 13, 40, 0.06);
+    }
+
+    .catalog-title {
         display: flex;
         align-items: center;
         gap: 10px;
-        padding: 12px 25px;
-        background: rgba(255, 255, 255, 0.1);
-        backdrop-filter: blur(10px);
-        border: 1px solid rgba(255, 255, 255, 0.2);
-        border-radius: 50px;
-        color: white;
-        text-decoration: none;
-        font-weight: 600;
-        font-size: 0.9rem;
-        transition: all 0.3s ease;
+        margin: 0;
+        color: var(--catalog-navy);
+        font-size: 1.35rem;
+        font-weight: 900;
     }
 
-    /* --- BOUTON LECTURE VOCALE --- */
-    .btn-speech {
-        background: #2ecc71;
-        color: white;
-        border: none;
-        padding: 8px;
-        border-radius: 10px;
-        cursor: pointer;
-        font-weight: bold;
-        font-size: 0.75rem;
-        transition: 0.3s;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        gap: 5px;
-    }
-
-    .btn-speech:hover {
-        background: #27ae60;
-        transform: scale(1.02);
-    }
-
-    /* --- BARRE DE RECHERCHE PRINCIPALE --- */
     .search-container-pro {
         position: relative;
-        max-width: 650px;
-        margin: 0 auto 30px auto;
+        width: 100%;
     }
 
     .search-input-pro {
         width: 100%;
-        padding: 16px 25px 16px 55px;
-        font-size: 1.1rem;
-        border-radius: 50px;
-        border: 1px solid rgba(255, 255, 255, 0.3);
-        background: rgba(255, 255, 255, 0.12);
-        color: white;
+        height: 44px;
+        padding: 0 18px 0 44px;
+        border-radius: 22px;
+        border: 1px solid #d9dee8;
+        background: #f8f7f5;
+        color: var(--catalog-navy);
+        font-size: 0.95rem;
         outline: none;
+        box-shadow: inset 0 1px 2px rgba(0,0,0,0.03);
+    }
+
+    .search-input-pro:focus {
+        border-color: var(--catalog-gold);
+        background: #fff;
     }
 
     .search-icon-inside {
         position: absolute;
-        left: 20px;
+        left: 18px;
         top: 50%;
         transform: translateY(-50%);
-        font-size: 1.2rem;
+        color: #aeb6c2;
+        font-size: 0.95rem;
     }
 
-    /* --- FILTRES CATEGORIES --- */
     .category-nav-pro {
+        position: relative;
+    }
+
+    .category-select {
+        width: 100%;
+        height: 44px;
+        border: 1px solid #d9dee8;
+        border-radius: 8px;
+        background: #fff;
+        color: var(--catalog-navy);
+        padding: 0 40px 0 26px;
+        font-weight: 500;
+        appearance: none;
+        cursor: pointer;
+    }
+
+    .category-nav-pro::after,
+    .sort-select-wrap::after {
+        content: "";
+        position: absolute;
+        top: 50%;
+        right: 18px;
+        width: 0;
+        height: 0;
+        border-left: 5px solid transparent;
+        border-right: 5px solid transparent;
+        border-top: 6px solid #68727d;
+        transform: translateY(-50%);
+        pointer-events: none;
+    }
+
+    .sort-select-wrap {
+        position: relative;
+    }
+
+    .sort-select {
+        width: 100%;
+        height: 44px;
+        border: 1px solid #d9dee8;
+        border-radius: 8px;
+        background: #fff;
+        color: var(--catalog-navy);
+        padding: 0 40px 0 26px;
+        font-weight: 500;
+        appearance: none;
+    }
+
+    .toolbar-actions {
         display: flex;
+        justify-content: flex-end;
+        gap: 14px;
+        white-space: nowrap;
+    }
+
+    .btn-my-reservations,
+    .btn-donations {
+        display: inline-flex;
+        align-items: center;
         justify-content: center;
-        gap: 12px;
-        flex-wrap: wrap;
-        margin-top: 20px;
-    }
-
-    .category-pill {
-        padding: 10px 22px;
-        border-radius: 30px;
-        background: rgba(255, 255, 255, 0.08);
-        color: white;
+        gap: 8px;
+        min-height: 44px;
+        padding: 0 26px;
+        border-radius: 22px;
         text-decoration: none;
-        font-weight: 600;
-        transition: 0.3s;
+        font-weight: 900;
+        box-shadow: 0 6px 14px rgba(9, 13, 40, 0.14);
     }
 
-    .category-pill.active { background: var(--creme); color: var(--marron) !important; }
+    .btn-my-reservations {
+        background: var(--catalog-gold);
+        color: #080d26;
+    }
 
-    /* --- GRILLE DE CATALOGUE --- */
+    .btn-donations {
+        background: #0e102b;
+        color: var(--catalog-gold);
+    }
+
+    .catalog-content {
+        padding: 34px 36px 70px;
+    }
+
+    .section-title {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin: 0 0 20px;
+        color: var(--catalog-navy);
+        font-size: 1.8rem;
+        font-weight: 950;
+    }
+
+    .recommended-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(210px, 276px));
+        gap: 24px;
+        margin-bottom: 76px;
+    }
+
+    .recommend-card {
+        min-height: 108px;
+        background: #fff;
+        border-radius: 16px;
+        padding: 16px;
+        box-shadow: 0 8px 16px rgba(0, 0, 0, 0.12);
+    }
+
+    .recommend-card h3 {
+        min-height: 40px;
+        margin: 0 0 8px;
+        color: #102742;
+        font-size: 1.05rem;
+        line-height: 1.25;
+    }
+
+    .recommend-meta {
+        color: var(--catalog-muted);
+        font-size: 0.82rem;
+        margin-bottom: 10px;
+    }
+
+    .recommend-price {
+        color: var(--catalog-gold);
+        font-weight: 950;
+        font-size: 1.15rem;
+    }
+
+    .category-heading {
+        margin: 0 0 52px 26px;
+        color: var(--catalog-navy);
+        font-size: 1.9rem;
+        font-weight: 950;
+        letter-spacing: 0.02em;
+        text-transform: uppercase;
+    }
+
     .main-catalog-grid {
         display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
-        gap: 35px;
-        padding: 40px 5%;
+        grid-template-columns: repeat(auto-fill, minmax(320px, 352px));
+        gap: 28px 24px;
     }
 
     .event-card {
-        background: white;
-        border-radius: 25px;
+        position: relative;
+        min-height: 468px;
+        background: #fff;
+        border-radius: 18px;
         overflow: hidden;
-        transition: 0.4s;
+        box-shadow: 0 8px 18px rgba(0, 0, 0, 0.12);
     }
 
-    .event-card:hover { transform: translateY(-10px); }
+    .event-media {
+        position: relative;
+        height: 206px;
+        background: #f4f1ec;
+    }
 
-    .stock-badge { font-size: 0.85rem; padding: 4px 10px; border-radius: 8px; margin-top: 5px; display: inline-block; }
-    .stock-ok { background: #e8f5e9; color: #2e7d32; }
-    .stock-low { background: #fff3e0; color: #ef6c00; }
-    .stock-full { background: #ffebee; color: #c62828; }
+    .event-media img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+        opacity: 1;
+    }
 
-    /* --- CHATBOT UI PROFESSIONNEL --- */
+    .event-category {
+        position: absolute;
+        top: 14px;
+        right: 14px;
+        background: var(--catalog-gold);
+        color: #06102a;
+        padding: 7px 17px;
+        border-radius: 999px;
+        font-size: 0.78rem;
+        font-weight: 950;
+        text-transform: uppercase;
+    }
+
+    .event-date {
+        position: absolute;
+        left: 14px;
+        bottom: 14px;
+        padding: 6px 12px;
+        border-radius: 999px;
+        background: #444;
+        color: #fff;
+        font-size: 0.78rem;
+        font-weight: 800;
+    }
+
+    .event-body {
+        padding: 22px 20px 18px;
+    }
+
+    .event-title {
+        margin: 0 0 10px;
+        color: #102742;
+        font-size: 1.35rem;
+        font-weight: 950;
+        line-height: 1.2;
+    }
+
+    .event-location,
+    .event-places {
+        color: var(--catalog-muted);
+        font-size: 0.92rem;
+        margin: 0 0 12px;
+    }
+
+    .event-price-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin: 18px 0;
+    }
+
+    .event-price {
+        color: var(--catalog-gold);
+        font-size: 1.55rem;
+        font-weight: 950;
+    }
+
+    .btn-speech {
+        border: none;
+        background: transparent;
+        color: var(--catalog-navy);
+        cursor: pointer;
+        font-weight: 900;
+        padding: 6px;
+    }
+
+    .event-actions {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+        margin-top: 10px;
+    }
+
+    .event-action {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 38px;
+        border-radius: 10px;
+        text-decoration: none;
+        font-size: 0.78rem;
+        font-weight: 950;
+    }
+
+    .discover-action {
+        grid-column: 1 / -1;
+        background: var(--catalog-navy);
+        color: #fff;
+    }
+
+    .reserve-action {
+        background: var(--catalog-gold);
+        color: #06102a;
+    }
+
+    .sponsor-action {
+        background: #0e102b;
+        color: var(--catalog-gold);
+    }
+
+    .full-action {
+        background: #e7e7e7;
+        color: #8a8a8a;
+    }
+
+    .empty-state {
+        padding: 80px;
+        text-align: center;
+        color: var(--catalog-navy);
+    }
+
     .chatbot-toggle {
-        position: fixed; bottom: 25px; right: 25px;
-        background: var(--marron); color: white;
-        border-radius: 50%; width: 60px; height: 60px;
-        display: flex; align-items: center; justify-content: center;
-        font-size: 16px; cursor: pointer; z-index: 9999;
+        position: fixed;
+        bottom: 25px;
+        right: 25px;
+        background: var(--catalog-gold);
+        color: #06102a;
+        border-radius: 50%;
+        width: 60px;
+        height: 60px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 16px;
+        cursor: pointer;
+        z-index: 9999;
         box-shadow: 0 10px 25px rgba(0,0,0,0.3);
-        transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        font-weight: 950;
     }
 
     .chatbot-box {
-        position: fixed; bottom: 100px; right: 25px;
-        width: 350px; height: 520px; background: white;
-        border-radius: 20px; display: none; flex-direction: column;
-        box-shadow: 0 15px 50px rgba(0,0,0,0.2); z-index: 9999; overflow: hidden;
-        animation: slideUp 0.4s ease-out;
+        position: fixed;
+        bottom: 100px;
+        right: 25px;
+        width: 350px;
+        height: 520px;
+        background: #fff;
+        border-radius: 20px;
+        display: none;
+        flex-direction: column;
+        box-shadow: 0 15px 50px rgba(0,0,0,0.2);
+        z-index: 9999;
+        overflow: hidden;
     }
 
-    @keyframes slideUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
-
     .chatbot-header {
-        background: var(--marron); color: white; padding: 18px;
-        font-weight: bold; display: flex; justify-content: space-between; align-items: center;
+        background: var(--catalog-navy);
+        color: #fff;
+        padding: 18px;
+        font-weight: bold;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
     }
 
     .chatbot-messages {
-        flex: 1; padding: 20px; overflow-y: auto; background: #fdfcfb;
-        display: flex; flex-direction: column; gap: 12px;
+        flex: 1;
+        padding: 20px;
+        overflow-y: auto;
+        background: #fdfcfb;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
     }
 
-    .chat-input-container { padding: 15px; background: white; border-top: 1px solid #eee; }
-
-    .input-wrapper {
-        display: flex; align-items: center; background: #f1f1f1;
-        padding: 5px 10px; border-radius: 15px; border: 1.5px solid transparent;
-        transition: 0.3s;
-    }
-
-    .input-wrapper:focus-within { background: white; border-color: var(--marron); box-shadow: 0 4px 10px rgba(0,0,0,0.05); }
-
+    .chat-input-container { padding: 15px; background: #fff; border-top: 1px solid #eee; }
+    .input-wrapper { display: flex; align-items: center; background: #f1f1f1; padding: 5px 10px; border-radius: 15px; }
     .input-wrapper input { flex: 1; border: none; background: transparent; padding: 10px; font-size: 0.9rem; outline: none; }
+    .send-button { background: var(--catalog-navy); color: #fff; border: none; width: 38px; height: 38px; border-radius: 12px; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+    .msg-bubble { padding: 12px 16px; border-radius: 18px; max-width: 85%; font-size: 0.9rem; line-height: 1.5; }
+    .user-msg { align-self: flex-end; background: var(--catalog-navy); color: #fff; border-bottom-right-radius: 4px; }
+    .bot-msg { align-self: flex-start; background: #fff; color: #444; border: 1px solid #eee; border-bottom-left-radius: 4px; }
 
-    .send-button {
-        background: var(--marron); color: white; border: none;
-        width: 38px; height: 38px; border-radius: 12px;
-        display: flex; align-items: center; justify-content: center;
-        cursor: pointer; transition: 0.2s;
+    @media (max-width: 1200px) {
+        .catalog-toolbar {
+            grid-template-columns: 1fr 1fr;
+        }
+
+        .toolbar-actions {
+            justify-content: flex-start;
+        }
+
+        .recommended-grid {
+            grid-template-columns: repeat(2, minmax(210px, 1fr));
+        }
     }
 
-    .msg-bubble { padding: 12px 16px; border-radius: 18px; max-width: 85%; font-size: 0.9rem; line-height: 1.5; }
-    .user-msg { align-self: flex-end; background: var(--marron); color: white; border-bottom-right-radius: 4px; }
-    .bot-msg { align-self: flex-start; background: #fff; color: #444; border: 1px solid #eee; border-bottom-left-radius: 4px; }
+    @media (max-width: 700px) {
+        .catalog-toolbar,
+        .catalog-content {
+            padding-left: 18px;
+            padding-right: 18px;
+        }
+
+        .catalog-toolbar,
+        .recommended-grid,
+        .main-catalog-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .toolbar-actions {
+            flex-direction: column;
+        }
+    }
 </style>
 
-<h1 class="main-page-title">Evenements Culturels</h1>
+<div class="catalog-page">
+    <div class="catalog-toolbar">
+        <h1 class="catalog-title">▦ Catalogue des Événements</h1>
 
-<div class="history-container">
-    <a href="{{ path('app_mes_reservations') }}" class="btn-my-reservations">MES RESERVATIONS</a>
-</div>
+        <div class="search-container-pro">
+            <form action="{{ path('app_evenement_front') }}" method="get">
+                <input type="text" name="search" class="search-input-pro" placeholder="Rechercher un événement..." value="{{ searchTerm }}">
+                {% if currentCategory != 'all' %}
+                    <input type="hidden" name="category" value="{{ currentCategory }}">
+                {% endif %}
+                <input type="hidden" name="sort" value="{{ currentSort }}">
+                <span class="search-icon-inside">⌕</span>
+            </form>
+        </div>
 
-<div class="filter-wrapper">
-    <div class="search-container-pro">
-        <form action="{{ path('app_evenement_front') }}" method="get">
-            <input type="text" name="search" class="search-input-pro" placeholder="Rechercher un evenement..." value="{{ searchTerm }}">
-            <span class="search-icon-inside">&#128269;</span>
-        </form>
+        <div class="category-nav-pro">
+            <select class="category-select" onchange="if (this.value) window.location.href = this.value;">
+                <option value="{{ path('app_evenement_front', {'search': searchTerm, 'sort': currentSort}) }}" {{ currentCategory == 'all' ? 'selected' : '' }}>Toutes</option>
+                {% for cat in categories %}
+                    <option value="{{ path('app_evenement_front', {'category': cat, 'search': searchTerm, 'sort': currentSort}) }}" {{ currentCategory == cat ? 'selected' : '' }}>{{ cat }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="sort-select-wrap">
+            <select class="sort-select" aria-label="Tri" onchange="if (this.value) window.location.href = this.value;">
+                <option value="{{ path('app_evenement_front', {'category': currentCategory, 'search': searchTerm, 'sort': 'date_asc'}) }}" {{ currentSort == 'date_asc' ? 'selected' : '' }}>Date (croissant)</option>
+                <option value="{{ path('app_evenement_front', {'category': currentCategory, 'search': searchTerm, 'sort': 'date_desc'}) }}" {{ currentSort == 'date_desc' ? 'selected' : '' }}>Date (decroissant)</option>
+            </select>
+        </div>
+
+        <div class="toolbar-actions">
+            <a href="{{ path('app_mes_reservations') }}" class="btn-my-reservations">▣ Mes Réservations</a>
+            <a href="{{ path('app_sponsor_my_donations') }}" class="btn-donations">❖ Mes Donations</a>
+        </div>
     </div>
 
-    <div class="category-nav-pro">
-        <a href="{{ path('app_evenement_front') }}" class="category-pill {{ currentCategory == 'all' ? 'active' : '' }}">Tous</a>
-        {% for cat in ['Chant', 'Spectacle', 'Theatre', 'Potterie', 'Art artisanale', 'Danse'] %}
-            <a href="{{ path('app_evenement_front', {'category': cat}) }}" class="category-pill {{ currentCategory == cat ? 'active' : '' }}">{{ cat }}</a>
-        {% endfor %}
-    </div>
+    <main class="catalog-content">
+        {% if evenements|length > 0 %}
+            <section>
+                <h2 class="section-title">◎ Recommandés pour vous</h2>
+                <div class="recommended-grid">
+                    {% for item in evenements|slice(0, 4) %}
+                        {% set evenement = item.evenement %}
+                        <article class="recommend-card">
+                            <h3>{{ evenement.titre }}</h3>
+                            <div class="recommend-meta">{{ evenement.dateEvenement|date('d/m/Y') }} | {{ evenement.lieu }}</div>
+                            <div class="recommend-price">{{ evenement.prix }} DT</div>
+                        </article>
+                    {% endfor %}
+                </div>
+            </section>
+
+            <h2 class="category-heading">{{ currentCategory == 'all' ? 'Tous' : currentCategory }}</h2>
+
+            <section class="main-catalog-grid">
+                {% for item in evenements %}
+                    {% set evenement = item.evenement %}
+                    {% set places = item.places_disponibles %}
+                    <article class="event-card">
+                        <div class="event-media">
+                            <img src="/uploads/evenements/{{ evenement.image }}" alt="{{ evenement.titre }}">
+                            <span class="event-category">{{ evenement.categorie }}</span>
+                            <span class="event-date">{{ evenement.dateEvenement|date('d/m/Y') }}</span>
+                        </div>
+
+                        <div class="event-body">
+                            <h3 class="event-title">{{ evenement.titre }}</h3>
+                            <p class="event-location">⌕ {{ evenement.lieu }}</p>
+                            <p class="event-places">
+                                {% if places > 10 %}
+                                    {{ places }} places disponibles
+                                {% elseif places > 0 %}
+                                    {{ places }} places restantes
+                                {% else %}
+                                    Complet
+                                {% endif %}
+                            </p>
+
+                            <div class="event-price-row">
+                                <span class="event-price">{{ evenement.prix }} DT</span>
+                                <button class="btn-speech" onclick="lireTexte('Evenement : {{ evenement.titre }}. Categorie : {{ evenement.categorie }}. Lieu : {{ evenement.lieu }}.')">🔊</button>
+                            </div>
+
+                            <div class="event-actions">
+                                {% if places > 0 %}
+                                    <a href="{{ path('app_reservation_new', {'id': evenement.id}) }}" class="event-action reserve-action">RESERVER</a>
+                                {% else %}
+                                    <span class="event-action full-action">COMPLET</span>
+                                {% endif %}
+                                <a href="{{ path('app_pack_pricing', {'id': evenement.id}) }}" class="event-action sponsor-action">SPONSORISER</a>
+                            </div>
+                        </div>
+                    </article>
+                {% endfor %}
+            </section>
+        {% else %}
+            <div class="empty-state">
+                <h2>Aucun résultat trouvé.</h2>
+            </div>
+        {% endif %}
+    </main>
 </div>
-
-<section class="admin-content">
-    {% if evenements|length > 0 %}
-        <div class="main-catalog-grid">
-            {% for item in evenements %}
-                {% set evenement = item.evenement %}
-                {% set places = item.places_disponibles %}
-                <article class="event-card">
-                    <div style="position: relative; height: 230px;">
-                        <img src="/uploads/evenements/{{ evenement.image }}" alt="{{ evenement.titre }}" style="width:100%; height:100%; object-fit: cover;">
-                        <span style="position: absolute; bottom: 15px; right: 15px; background: var(--marron); color: white; padding: 5px 12px; border-radius: 10px; font-weight: bold;">{{ evenement.prix }} TND</span>
-                    </div>
-                    <div style="padding: 20px;">
-                        <div style="display: flex; justify-content: space-between; align-items: flex-start;">
-                            <small style="color: var(--creme); text-transform: uppercase; font-weight: bold;">{{ evenement.categorie }}</small>
-                            <button class="btn-speech" onclick="lireTexte('Evenement : {{ evenement.titre }}. Categorie : {{ evenement.categorie }}. Lieu : {{ evenement.lieu }}.')">
-                                ECOUTER
-                            </button>
-                        </div>
-
-                        <h3 style="margin: 5px 0; color: var(--marron);">{{ evenement.titre }}</h3>
-
-                        <div style="font-size: 0.85rem; color: #666; margin-bottom: 15px;">
-                            Date: {{ evenement.dateEvenement|date('d/m/Y') }} | Lieu: {{ evenement.lieu }} <br>
-                            {% if places > 10 %}
-                                <span class="stock-badge stock-ok">{{ places }} places</span>
-                            {% elseif places > 0 %}
-                                <span class="stock-badge stock-low">{{ places }} places</span>
-                            {% else %}
-                                <span class="stock-badge stock-full">Complet</span>
-                            {% endif %}
-                        </div>
-
-                        <a href="{{ path('app_evenement_details', {'id': evenement.id}) }}" style="display: block; text-align: center; background: var(--marron); color: white; padding: 12px; border-radius: 12px; text-decoration: none; margin-bottom: 10px; font-weight: bold;">DECOUVRIR</a>
-
-                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
-                            {% if places > 0 %}
-                                <a href="{{ path('app_reservation_new', {'id': evenement.id}) }}" style="background: var(--creme); color: var(--marron); text-align: center; padding: 10px; border-radius: 10px; text-decoration: none; font-weight: bold; font-size: 0.8rem;">RESERVER</a>
-                            {% else %}
-                                <span style="background: #eee; text-align: center; padding: 10px; border-radius: 10px; font-size: 0.8rem; color: #999;">COMPLET</span>
-                            {% endif %}
-                            <a href="{{ path('app_pack_pricing', {'id': evenement.id}) }}" style="background: #8B4513; color: white; text-align: center; padding: 10px; border-radius: 10px; text-decoration: none; font-weight: bold; font-size: 0.8rem;">SPONSOR</a>
-                        </div>
-                    </div>
-                </article>
-            {% endfor %}
-        </div>
-    {% else %}
-        <div style="text-align: center; padding: 80px; color: white;">
-            <h2>Aucun resultat trouve.</h2>
-        </div>
-    {% endif %}
-</section>
 
 <div class="chatbot-toggle" onclick="toggleChat()">AI</div>
 

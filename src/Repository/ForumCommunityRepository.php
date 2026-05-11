@@ -16,29 +16,20 @@ class ForumCommunityRepository extends ServiceEntityRepository
         parent::__construct($registry, ForumCommunity::class);
     }
 
-    /**
-     * @return ForumCommunity[] Returns an array of ForumCommunity objects
-     */
-    public function findPopularCommunities(int $limit = 10): array
-    {
-        return $this->createQueryBuilder('c')
-            ->orderBy('c.communityMemberCount', 'DESC')
-            ->setMaxResults($limit)
-            ->getQuery()
-            ->getResult();
-    }
-
-    /**
-     * @return ForumCommunity[] Returns all ForumCommunity objects for dropdowns
-     */
-    public function findAllForDropdown(int $limit = 100): array
-    {
-        return $this->createQueryBuilder('c')
-            ->orderBy('c.communityName', 'ASC')
-            ->setMaxResults($limit)
-            ->getQuery()
-            ->getResult();
-    }
+    //    /**
+    //     * @return ForumCommunity[] Returns an array of ForumCommunity objects
+    //     */
+    //    public function findByExampleField($value): array
+    //    {
+    //        return $this->createQueryBuilder('f')
+    //            ->andWhere('f.exampleField = :val')
+    //            ->setParameter('val', $value)
+    //            ->orderBy('f.id', 'ASC')
+    //            ->setMaxResults(10)
+    //            ->getQuery()
+    //            ->getResult()
+    //        ;
+    //    }
 
     //    public function findOneBySomeField($value): ?ForumCommunity
     //    {

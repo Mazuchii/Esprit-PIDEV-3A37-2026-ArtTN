@@ -1,59 +1,298 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}New Sponsor{% endblock %}
+{% block title %}Ajouter Sponsor{% endblock %}
 
 {% block body %}
-    <div class="glass-section-card">
-        {{ include('sponsor/_form.html.twig') }}
-    </div>
+<main class="sponsor-form-page">
+    <section class="sponsor-form-window">
+        <div class="sponsor-window-titlebar">
+            <span class="sponsor-window-icon" aria-hidden="true"></span>
+            <span>Ajouter Sponsor</span>
+            <span class="sponsor-window-spacer"></span>
+            <span class="sponsor-window-control">-</span>
+            <span class="sponsor-window-control">□</span>
+            <a href="{{ selected_evenement_id|default(0) ? path('app_pack_pricing', {'id': selected_evenement_id}) : path('app_evenement_front') }}" class="sponsor-window-control sponsor-window-close" aria-label="Fermer">×</a>
+        </div>
+        {# Barre de titre supprimée comme demandé #}
 
-    <div class="form-navigation">
-        <a href="{{ path('app_don_index') }}" class="btn-navigation">
-            <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <path d="M19 12H5M12 19L5 12L12 5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-            </svg>
-            Back
-        </a>
-    </div>
+        <div class="sponsor-form-panel">
+            <h1>
+                Nouveau sponsor{% if selected_pack|default(null) %} - {{ selected_pack.nom }}{% endif %}
+            </h1>
 
-    <style>
-        .form-navigation {
-            text-align: center;
-            margin-top: 30px;
-            padding-top: 20px;
-            border-top: 1px solid rgba(79, 46, 20, 0.1);
+            {{ form_start(form, {'attr': {'class': 'sponsor-create-form', 'novalidate': 'novalidate'}}) }}
+                {{ form_errors(form) }}
+
+                <div class="sponsor-fields-grid">
+                    <div class="sponsor-form-row">
+                        <label for="{{ form.nom.vars.id }}" class="sponsor-form-label">Nom du Sponsor</label>
+                        {{ form_widget(form.nom, {'attr': {'class': 'sponsor-form-input', 'autofocus': 'autofocus'}}) }}
+                        {{ form_errors(form.nom) }}
+                    </div>
+
+                    <div class="sponsor-form-row">
+                        <label for="{{ form.email.vars.id }}" class="sponsor-form-label">Email de Contact</label>
+                        {{ form_widget(form.email, {'attr': {'class': 'sponsor-form-input', 'placeholder': 'exemple@domaine.com'}}) }}
+                        {{ form_errors(form.email) }}
+                    </div>
+
+                    <div class="sponsor-form-row">
+                        <label for="{{ form.telephone.vars.id }}" class="sponsor-form-label">Telephone</label>
+                        {{ form_widget(form.telephone, {'attr': {'class': 'sponsor-form-input', 'placeholder': 'Numero de telephone'}}) }}
+                        {{ form_errors(form.telephone) }}
+                    </div>
+
+                    <div class="sponsor-form-row">
+                        <label for="{{ form.site_web.vars.id }}" class="sponsor-form-label">Site Web</label>
+                        {{ form_widget(form.site_web, {'attr': {'class': 'sponsor-form-input', 'placeholder': 'https://www.exemple.com'}}) }}
+                        {{ form_errors(form.site_web) }}
+                    </div>
+
+                    <div class="sponsor-form-row">
+                        <label for="{{ form.adresse.vars.id }}" class="sponsor-form-label">Adresse</label>
+                        {{ form_widget(form.adresse, {'attr': {'class': 'sponsor-form-input', 'placeholder': 'Adresse du siege'}}) }}
+                        {{ form_errors(form.adresse) }}
+                    </div>
+
+                    <div class="sponsor-form-row">
+                        <label for="{{ form.logo_url.vars.id }}" class="sponsor-form-label">URL du Logo</label>
+                        {{ form_widget(form.logo_url, {'attr': {'class': 'sponsor-form-input', 'placeholder': "Lien vers l'image du logo"}}) }}
+                        {{ form_errors(form.logo_url) }}
+                    </div>
+
+                    <div class="sponsor-form-row sponsor-form-wide">
+                        <label for="{{ form.type.vars.id }}" class="sponsor-form-label">Type de Sponsor</label>
+                        {{ form_widget(form.type, {'attr': {'class': 'sponsor-form-input', 'placeholder': 'Ex: Pack Or, Argent, Partenaire Technique...'}}) }}
+                        {{ form_errors(form.type) }}
+                    </div>
+
+                    <div class="sponsor-form-row sponsor-form-wide">
+                        <label for="{{ form.description.vars.id }}" class="sponsor-form-label">Description du partenariat</label>
+                        {{ form_widget(form.description, {'attr': {'class': 'sponsor-form-textarea', 'placeholder': 'Details du contrat...'}}) }}
+                        {{ form_errors(form.description) }}
+                    </div>
+                </div>
+
+                <div class="sponsor-hidden-fields">
+                    {{ form_row(form.date_creation) }}
+                    {{ form_row(form.status) }}
+                </div>
+
+                <div class="sponsor-form-actions">
+                    <a href="{{ selected_evenement_id|default(0) ? path('app_pack_pricing', {'id': selected_evenement_id}) : path('app_evenement_front') }}" class="sponsor-cancel-btn">Annuler</a>
+                    <button type="submit" class="sponsor-submit-btn">Enregistrer</button>
+                </div>
+            {{ form_end(form) }}
+        </div>
+    </section>
+</main>
+
+<style>
+    body {
+        background: #f6f2ec !important;
+        background-image: none !important;
+    }
+
+    body::before,
+    body::after {
+        display: none !important;
+    }
+
+    body > .page-container {
+        max-width: none !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        background: transparent !important;
+    }
+
+    .sponsor-form-page {
+        min-height: calc(100vh - 96px);
+        display: flex;
+        align-items: flex-start;
+        justify-content: center;
+        padding: 26px 18px 54px;
+        background: transparent;
+        color: #111827;
+        box-sizing: border-box;
+    }
+
+    .sponsor-form-window {
+        width: min(995px, calc(100vw - 36px));
+        min-height: 720px;
+        background: #ffffff;
+        border: 1px solid #c5ccd8;
+        border-radius: 8px;
+        box-shadow: 0 24px 54px rgba(15, 23, 42, 0.32);
+        box-sizing: border-box;
+        overflow: hidden;
+    }
+
+    .sponsor-window-titlebar {
+        height: 32px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 0 9px;
+        color: #111827;
+        font-size: 0.82rem;
+        background: #f7f4f9;
+        border-radius: 8px 8px 0 0;
+    }
+
+    .sponsor-window-icon {
+        width: 14px;
+        height: 11px;
+        border: 1px solid #aab4c0;
+        background: linear-gradient(90deg, #79bca4 0 50%, #ffffff 50% 100%);
+    }
+
+    .sponsor-window-spacer {
+        flex: 1;
+    }
+
+    .sponsor-window-control {
+        width: 36px;
+        text-align: center;
+        color: #111827;
+        font-size: 0.95rem;
+        line-height: 1;
+        text-decoration: none;
+    }
+
+    .sponsor-window-close {
+        font-size: 1.1rem;
+    }
+
+    .sponsor-form-panel {
+        min-height: 688px;
+        padding: 28px 27px 38px;
+        border: 2px solid #d99f13;
+        border-radius: 8px;
+        background: #ffffff;
+    }
+
+    .sponsor-form-panel h1 {
+        margin: 0 0 17px;
+        padding-bottom: 18px;
+        border-bottom: 1px solid #dddddd;
+        color: #d09719;
+        font-size: 1.12rem;
+        line-height: 1.2;
+        font-weight: 900;
+    }
+
+    .sponsor-create-form {
+        display: grid;
+        gap: 18px;
+    }
+
+    .sponsor-fields-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        column-gap: 16px;
+        row-gap: 14px;
+    }
+
+    .sponsor-form-row {
+        display: grid;
+        gap: 6px;
+    }
+
+    .sponsor-form-wide {
+        grid-column: 1 / -1;
+    }
+
+    .sponsor-form-label {
+        color: #111827;
+        font-size: 0.82rem;
+        font-weight: 900;
+    }
+
+    .sponsor-form-input,
+    .sponsor-form-textarea {
+        width: 100%;
+        border: 1px solid #d4dae5;
+        border-radius: 999px;
+        background: #ffffff;
+        color: #111827;
+        font-size: 0.82rem;
+        box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.06);
+        box-sizing: border-box;
+    }
+
+    .sponsor-form-input {
+        height: 18px;
+        padding: 1px 12px;
+    }
+
+    .sponsor-form-textarea {
+        min-height: 79px;
+        padding: 7px 10px;
+        border-radius: 8px;
+        resize: vertical;
+    }
+
+    .sponsor-form-input:focus,
+    .sponsor-form-textarea:focus {
+        outline: none;
+        border-color: #d99f13;
+        box-shadow: 0 0 0 1px #d99f13, inset 0 1px 2px rgba(15, 23, 42, 0.06);
+    }
+
+    .sponsor-hidden-fields {
+        display: none;
+    }
+
+    .sponsor-form-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 14px;
+        margin-top: 6px;
+    }
+
+    .sponsor-cancel-btn,
+    .sponsor-submit-btn {
+        min-height: 35px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0 18px;
+        border: 1px solid #d8dee8;
+        border-radius: 8px;
+        background: #ffffff;
+        color: #10233b;
+        font-size: 0.82rem;
+        font-weight: 900;
+        text-decoration: none;
+        cursor: pointer;
+    }
+
+    .sponsor-submit-btn {
+        min-width: 94px;
+        border-color: #d8ae2a;
+        background: #d8ae2a;
+        color: #111827;
+    }
+
+    .sponsor-create-form ul {
+        margin: 4px 0 0;
+        padding-left: 18px;
+        color: #b42318;
+        font-size: 0.78rem;
+    }
+
+    @media (max-width: 1020px) {
+        .sponsor-form-page {
+            padding: 16px 12px 30px;
         }
 
-        .btn-navigation {
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            padding: 10px 20px;
-            background: var(--marron);
-            color: white;
-            text-decoration: none;
-            font-weight: 600;
-            border-radius: 25px;
-            transition: all 0.3s ease;
-            border: 2px solid var(--marron);
+        .sponsor-form-window {
+            width: 100%;
         }
 
-        .btn-navigation:hover {
-            background: transparent;
-            color: var(--marron);
+        .sponsor-fields-grid {
+            grid-template-columns: 1fr;
         }
-
-        /* Responsive design */
-        @media (max-width: 768px) {
-            .form-navigation {
-                margin-top: 20px;
-                padding-top: 15px;
-            }
-
-            .btn-navigation {
-                padding: 8px 16px;
-                font-size: 0.9rem;
-            }
-        }
-    </style>
+    }
+</style>
 {% endblock %}

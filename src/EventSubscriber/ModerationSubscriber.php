@@ -4,16 +4,16 @@ namespace App\EventSubscriber;
 
 use App\Entity\ForumPost;
 use App\Entity\ForumComment;
-use App\Service\ModerationService;
+use App\Service\PythonModerationService;
 use Doctrine\Bundle\DoctrineBundle\EventSubscriber\EventSubscriberInterface;
 use Doctrine\ORM\Events;
 use Doctrine\Persistence\Event\LifecycleEventArgs;
 
 class ModerationSubscriber implements EventSubscriberInterface
 {
-    private ModerationService $moderationService;
+    private PythonModerationService $moderationService;
 
-    public function __construct(ModerationService $moderationService)
+    public function __construct(PythonModerationService $moderationService)
     {
         $this->moderationService = $moderationService;
     }

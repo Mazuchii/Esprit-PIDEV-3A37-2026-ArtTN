@@ -233,12 +233,12 @@ class PriceOptimizerService
     private function getReservedPlaces(Evenement $evenement): int
     {
         $result = $this->entityManager->createQueryBuilder()
-            ->select('SUM(r.nbPlaces)')
+            ->select('SUM(r.numberOfTickets)')
             ->from(Reservation::class, 'r')
             ->where('r.evenement = :evenement')
-            ->andWhere('r.statut = :statut')
+            ->andWhere('r.status IN (:statuts)')
             ->setParameter('evenement', $evenement)
-            ->setParameter('statut', 'acceptée')
+            ->setParameter('statuts', ['PENDING', 'CONFIRMED', 'en attente', 'acceptée'])
             ->getQuery()
             ->getSingleScalarResult();
         

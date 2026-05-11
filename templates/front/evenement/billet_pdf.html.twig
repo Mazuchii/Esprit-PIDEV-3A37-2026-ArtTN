@@ -19,7 +19,7 @@
         .value { font-size: 20px; font-weight: bold; margin-bottom: 25px; }
         .gold { color: #c5a059; }
 
-        /* LE TABLEAU DE SECURITE POUR LE BAS */
+        /* LE TABLEAU DE S�?CURIT�? POUR LE BAS */
         .footer-table { width: 100%; border-collapse: collapse; margin-top: 50px; border-top: 2px dashed #000; }
         .footer-table td { vertical-align: top; padding-top: 30px; }
 
@@ -42,7 +42,7 @@
     </div>
 
     <div class="details">
-        <div class="label">Evénement</div>
+        <div class="label">�?vénement</div>
         <div class="value gold">{{ res.evenement.titre|upper }}</div>
 
         <div class="label">Client</div>
@@ -55,13 +55,13 @@
         </div>
 
         <div class="label">N° Réservation & Accès</div>
-        <div class="value">#{{ res.id }} - {{ res.nbPlaces }} Personne(s)</div>
+        <div class="value">#{{ res.id }} �?" {{ res.nbPlaces }} Personne(s)</div>
     </div>
 
     <table class="footer-table">
         <tr>
             <td>
-                <div class="status-pill">✓ PAIEMENT VALIDÉ</div>
+                <div class="status-pill">�-� PAIEMENT VALID�?</div>
                 <div class="label">Montant Total Réglé</div>
                 <p class="price-text">{{ res.prixTotal }} <span class="tnd">TND</span></p>
                 <p style="font-size: 10px; color: #777; margin-top: 20px; max-width: 250px;">

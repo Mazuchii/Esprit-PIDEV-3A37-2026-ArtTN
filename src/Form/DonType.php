@@ -2,7 +2,6 @@
 
 namespace App\Form;
 
-use App\Entity\Don;
 use App\Entity\Evenement;
 use App\Entity\Pack;
 use App\Entity\Sponsor;
@@ -66,7 +65,7 @@ class DonType extends AbstractType
     public function configureOptions(OptionsResolver $resolver): void
     {
         $resolver->setDefaults([
-            'data_class' => Don::class,
+            'data_class' => null,
             'allow_pack_selection' => true,
             'evenement' => null,
         ]);
@@ -75,4 +74,3 @@ class DonType extends AbstractType
         $resolver->setAllowedTypes('evenement', ['null', Evenement::class]);
     }
 }
-

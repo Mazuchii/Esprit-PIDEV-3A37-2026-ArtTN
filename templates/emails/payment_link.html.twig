@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Paiement commande #{{ commande.id }}</title>
+</head>
+<body style="margin:0;padding:0;background:#f3f0ea;font-family:Arial,Helvetica,sans-serif;color:#2d241b;">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f3f0ea;padding:28px 12px;">
+        <tr>
+            <td align="center">
+                <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:640px;background:#ffffff;border-radius:14px;overflow:hidden;box-shadow:0 18px 45px rgba(45,36,27,0.16);">
+                    <tr>
+                        <td style="background:#2f2118;padding:30px;text-align:center;">
+                            <div style="font-size:15px;letter-spacing:3px;text-transform:uppercase;color:#d9c7a7;font-weight:700;">Museum Digital</div>
+                            <h1 style="margin:12px 0 0;color:#ffffff;font-size:28px;line-height:1.25;">Votre commande est prete a payer</h1>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td style="padding:32px;">
+                            <p style="margin:0 0 18px;font-size:16px;line-height:1.6;">Bonjour <strong>{{ user.prenom ?: user.nom }}</strong>,</p>
+                            <p style="margin:0 0 24px;font-size:16px;line-height:1.6;">Voici le recapitulatif de votre commande. Cliquez sur le bouton ci-dessous pour payer avec Stripe.</p>
+
+                            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f8f5ef;border:1px solid #eadfce;border-radius:12px;margin-bottom:24px;">
+                                <tr>
+                                    <td style="padding:20px;">
+                                        <div style="font-size:13px;color:#7a6a58;text-transform:uppercase;font-weight:700;">Commande</div>
+                                        <div style="font-size:20px;font-weight:800;color:#2f2118;">#{{ commande.id }}</div>
+                                    </td>
+                                    <td style="padding:20px;text-align:right;">
+                                        <div style="font-size:13px;color:#7a6a58;text-transform:uppercase;font-weight:700;">Montant</div>
+                                        <div style="font-size:30px;font-weight:900;color:#5d371c;">{{ total|number_format(2, ',', ' ') }} TND</div>
+                                    </td>
+                                </tr>
+                            </table>
+
+                            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;margin-bottom:28px;">
+                                <tr>
+                                    <th align="left" style="padding:12px;background:#2f2118;color:#ffffff;font-size:13px;">Produit</th>
+                                    <th align="center" style="padding:12px;background:#2f2118;color:#ffffff;font-size:13px;">Qte</th>
+                                    <th align="right" style="padding:12px;background:#2f2118;color:#ffffff;font-size:13px;">Total</th>
+                                </tr>
+                                {% for item in items %}
+                                    <tr>
+                                        <td style="padding:13px;border-bottom:1px solid #eee2d4;">{{ item.name }}</td>
+                                        <td align="center" style="padding:13px;border-bottom:1px solid #eee2d4;">{{ item.quantity }}</td>
+                                        <td align="right" style="padding:13px;border-bottom:1px solid #eee2d4;font-weight:700;">{{ item.total|number_format(2, ',', ' ') }} TND</td>
+                                    </tr>
+                                {% endfor %}
+                            </table>
+
+                            <div style="text-align:center;margin:30px 0;">
+                                <a href="{{ paymentUrl }}" style="display:inline-block;background:#635bff;color:#ffffff;text-decoration:none;font-weight:800;font-size:17px;padding:16px 34px;border-radius:999px;">Payer ma commande</a>
+                            </div>
+
+                            <p style="font-size:13px;color:#6f6254;line-height:1.6;margin:0;">Si le bouton ne fonctionne pas, copiez ce lien dans votre navigateur :</p>
+                            <p style="font-size:13px;line-height:1.6;word-break:break-all;margin:6px 0 0;"><a href="{{ paymentUrl }}" style="color:#635bff;">{{ paymentUrl }}</a></p>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td style="background:#f8f5ef;padding:20px 32px;text-align:center;color:#7a6a58;font-size:13px;">
+                            Paiement securise par Stripe. Email envoye a {{ user.email }}.
+                        </td>
+                    </tr>
+                </table>
+            </td>
+        </tr>
+    </table>
+</body>
+</html>

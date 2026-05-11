@@ -21,7 +21,14 @@
                 </div>
                 <div class="card-body">
                     <div class="alert alert-info">
-                        <i class="fas fa-truck"></i> Cette commande est en cours de livraison.
+                        <i class="fas fa-truck"></i>
+                        {% if commande.status == 'PENDING_PAYMENT' %}
+                            Cette commande attend le paiement.
+                        {% elseif commande.status == 'CANCELLED' %}
+                            Cette commande a été annulée.
+                        {% else %}
+                            Cette commande est en cours de livraison.
+                        {% endif %}
                     </div>
                     <table class="table table-sm">
                         <thead>

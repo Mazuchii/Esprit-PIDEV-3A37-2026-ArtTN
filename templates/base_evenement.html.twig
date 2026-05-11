@@ -27,7 +27,7 @@
                             url("/images/image2.jpg") no-repeat center center fixed;
                 background-size: cover;
                 position: relative;
-                padding-top: 100px;
+                padding-top: 148px;
             }
 
             body::before {
@@ -82,32 +82,80 @@
             .main-navbar {
                 position: fixed;
                 top: 0; left: 0; right: 0;
-                height: 80px;
-                background: white;
+                height: 148px;
+                background: #17172a;
                 display: flex;
                 justify-content: space-between;
-                align-items: center;
-                padding: 0 5%;
-                box-shadow: 0 2px 15px rgba(0,0,0,0.1);
+                align-items: flex-start;
+                padding: 0 32px;
+                box-shadow: 0 2px 14px rgba(9, 13, 40, 0.18);
                 z-index: 1000;
             }
 
+            .main-navbar::after {
+                content: "";
+                position: absolute;
+                left: 0;
+                right: 0;
+                bottom: 0;
+                height: 76px;
+                background: #fff;
+                border-bottom: 2px solid #e5e1db;
+                z-index: 0;
+            }
+
             .nav-logo {
-                font-family: 'Playfair Display', serif;
-                font-size: 2.2rem;
-                font-style: italic;
-                color: var(--marron);
+                position: relative;
+                z-index: 1;
+                height: 72px;
+                display: inline-flex;
+                align-items: center;
+                font-family: 'Poppins', sans-serif;
+                font-size: 1.55rem;
+                font-style: normal;
+                color: #fff;
                 text-decoration: none;
-                font-weight: 700;
+                font-weight: 900;
+            }
+
+            .nav-logo::before {
+                content: "\f19c";
+                margin-right: 7px;
+                font-family: "Font Awesome 6 Free";
+                font-weight: 900;
+                color: #fff;
             }
 
             .nav-links {
-                display: flex; gap: 30px; list-style: none; margin: 0; padding: 0; align-items: center;
+                position: absolute;
+                left: 32px;
+                right: 32px;
+                bottom: 0;
+                z-index: 1;
+                min-height: 76px;
+                display: flex;
+                gap: 22px;
+                list-style: none;
+                margin: 0;
+                padding: 0;
+                align-items: center;
             }
 
             .nav-links a {
-                text-decoration: none; color: var(--marron);
-                text-transform: uppercase; font-size: 0.85rem; letter-spacing: 1.5px;
+                text-decoration: none; color: #b9bfce;
+                text-transform: none; font-size: 0.94rem; letter-spacing: 0;
+                min-height: 56px;
+                border-radius: 8px;
+                padding: 0 18px;
+                display: inline-flex;
+                align-items: center;
+                font-weight: 800;
+            }
+
+            .nav-links li:first-child a,
+            .nav-links a:hover {
+                background: #d8b32e;
+                color: #070b22;
             }
 
             .nav-links .user-dropdown {
@@ -236,6 +284,7 @@
             {% endfor %}
         </div>
 
+        {% include 'shared/_front_nav.html.twig' %}
         <nav class="main-navbar">
             <a href="/" class="nav-logo">Art<span>.tn</span></a>
             <ul class="nav-links">

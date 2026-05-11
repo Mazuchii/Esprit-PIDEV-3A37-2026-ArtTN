@@ -10,6 +10,7 @@ use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity(repositoryClass: OfferJobRepository::class)]
+#[ORM\Table(name: 'offer_job')]
 class OfferJob
 {
     #[ORM\Id]

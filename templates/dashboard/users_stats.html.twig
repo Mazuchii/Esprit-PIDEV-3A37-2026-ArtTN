@@ -3,6 +3,8 @@
 {% block title %}Statistiques - Art.tn{% endblock %}
 
 {% block body %}
+<link rel="stylesheet" href="{{ asset('css/java-user.css') }}">
+<script>document.body.classList.add('java-dashboard-page');</script>
 <style>
     /* ===== STYLES G�?N�?RAUX ===== */
     * {
@@ -396,7 +398,7 @@
     }
 </style>
 
-<!-- Sidebar -->
+{% if false %}
 <div class="sidebar">
     <ul class="sidebar-menu">
         <li><a href="{{ path('app_dashboard', {'section': 'users'}) }}"><i class="fas fa-users"></i> Gestion des Utilisateurs</a></li>
@@ -408,6 +410,8 @@
         <li><a href="{{ path('app_dashboard_fraud') }}"><i class="fas fa-shield-alt"></i> Comptes frauduleux</a></li>
     </ul>
 </div>
+{% endif %}
+{% include 'dashboard/_sidebar.html.twig' with {'active_section': 'users'} %}
 
 <!-- Contenu principal -->
 <div class="stats-container">

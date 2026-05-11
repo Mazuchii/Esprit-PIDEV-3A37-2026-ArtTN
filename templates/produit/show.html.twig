@@ -1,479 +1,711 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Produit{% endblock %}
+{% block title %}{{ produit.nom }} - Museum Digital{% endblock %}
 
-{% block body %}
-
-<!-- Sidebar -->
-<div class="sidebar">
-    <ul class="sidebar-menu">
-        <li><a href="{{ path('app_dashboard', {'section': 'users'}) }}" class="{% if 'users' == 'users' %}active{% endif %}"><i class="fas fa-users"></i> Gestion des Utilisateurs</a></li>
-        <li><a href="{{ path('app_dashboard', {'section': 'events'}) }}" class="{% if 'events' == 'events' %}active{% endif %}"><i class="fas fa-calendar-alt"></i> Gestion des �?vénements et Réservations</a></li>
-        <li><a href="{{ path('app_dashboard', {'section': 'produit'}) }}" class="{% if 'produit' == 'produit' %}active{% endif %}"><i class="fas fa-box"></i> Gestion des Produits</a></li>
-        <li><a href="{{ path('app_dashboard', {'section': 'forum'}) }}" class="{% if 'forum' == 'forum' %}active{% endif %}"><i class="fas fa-comments"></i> Gestion du Forum</a></li>
-        <li><a href="{{ path('app_dashboard', {'section': 'candidatures'}) }}" class="{% if 'candidatures' == 'candidatures' %}active{% endif %}"><i class="fas fa-briefcase"></i> Gestion des Candidatures</a></li>
-        <li><a href="{{ path('app_dashboard', {'section': 'sponsor'}) }}" class="{% if 'sponsor' == 'sponsor' %}active{% endif %}"><i class="fas fa-handshake"></i> Gestion de Sponsor</a></li>
-        <li>
-    <a href="{{ path('app_dashboard_fraud') }}" class="{% if 'fraud' == 'fraud' %}active{% endif %}">
-        <i class="fas fa-shield-alt"></i> �Y>�️ Comptes frauduleux
-    </a>
-</li>
-    </ul>
-</div>
-
-<!-- Custom Navbar -->
-<nav class="dashboard-navbar">
-    <a href="/" class="nav-logo">Art<span>.tn</span></a>
-    <ul class="dashboard-nav-links">
-        {% if app.user %}
-            <li><span class="nav-link">Bienvenue, {{ app.user.prenom }}</span></li>
-            <li><a href="{{ path('app_dashboard_create_admin') }}" title="Créer un administrateur"><i class="fas fa-user-plus"></i></a></li>
-            <li><a href="{{ path('app_profile') }}" title="Modifier le profil"><i class="fas fa-user-edit"></i></a></li>
-            <li><a href="{{ path('app_logout') }}" title="Se déconnecter"><i class="fas fa-sign-out-alt"></i></a></li>
-        {% endif %}
-    </ul>
-</nav>
-
+{% block nav %}
+{% include 'shared/_front_nav.html.twig' %}
 <style>
-/* Sidebar Styles */
-.sidebar {
-    position: fixed;
-    left: 0;
-    top: 80px; /* Below navbar */
-    height: calc(100vh - 80px);
-    width: 250px;
-    background: linear-gradient(135deg, var(--marron) 0%, #3D2210 100%);
-    color: white;
-    padding: 20px 0;
-    box-shadow: 2px 0 10px rgba(0,0,0,0.1);
-    z-index: 999;
-}
-
-.sidebar-menu {
-    list-style: none;
-    padding: 0;
-    margin: 0;
-}
-
-.sidebar-menu li {
-    margin: 10px 0;
-}
-
-.sidebar-menu a {
-    display: block;
-    padding: 15px 25px;
-    color: white;
-    text-decoration: none;
-    font-size: 1rem;
-    font-weight: 600;
-    transition: all 0.3s ease;
-    border-left: 4px solid transparent;
-}
-
-.sidebar-menu a:hover, .sidebar-menu a.active {
-    background: rgba(255, 255, 255, 0.1);
-    border-left-color: var(--creme);
-    color: var(--creme);
-}
-
-.sidebar-menu a i {
-    margin-right: 10px;
-    font-size: 1.2rem;
-}
-
-/* Custom Navbar for Dashboard */
-.dashboard-navbar {
-    position: fixed;
-    top: 0; left: 0; right: 0;
-    height: 80px;
-    background: white;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 0 5%;
-    box-shadow: 0 2px 15px rgba(0,0,0,0.1);
-    z-index: 1000;
-}
-
-.dashboard-nav-links {
-    display: flex; gap: 30px; list-style: none; margin: 0; padding: 0; align-items: center;
-}
-
-.dashboard-nav-links a {
-    text-decoration: none; color: var(--marron);
-    font-size: 0.9rem; font-weight: 600;
-}
-
-.dashboard-nav-links a i {
-    font-size: 1.2rem;
-    margin-right: 5px;
-}
-
-.dashboard-nav-links .nav-link {
-    color: var(--marron);
-    font-size: 0.9rem; font-weight: 600;
-}
-
-/* Main Content Adjustment */
-.dashboard-container {
-    margin-left: 250px; /* Sidebar width */
-    margin-top: 80px;
-    padding: 20px;
-}
-
-.table {
-    background-color: white;
-    border-radius: 10px;
-    overflow: hidden;
-    box-shadow: 0 4px 8px rgba(0,0,0,0.1);
-    width: 100%;
-}
-
-.table th {
-    background-color: var(--marron);
-    color: white;
-    border: none;
-    padding: 15px;
-}
-
-.table td {
-    background-color: white;
-    border: none;
-    vertical-align: middle;
-    padding: 15px;
-}
-
-.btn-action {
-    padding: 8px 15px;
-    border-radius: 8px;
-    text-decoration: none;
-    font-weight: 600;
-    font-size: 0.8rem;
-    border: none;
-    cursor: pointer;
-    display: inline-flex;
-    align-items: center;
-    transition: 0.2s;
-    margin-right: 5px;
-}
-
-.btn-edit {
-    background: #ffcc5c;
-    color: #3d2410;
-}
-
-.btn-edit:hover {
-    background: #e6b850;
-}
-
-.btn-delete {
-    background: #ff6b6b;
-    color: white;
-}
-
-.btn-delete:hover {
-    background: #e05252;
-}
-
-.product-title {
-    font-family: 'Playfair Display', serif;
-    font-style: italic;
-    color: white;
-    text-shadow: 3px 3px 12px rgba(0,0,0,0.7);
-    font-size: 3rem;
-    margin-bottom: 30px;
-    text-align: center;
-}
-
-/* Additional styles for event and reservation tables */
-.table-header-flex {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 25px;
-}
-
-.btn-new {
-    background: #3d2410;
-    color: white;
-    padding: 12px 25px;
-    border-radius: 10px;
-    text-decoration: none;
-    font-weight: bold;
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    transition: 0.3s;
-}
-
-.btn-new:hover {
-    background: #5d3a1a;
-    transform: translateY(-2px);
-    color: white;
-}
-
-.custom-table {
-    width: 100%;
-    border-collapse: collapse;
-    font-size: 0.95rem;
-}
-
-.custom-table th {
-    background: linear-gradient(135deg, var(--marron) 0%, #3D2210 100%);
-    color: white;
-    padding: 18px 15px;
-    text-align: left;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
-    border: none;
-}
-
-.custom-table td {
-    padding: 16px 15px;
-    border-bottom: 1px solid rgba(0,0,0,0.05);
-    color: var(--marron);
-}
-
-.custom-table tbody tr {
-    transition: all 0.3s ease;
-}
-
-.custom-table tbody tr:hover {
-    background: rgba(208, 212, 136, 0.1);
-}
-
-.custom-table tbody tr:last-child td {
-    border-bottom: none;
-}
-
-.img-preview {
-    width: 80px;
-    height: 50px;
-    object-fit: cover;
-    border-radius: 8px;
-    border: 1px solid #ddd;
-}
-
-.status-badge {
-    padding: 8px 16px;
-    border-radius: 20px;
-    font-weight: bold;
-    font-size: 0.75rem;
-    display: inline-block;
-    text-transform: uppercase;
-}
-
-.status-confirmed {
-    background: #27ae60;
-    color: #fff;
-}
-
-.status-rejected {
-    background: #e74c3c;
-    color: #fff;
-}
-
-.status-pending {
-    background: #f1c40f;
-    color: #3d2410;
-}
-
-.client-info {
-    font-weight: bold;
-    font-size: 1rem;
-    color: #3d2410;
-}
-
-.sub-info {
-    font-size: 0.85rem;
-    color: #7f8c8d;
-}
-
-/* Styles pour les nouveaux boutons d'administration - AJOUT�? */
-.admin-buttons-section {
-    margin: 40px 0;
-    text-align: center;
-}
-
-.admin-buttons-container {
-    display: flex;
-    justify-content: center;
-    gap: 20px;
-    flex-wrap: wrap;
-    margin-bottom: 20px;
-}
-
-.admin-button {
-    padding: 20px 40px;
-    font-size: 1.1rem;
-    border: none;
-    border-radius: 12px;
-    font-weight: 600;
-    cursor: pointer;
-    transition: all 0.3s ease;
-    text-decoration: none;
-    display: inline-block;
-    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
-    text-align: center;
-    min-width: 220px;
-}
-
-.admin-button:hover {
-    transform: translateY(-3px);
-    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
-}
-
-.admin-button-events {
-    background: linear-gradient(135deg, var(--creme) 0%, #EFBE54 100%);
-    color: var(--marron);
-}
-
-.admin-button-reservations {
-    background: linear-gradient(135deg, #4F2E14 0%, #3D2210 100%);
-    color: white;
-}
-
-.admin-button-create {
-    background: linear-gradient(135deg, #2ecc71 0%, #27ae60 100%);
-    color: white;
-}
-
-.admin-note {
-    color: white;
-    margin-top: 20px;
-    opacity: 0.8;
-    font-size: 1rem;
-    max-width: 800px;
-    margin-left: auto;
-    margin-right: auto;
-    line-height: 1.5;
-}
-
-/* Styles modernes pour les boutons Accepter et Refuser */
-.btn-admin {
-    padding: 10px 20px;
-    border: none;
-    border-radius: 25px;
-    font-size: 0.9rem;
-    font-weight: 600;
-    cursor: pointer;
-    text-decoration: none;
-    display: inline-block;
-    transition: all 0.3s ease;
-    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
-    min-width: 100px;
-    text-align: center;
-}
-
-.btn-admin:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
-}
-
-.btn-accept {
-    background: linear-gradient(135deg, #4CAF50 0%, #45a049 100%);
-    color: white;
-}
-
-.btn-accept:hover {
-    background: linear-gradient(135deg, #45a049 0%, #4CAF50 100%);
-}
-
-.btn-refuse {
-    background: linear-gradient(135deg, #f44336 0%, #d32f2f 100%);
-    color: white;
-}
-
-.btn-refuse:hover {
-    background: linear-gradient(135deg, #d32f2f 0%, #f44336 100%);
-}
-
-@media (max-width: 768px) {
-    .search-sort-container {
-        flex-direction: column;
-        align-items: stretch;
+    html,
+    body {
+        height: 100%;
+        overflow: hidden !important;
     }
 
-    .search-input {
-        margin-bottom: 10px;
+    body {
+        padding-top: 0 !important;
+        background: #faf7f2 !important;
     }
 
-    .search-button {
-        margin-left: 0;
+    body::before {
+        display: none !important;
+    }
+
+    .page-container {
+        max-width: none !important;
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+
+    .museum-chrome {
+        position: fixed;
+        inset: 0 0 auto;
+        z-index: 2000;
+    }
+
+    .museum-topbar {
+        height: 66px;
+        background: #171929;
+        color: #fff;
+        display: grid;
+        grid-template-columns: 1fr minmax(260px, 438px) 1fr;
+        align-items: center;
+        gap: 24px;
+        padding: 0 36px;
+        box-shadow: 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+
+    .museum-brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        color: #fff;
+        font-size: 1.42rem;
+        font-weight: 900;
+        text-decoration: none;
+    }
+
+    .museum-global-search {
+        height: 44px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 0 22px;
+        border: 2px solid #d7a928;
+        border-radius: 13px;
+        background: #fff;
+        color: #111827;
+        box-shadow: 0 0 8px rgba(255, 255, 255, 0.22);
+    }
+
+    .museum-global-search input {
         width: 100%;
+        border: 0;
+        outline: 0;
+        color: #132c4c;
+        background: transparent;
     }
 
-    .sort-button {
-        width: 100%;
+    .museum-top-icons {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 34px;
+    }
+
+    .museum-top-icons a,
+    .museum-top-icons span {
+        color: #fff;
+        text-decoration: none;
+    }
+
+    .museum-avatar {
+        width: 48px;
+        height: 48px;
+        border: 3px solid #d7b528;
+        border-radius: 50%;
+        background: #fff;
+    }
+
+    .museum-navline {
+        min-height: 74px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 24px;
+        padding: 0 54px;
+        background: #ffffff;
+        border-bottom: 1px solid #e7e2db;
+        box-shadow: 0 4px 13px rgba(15, 23, 42, 0.08);
+    }
+
+    .museum-links {
+        display: flex;
+        align-items: center;
+        gap: 18px;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+        flex-wrap: wrap;
+    }
+
+    .museum-links a {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        min-height: 36px;
+        padding: 0 10px;
+        border-radius: 8px;
+        color: #b9bfce;
+        text-decoration: none;
+        font-weight: 700;
+        font-size: 0.85rem;
+        transition: background 180ms ease, color 180ms ease, transform 180ms ease;
+    }
+
+    .museum-links a:hover,
+    .museum-links a.active {
+        background: #d9af27;
+        color: #101525;
+        padding: 0 14px;
+        transform: translateY(-1px);
+    }
+
+    .museum-session {
+        display: flex;
+        align-items: center;
+        gap: 18px;
+        white-space: nowrap;
+    }
+
+    .museum-lang {
+        min-width: 182px;
+        min-height: 32px;
+        padding: 0 15px;
+        border: 1px solid #d7a928;
+        border-radius: 8px;
+        background: #fff;
+        color: #101525;
+        font-size: 0.85rem;
         text-align: center;
     }
 
-    .users-table-container {
-        padding: 20px;
+    .museum-logout {
+        color: #ff3030;
+        text-decoration: none;
+        font-weight: 900;
+        font-size: 0.88rem;
     }
 
-    .users-table th,
-    .users-table td {
-        padding: 12px 8px;
-        font-size: 0.85rem;
+    .museum-footer {
+        position: fixed;
+        left: 22px;
+        right: 22px;
+        bottom: 0;
+        z-index: 2000;
+        height: 18px;
+        display: grid;
+        place-items: center;
+        border-radius: 13px 13px 0 0;
+        background: #17172a;
+        color: #fff;
+        font-size: 0.82rem;
     }
 
-    /* Responsive pour les nouveaux boutons - AJOUT�? */
-    .admin-buttons-container {
-        flex-direction: column;
+    @media (max-width: 860px) {
+        .museum-topbar {
+            grid-template-columns: 1fr auto;
+        }
+
+        .museum-global-search {
+            display: none;
+        }
+
+        .museum-navline {
+            align-items: flex-start;
+            flex-direction: column;
+            padding: 12px 18px;
+        }
+
+        .museum-session {
+            width: 100%;
+            justify-content: space-between;
+        }
+    }
+</style>
+
+<header class="museum-chrome">
+    <div class="museum-topbar">
+        <a class="museum-brand" href="{{ path('app_home') }}"><i class="fas fa-landmark" aria-hidden="true"></i> MUSEUM DIGITAL</a>
+        <form class="museum-global-search" action="{{ path('produits_front') }}" method="GET">
+            <i class="fas fa-search" aria-hidden="true"></i>
+            <input type="text" name="q" placeholder="Rechercher..." value="{{ produit.nom }}">
+        </form>
+        <div class="museum-top-icons">
+            <a href="{{ path('app_produit_cart') }}" title="Panier" data-cart-modal-trigger><i class="fas fa-shopping-cart" aria-hidden="true"></i></a>
+            <span title="Boutique"><i class="fas fa-shopping-bag" aria-hidden="true"></i></span>
+            <span class="museum-avatar" aria-hidden="true"></span>
+        </div>
+    </div>
+    <nav class="museum-navline" aria-label="Navigation principale">
+        <ul class="museum-links">
+            <li><a href="{{ path('app_home') }}"><i class="fas fa-home" aria-hidden="true"></i> Accueil</a></li>
+            <li><a class="active" href="{{ path('produits_front') }}"><i class="fas fa-store" aria-hidden="true"></i> Boutique</a></li>
+            <li><a href="{{ path('app_forum') }}"><i class="fas fa-comment" aria-hidden="true"></i> Forum</a></li>
+            <li><a href="{{ path('app_offer_job_index') }}"><i class="fas fa-briefcase" aria-hidden="true"></i> Offres d'Emploi</a></li>
+            <li><a href="{{ path('app_evenement_front') }}"><i class="fas fa-theater-masks" aria-hidden="true"></i> Evénements</a></li>
+            {% if app.user %}
+                <li><a href="{{ path('app_user_candidatures') }}"><i class="fas fa-clipboard" aria-hidden="true"></i> Mes Candidatures</a></li>
+            {% endif %}
+        </ul>
+        <div class="museum-session">
+            <select class="museum-lang" aria-label="Langue"><option>FR Français</option></select>
+            {% if app.user %}
+                <a class="museum-logout" href="{{ path('app_logout') }}"><i class="fas fa-door-open" aria-hidden="true"></i> Déconnexion</a>
+            {% else %}
+                <a class="museum-logout" href="{{ path('app_login') }}"><i class="fas fa-door-open" aria-hidden="true"></i> Connexion</a>
+            {% endif %}
+        </div>
+    </nav>
+</header>
+<footer class="museum-footer">© 2026 Museum Digital Corporation. L'excellence au service de la culture.</footer>
+{% include 'produit/_cart_modal_shell.html.twig' %}
+{% endblock %}
+
+{% block body %}
+{% set imageSrc = produit.image ? (produit.image starts with 'http://' or produit.image starts with 'https://' ? produit.image : asset('images/' ~ produit.image)) : null %}
+
+<style>
+    .product-detail-page {
+        position: fixed;
+        top: 140px;
+        right: 11.4vw;
+        bottom: 18px;
+        left: 11.4vw;
+        overflow-y: auto;
+        overflow-x: hidden;
+        padding: 22px 82px 34px;
+        background: #faf7f2;
+        box-shadow: none;
+        backdrop-filter: none;
+        color: #132c4c;
+        scrollbar-width: thin;
+        scrollbar-color: #c7cbd3 rgba(255, 255, 255, 0.48);
+    }
+
+    .product-detail-page::-webkit-scrollbar {
+        width: 10px;
+    }
+
+    .product-detail-page::-webkit-scrollbar-track {
+        background: rgba(255, 255, 255, 0.54);
+        border-radius: 20px;
+    }
+
+    .product-detail-page::-webkit-scrollbar-thumb {
+        background: #c7cbd3;
+        border-radius: 20px;
+        border: 2px solid rgba(255, 255, 255, 0.72);
+    }
+
+    .product-detail-shell {
+        max-width: 960px;
+        margin: 0 auto;
+    }
+
+    .detail-back {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 18px;
+        color: #132c4c;
+        text-decoration: none;
+        font-weight: 900;
+        transition: transform 180ms ease, color 180ms ease;
+    }
+
+    .detail-back:hover {
+        color: #bd9519;
+        transform: translateX(-3px);
+    }
+
+    .detail-hero {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 330px;
+        gap: 18px;
+        align-items: stretch;
+    }
+
+    .detail-art-card,
+    .detail-info-card,
+    .detail-qr-card {
+        border: 1px solid rgba(255, 255, 255, 0.82);
+        border-radius: 16px;
+        background: rgba(255, 255, 255, 0.78);
+        box-shadow: 0 22px 50px rgba(19, 44, 76, 0.13);
+        backdrop-filter: blur(20px);
+    }
+
+    .detail-art-card {
+        overflow: hidden;
+        min-height: 500px;
+        position: relative;
+    }
+
+    .detail-art-card::after {
+        content: "";
+        position: absolute;
+        inset: auto 0 0;
+        height: 42%;
+        background: linear-gradient(180deg, transparent, rgba(10, 18, 34, 0.76));
+        pointer-events: none;
+    }
+
+    .detail-art-card img,
+    .detail-image-fallback {
+        width: 100%;
+        height: 100%;
+        min-height: 500px;
+        object-fit: cover;
+        display: block;
+    }
+
+    .detail-image-fallback {
+        display: grid;
+        place-items: center;
+        background: linear-gradient(135deg, #dfe4eb, #f8f2df);
+        color: #132c4c;
+        font-size: 4rem;
+    }
+
+    .detail-floating-caption {
+        position: absolute;
+        z-index: 2;
+        left: 26px;
+        right: 26px;
+        bottom: 24px;
+        color: #fff;
+    }
+
+    .detail-floating-caption span {
+        display: inline-flex;
+        margin-bottom: 10px;
+        padding: 6px 12px;
+        border-radius: 999px;
+        background: rgba(217, 175, 39, 0.92);
+        color: #101525;
+        font-size: 0.8rem;
+        font-weight: 900;
+    }
+
+    .detail-floating-caption h1 {
+        margin: 0;
+        font-size: clamp(2rem, 4vw, 4.2rem);
+        line-height: 0.98;
+        letter-spacing: 0;
+        text-transform: uppercase;
+    }
+
+    .detail-side {
+        display: grid;
+        gap: 18px;
+    }
+
+    .detail-info-card {
+        padding: 24px;
+    }
+
+    .detail-kicker {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        color: #bd9519;
+        font-weight: 900;
+        text-transform: uppercase;
+        font-size: 0.78rem;
+    }
+
+    .detail-info-card h2 {
+        margin: 12px 0 14px;
+        color: #132c4c;
+        font-size: 1.55rem;
+    }
+
+    .detail-description {
+        margin: 0;
+        color: #334158;
+        line-height: 1.62;
+    }
+
+    .detail-stats {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+        margin: 24px 0;
+    }
+
+    .detail-stat {
+        padding: 15px;
+        border: 1px solid rgba(19, 44, 76, 0.08);
+        border-radius: 12px;
+        background: rgba(255, 255, 255, 0.72);
+    }
+
+    .detail-stat small {
+        display: block;
+        color: #7b8493;
+        font-weight: 800;
+        margin-bottom: 5px;
+    }
+
+    .detail-stat strong {
+        color: #132c4c;
+        font-size: 1.08rem;
+    }
+
+    .detail-price {
+        color: #d9af27;
+        font-size: 1.6rem;
+        font-weight: 900;
+    }
+
+    .detail-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
         align-items: center;
     }
 
-    .admin-button {
-        width: 90%;
-        max-width: 300px;
-        padding: 18px 20px;
-        font-size: 1rem;
+    .detail-add-btn,
+    .detail-admin-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        min-height: 40px;
+        padding: 0 18px;
+        border: 0;
+        border-radius: 999px;
+        background: #d9af27;
+        color: #101525;
+        box-shadow: 0 10px 24px rgba(217, 175, 39, 0.28);
+        font-weight: 900;
+        text-decoration: none;
+        cursor: pointer;
+        transition: transform 180ms ease, background 180ms ease;
     }
-}
+
+    .detail-admin-btn {
+        background: rgba(19, 44, 76, 0.9);
+        color: #fff;
+        box-shadow: none;
+    }
+
+    .detail-add-btn:hover,
+    .detail-admin-btn:hover {
+        transform: translateY(-2px);
+        color: #101525;
+    }
+
+    .detail-admin-btn:hover {
+        color: #fff;
+    }
+
+    .detail-add-btn.added {
+        background: #22a06b;
+        color: #fff;
+    }
+
+    .detail-qr-card {
+        position: relative;
+        overflow: hidden;
+        padding: 24px;
+        text-align: center;
+    }
+
+    .detail-qr-card::before {
+        content: "";
+        position: absolute;
+        width: 180px;
+        height: 180px;
+        right: -78px;
+        top: -92px;
+        border-radius: 50%;
+        background: rgba(217, 175, 39, 0.26);
+    }
+
+    .detail-qr-title {
+        position: relative;
+        margin: 0 0 8px;
+        color: #132c4c;
+        font-size: 1.15rem;
+        font-weight: 900;
+    }
+
+    .detail-qr-link {
+        position: relative;
+        display: inline-flex;
+        max-width: 100%;
+        margin-bottom: 16px;
+        color: #6a7280;
+        font-size: 0.78rem;
+        text-decoration: none;
+        word-break: break-word;
+    }
+
+    .qr-frame {
+        position: relative;
+        width: min(250px, 78vw);
+        margin: 0 auto;
+        padding: 15px;
+        border: 1px solid rgba(217, 175, 39, 0.44);
+        border-radius: 18px;
+        background: rgba(255, 255, 255, 0.78);
+        box-shadow: inset 0 0 0 6px rgba(217, 175, 39, 0.08), 0 18px 34px rgba(19, 44, 76, 0.12);
+        animation: qrFloat 2.8s ease-in-out infinite;
+    }
+
+    .qr-frame img {
+        display: block;
+        width: 100%;
+        height: auto;
+        border-radius: 10px;
+    }
+
+    .qr-note {
+        position: relative;
+        margin: 16px auto 0;
+        max-width: 280px;
+        color: #6a7280;
+        font-size: 0.86rem;
+        line-height: 1.35;
+    }
+
+    @keyframes qrFloat {
+        0%, 100% { transform: translateY(0); }
+        50% { transform: translateY(-6px); }
+    }
+
+    @media (max-width: 900px) {
+        .product-detail-page {
+            left: 18px;
+            right: 18px;
+            padding: 20px 28px 34px;
+        }
+
+        .detail-hero {
+            grid-template-columns: 1fr;
+        }
+
+        .detail-art-card,
+        .detail-art-card img,
+        .detail-image-fallback {
+            min-height: 390px;
+        }
+    }
+
+    @media (max-width: 560px) {
+        .product-detail-page {
+            top: 214px;
+            left: 0;
+            right: 0;
+            padding: 18px 14px 30px;
+        }
+
+        .detail-info-card,
+        .detail-qr-card {
+            padding: 20px;
+        }
+
+        .detail-stats {
+            grid-template-columns: 1fr;
+        }
+    }
 </style>
 
-<div class="dashboard-container">
-    <h1 class="product-title">Produit</h1>
+<section class="product-detail-page">
+    <div class="product-detail-shell">
+        <a href="{{ path('produits_front') }}" class="detail-back">
+            <i class="fas fa-arrow-left" aria-hidden="true"></i> Retour boutique
+        </a>
 
-    <table class="table">
-        <tbody>
-            <tr>
-                <th>Id</th>
-                <td>{{ produit.id }}</td>
-            </tr>
-            <tr>
-                <th>Nom</th>
-                <td>{{ produit.nom }}</td>
-            </tr>
-            <tr>
-                <th>Prix</th>
-                <td>{{ produit.prix }}</td>
-            </tr>
-            <tr>
-                <th>Description</th>
-                <td>{{ produit.description }}</td>
-            </tr>
-            <tr>
-                <th>Image</th>
-                <td>
-                    {% if produit.image %}
-                        <img src="{{ asset('images/' ~ produit.image) }}" alt="{{ produit.nom }}" style="max-width: 200px; max-height: 200px;">
-                    {% else %}
-                        No image
-                    {% endif %}
-                </td>
-            </tr>
-        </tbody>
-    </table>
+        <div class="detail-hero">
+            <figure class="detail-art-card">
+                {% if imageSrc %}
+                    <img src="{{ imageSrc }}" alt="{{ produit.nom }}">
+                {% else %}
+                    <div class="detail-image-fallback"><i class="fas fa-image" aria-hidden="true"></i></div>
+                {% endif %}
+                <figcaption class="detail-floating-caption">
+                    <span>{{ produit.category ?: 'Decorations' }}</span>
+                    <h1>{{ produit.nom }}</h1>
+                </figcaption>
+            </figure>
 
-    <br>
-    <a href="{{ path('app_dashboard', {'section': 'produit'}) }}" class="btn-action btn-edit">Retour à la liste</a>
-    <a href="{{ path('app_produit_edit', {'id': produit.id}) }}" class="btn-action btn-edit">Modifier</a>
-    {{ include('produit/_delete_form.html.twig') }}
-</div>
+            <aside class="detail-side">
+                <div class="detail-info-card">
+                    <div class="detail-kicker"><i class="fas fa-landmark" aria-hidden="true"></i> Fiche produit</div>
+                    <h2>Experience boutique premium</h2>
+                    <p class="detail-description">{{ produit.description ?: 'Aucune description disponible pour ce produit.' }}</p>
 
+                    <div class="detail-stats">
+                        <div class="detail-stat">
+                            <small>Prix</small>
+                            <strong class="detail-price">{{ produit.prix|number_format(2, ',', ' ') }} D</strong>
+                        </div>
+                        <div class="detail-stat">
+                            <small>Stock</small>
+                            <strong>{{ produit.stock ?? 0 }} disponible{{ (produit.stock ?? 0) > 1 ? 's' : '' }}</strong>
+                        </div>
+                        <div class="detail-stat">
+                            <small>Catégorie</small>
+                            <strong>{{ produit.category ?: 'Decorations' }}</strong>
+                        </div>
+                        <div class="detail-stat">
+                            <small>Statut</small>
+                            <strong>{{ produit.available ? 'Disponible' : 'Indisponible' }}</strong>
+                        </div>
+                    </div>
+
+                    <div class="detail-actions">
+                        <button type="button" class="detail-add-btn add-to-cart" data-produit-id="{{ produit.id }}">
+                            <i class="fas fa-shopping-cart" aria-hidden="true"></i>
+                            <span class="btn-text">Ajouter au panier</span>
+                        </button>
+                        {% if is_granted('ROLE_ADMIN') %}
+                            <a href="{{ path('app_produit_edit', {'id': produit.id}) }}" class="detail-admin-btn"><i class="fas fa-pen" aria-hidden="true"></i> Modifier</a>
+                            <a href="{{ path('app_dashboard', {'section': 'produit'}) }}" class="detail-admin-btn"><i class="fas fa-table" aria-hidden="true"></i> Dashboard</a>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="detail-qr-card">
+                    <h2 class="detail-qr-title">QR Code - {{ produit.nom }}</h2>
+                    <a class="detail-qr-link" href="{{ wikipediaUrl }}" target="_blank" rel="noopener noreferrer">{{ wikipediaUrl }}</a>
+                    <div class="qr-frame">
+                        <img src="{{ qrCodeDataUri }}" alt="QR Code Wikipedia {{ produit.nom }}">
+                    </div>
+                    <p class="qr-note">Scannez ce QR code avec votre téléphone pour ouvrir automatiquement la page Wikipedia liée au produit.</p>
+                </div>
+            </aside>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block javascripts %}
+{{ parent() }}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const button = document.querySelector('.add-to-cart');
+    if (!button) return;
+
+    button.addEventListener('click', function(event) {
+        event.preventDefault();
+        const produitId = this.getAttribute('data-produit-id');
+        const btnText = this.querySelector('.btn-text');
+        this.disabled = true;
+        btnText.textContent = 'Ajout en cours...';
+
+        fetch('/produit/add-to-cart/' + produitId, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-Requested-With': 'XMLHttpRequest'
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                btnText.textContent = 'Ajouté au panier';
+                this.classList.add('added');
+                setTimeout(() => {
+                    this.disabled = false;
+                    this.classList.remove('added');
+                    btnText.textContent = 'Ajouter au panier';
+                }, 1800);
+            } else {
+                alert('Erreur lors de l\'ajout au panier: ' + data.message);
+                this.disabled = false;
+                btnText.textContent = 'Ajouter au panier';
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('Erreur lors de l\'ajout au panier.');
+            this.disabled = false;
+            btnText.textContent = 'Ajouter au panier';
+        });
+    });
+});
+</script>
 {% endblock %}

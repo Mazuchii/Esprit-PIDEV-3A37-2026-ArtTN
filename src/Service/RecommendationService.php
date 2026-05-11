@@ -69,13 +69,13 @@ class RecommendationService
     {
         // Récupérer les IDs des utilisateurs qui ont réservé cet événement
         $userIds = $this->entityManager->createQueryBuilder()
-            ->select('DISTINCT IDENTITY(r.user)')
+            ->select('DISTINCT r.clientEmail')
             ->from(Reservation::class, 'r')
             ->where('r.evenement = :event')
-            ->andWhere('r.statut = :status')
-            ->andWhere('r.user IS NOT NULL')
+            ->andWhere('r.status IN (:statuts)')
+            ->andWhere('r.clientEmail IS NOT NULL')
             ->setParameter('event', $currentEvent)
-            ->setParameter('status', 'acceptée')
+            ->setParameter('statuts', ['PENDING', 'CONFIRMED', 'en attente', 'acceptée'])
             ->getQuery()
             ->getArrayResult();
         
@@ -84,7 +84,7 @@ class RecommendationService
         }
         
         // Extraire les IDs utilisateur
-        $userIdArray = array_column($userIds, 1);
+        $userIdArray = array_column($userIds, 'clientEmail');
         $userIdArray = array_filter($userIdArray);
         
         if (empty($userIdArray)) {
@@ -95,11 +95,11 @@ class RecommendationService
         $eventIds = $this->entityManager->createQueryBuilder()
             ->select('DISTINCT IDENTITY(r2.evenement)')
             ->from(Reservation::class, 'r2')
-            ->where('r2.user IN (:users)')
-            ->andWhere('r2.statut = :status')
+            ->where('r2.clientEmail IN (:users)')
+            ->andWhere('r2.status IN (:statuts)')
             ->andWhere('r2.evenement != :currentEvent')
             ->setParameter('users', $userIdArray)
-            ->setParameter('status', 'acceptée')
+            ->setParameter('statuts', ['PENDING', 'CONFIRMED', 'en attente', 'acceptée'])
             ->setParameter('currentEvent', $currentEvent)
             ->getQuery()
             ->getArrayResult();
@@ -123,7 +123,7 @@ class RecommendationService
             ->from(Evenement::class, 'e')
             ->where('e.categorie = :category')
             ->andWhere('e.id != :currentEventId')
-            ->andWhere('e.date_evenement > :now')
+            ->andWhere('e.dateEvenement > :now')
             ->setParameter('category', $currentEvent->getCategorie())
             ->setParameter('currentEventId', $currentEvent->getId())
             ->setParameter('now', new \DateTimeImmutable())
@@ -259,7 +259,7 @@ class RecommendationService
             ->from(Evenement::class, 'e')
             ->where('e.categorie = :category')
             ->andWhere('e.id != :currentEventId')
-            ->andWhere('e.date_evenement > :now')
+            ->andWhere('e.dateEvenement > :now')
             ->setParameter('category', $currentEvent->getCategorie())
             ->setParameter('currentEventId', $currentEvent->getId())
             ->setParameter('now', new \DateTimeImmutable())
@@ -303,7 +303,7 @@ class RecommendationService
             ->select('e')
             ->from(Evenement::class, 'e')
             ->where('e.id != :currentEventId')
-            ->andWhere('e.date_evenement > :now');
+            ->andWhere('e.dateEvenement > :now');
         
         if (!empty($excludeIds)) {
             $qb->andWhere('e.id NOT IN (:excludeIds)')
@@ -348,7 +348,7 @@ class RecommendationService
             ->from(Evenement::class, 'e')
             ->where('e.categorie = :cat')
             ->andWhere('e.id != :currentId')
-            ->andWhere('e.date_evenement > :now')
+            ->andWhere('e.dateEvenement > :now')
             ->setParameter('cat', $currentEvent->getCategorie())
             ->setParameter('currentId', $currentEvent->getId())
             ->setParameter('now', new \DateTimeImmutable())

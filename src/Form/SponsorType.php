@@ -55,7 +55,7 @@ class SponsorType extends AbstractType
                 'widget' => 'single_text',
                 'required' => true,
             ])
-            ->add('statut', null, ['required' => false])
+            ->add('status', null, ['required' => false])
             ->setAttribute('novalidate', 'novalidate')
         ;
     }

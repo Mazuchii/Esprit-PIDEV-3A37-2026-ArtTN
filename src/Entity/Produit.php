@@ -8,34 +8,45 @@ use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Entity(repositoryClass: ProduitRepository::class)]
-#[ORM\Index(name: 'idx_produit_prix', columns: ['prix'])]
-#[ORM\Index(name: 'idx_produit_nom', columns: ['nom'])]
+#[ORM\Table(name: 'products')]
 class Produit
 {
     #[ORM\Id]
     #[ORM\GeneratedValue]
-    #[ORM\Column]
+    #[ORM\Column(name: 'id', type: 'integer')]
     private ?int $id = null;
 
-    #[ORM\Column(length: 255)]
-    private string $nom;
+    #[ORM\Column(name: 'name', length: 100)]
+    private ?string $nom = null;
 
-    #[ORM\Column(type: 'float')]
-    private float $prix;
+    #[ORM\Column(name: 'price', type: 'decimal', precision: 10, scale: 2)]
+    private ?string $prix = null;
 
-    #[ORM\Column(length: 255, nullable: true)]
+    #[ORM\Column(name: 'stock', type: 'integer', nullable: true, options: ['default' => 0])]
+    private ?int $stock = 0;
+
+    #[ORM\Column(name: 'category', length: 50, nullable: true)]
+    private ?string $category = null;
+
+    #[ORM\Column(name: 'is_available', type: 'boolean', nullable: true, options: ['default' => 1])]
+    private ?bool $isAvailable = true;
+
+    #[ORM\Column(name: 'created_at', type: 'datetime', nullable: true, options: ['default' => 'CURRENT_TIMESTAMP'])]
+    private ?\DateTimeInterface $createdAt = null;
+
+    #[ORM\Column(name: 'image_url', length: 255, nullable: true)]
     private ?string $image = null;
 
-    #[ORM\Column(type: 'text', nullable: true)]
+    #[ORM\Column(name: 'description', type: 'text', nullable: true)]
     private ?string $description = null;
 
-    #[ORM\OneToMany(mappedBy: 'produit', targetEntity: CommandeConfirme::class, fetch: 'LAZY')]
-    /** @var Collection<int, CommandeConfirme> */
+    #[ORM\OneToMany(mappedBy: 'produit', targetEntity: CommandeConfirme::class)]
     private Collection $commandeConfirmes;
 
     public function __construct()
     {
         $this->commandeConfirmes = new ArrayCollection();
+        $this->createdAt = new \DateTime();
     }
 
     public function getId(): ?int
@@ -43,7 +54,7 @@ class Produit
         return $this->id;
     }
 
-    public function getNom(): string
+    public function getNom(): ?string
     {
         return $this->nom;
     }
@@ -54,14 +65,58 @@ class Produit
         return $this;
     }
 
-    public function getPrix(): float
+    public function getPrix(): ?string
     {
         return $this->prix;
     }
 
-    public function setPrix(float $prix): static
+    public function setPrix(string $prix): static
     {
         $this->prix = $prix;
+        return $this;
+    }
+
+    public function getStock(): ?int
+    {
+        return $this->stock;
+    }
+
+    public function setStock(int $stock): static
+    {
+        $this->stock = $stock;
+        return $this;
+    }
+
+    public function getCategory(): ?string
+    {
+        return $this->category;
+    }
+
+    public function setCategory(?string $category): static
+    {
+        $this->category = $category;
+        return $this;
+    }
+
+    public function isAvailable(): ?bool
+    {
+        return $this->isAvailable;
+    }
+
+    public function setIsAvailable(bool $isAvailable): static
+    {
+        $this->isAvailable = $isAvailable;
+        return $this;
+    }
+
+    public function getCreatedAt(): ?\DateTimeInterface
+    {
+        return $this->createdAt;
+    }
+
+    public function setCreatedAt(\DateTimeInterface $createdAt): static
+    {
+        $this->createdAt = $createdAt;
         return $this;
     }
 
@@ -112,5 +167,10 @@ class Produit
             }
         }
         return $this;
+    }
+
+    public function __toString(): string
+    {
+        return $this->nom ?? '';
     }
 }

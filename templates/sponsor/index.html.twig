@@ -99,7 +99,9 @@
                                         <path d="M9 12L11 14L15 10" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
                                         <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2"/>
                                     </svg>
-                                    <span class="statut {{ sponsor.statut == 'actif' ? 'actif' : 'inactif' }}">{{ sponsor.statut|capitalize }}</span>
+                                    {% set sponsorStatus = sponsor.status|default('en attente')|trim|lower %}
+                                    {% set normalizedStatus = sponsorStatus in ['actif', 'active', 'accepted', 'accepte'] ? 'accepted' : (sponsorStatus in ['refuse', 'refused', 'declined'] ? 'declined' : 'pending') %}
+                                    <span class="status {{ normalizedStatus }}">{{ sponsorStatus|capitalize }}</span>
                                 </div>
                             </div>
                         </div>
@@ -316,13 +318,20 @@
             text-decoration: underline;
         }
 
-        .statut.actif {
+        .status.accepted,
+        .status.actif {
             color: green;
             font-weight: 600;
         }
 
-        .statut.inactif {
+        .status.declined,
+        .status.inactif {
             color: red;
+            font-weight: 600;
+        }
+
+        .status.pending {
+            color: #b8860b;
             font-weight: 600;
         }
 

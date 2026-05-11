@@ -170,6 +170,8 @@
         </thead>
         <tbody>
             {% for res in reservations %}
+                {% set is_confirmed = res.statut in ['CONFIRMED', 'acceptée'] %}
+                {% set is_cancelled = res.statut in ['CANCELLED', 'refusée'] %}
                 <tr>
                     <td style="color: #8d7558; font-weight: bold; font-family: monospace; font-size: 1.1rem;">
                         #{{ res.id }}
@@ -198,6 +200,7 @@
 
                         {# Boutons d'action toujours visibles pour permettre la correction #}
                         <div class="btn-admin-group">
+                            {% if not is_confirmed %}
                             {% if res.statut != 'acceptée' %}
                                 <a href="{{ path('admin_reservation_accepter', {id: res.id}) }}" 
                                    class="btn-admin btn-accept" 
@@ -205,13 +208,16 @@
                                    �o. Accepter
                                 </a>
                             {% endif %}
+                            {% endif %}
 
+                            {% if not is_cancelled %}
                             {% if res.statut != 'refusée' %}
                                 <a href="{{ path('admin_reservation_refuser', {id: res.id}) }}" 
                                    class="btn-admin btn-refuse" 
                                    onclick="return confirm('Confirmer le refus ?')">
                                    �O Refuser
                                 </a>
+                            {% endif %}
                             {% endif %}
                         </div>
                     </td>

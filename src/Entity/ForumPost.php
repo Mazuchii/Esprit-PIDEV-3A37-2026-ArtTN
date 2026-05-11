@@ -10,213 +10,146 @@ use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity(repositoryClass: ForumPostRepository::class)]
+#[ORM\Table(name: 'post')]
 class ForumPost
 {
     #[ORM\Id]
     #[ORM\GeneratedValue]
-    #[ORM\Column]
-    private ?int $id = null;
+    #[ORM\Column(name: 'post_id', type: 'integer')]
+    private ?int $postId = null;
 
-    #[ORM\Column(length: 255, nullable: true)]
+    #[ORM\Column(name: 'post_titre', length: 100)]
     #[Assert\NotBlank(message: "Le titre est requis")]
-    private ?string $postTitle = null;
+    #[Assert\Length(min: 3, max: 100)]
+    private ?string $postTitre = null;
 
-    #[ORM\Column(type: Types::TEXT, nullable: true)]
+    #[ORM\Column(name: 'post_contenu', type: Types::TEXT)]
     #[Assert\Length(max: 10000, maxMessage: "Le contenu ne peut pas dépasser {{ limit }} caractères")]
-    private ?string $postContent = null;
+    private ?string $postContenu = null;
 
-    #[ORM\Column(length: 255, nullable: true)]
-    #[Assert\Length(max: 255, maxMessage: "L'URL de l'image ne peut pas dépasser {{ limit }} caractères")]
-    private ?string $postImageUrl = null;
-
-    #[ORM\Column(nullable: true)]
-    private ?int $postVoteScore = null;
-
-    #[ORM\Column(nullable: true)]
-    private ?int $postCommentCount = null;
-
-    #[ORM\Column(nullable: true)]
-    private ?int $postViewCount = null;
-
-    #[ORM\Column(nullable: true)]
-    private ?bool $postIsPinned = null;
-
-    #[ORM\Column(nullable: false)]
-    private \DateTimeImmutable $postCreatedAt;
-
-    #[ORM\Column(nullable: true)]
-    private ?\DateTimeImmutable $postUpdatedAt = null;
-
-    #[ORM\ManyToOne(inversedBy: 'forumPosts')]
-    #[ORM\JoinColumn(nullable: false)]
+    #[ORM\ManyToOne(targetEntity: User::class)]
+    #[ORM\JoinColumn(name: 'author_id', referencedColumnName: 'id', nullable: false)]
     private ?User $postAuthor = null;
 
-    #[ORM\ManyToOne(inversedBy: 'communityPosts')]
+    #[ORM\Column(name: 'date_creation', type: Types::DATETIME_MUTABLE, nullable: true, options: ['default' => 'CURRENT_TIMESTAMP'])]
+    private ?\DateTimeInterface $dateCreation = null;
+
+    #[ORM\ManyToOne(targetEntity: ForumCommunity::class, inversedBy: 'posts')]
+    #[ORM\JoinColumn(name: 'category_id', referencedColumnName: 'id', nullable: true)]
     private ?ForumCommunity $postCommunity = null;
+
+    #[ORM\Column(name: 'views', type: 'integer', nullable: true, options: ['default' => 0])]
+    private ?int $views = 0;
+
+    #[ORM\Column(name: 'likes', type: 'integer', nullable: true, options: ['default' => 0])]
+    private ?int $likes = 0;
+
+    #[ORM\Column(name: 'dislikes', type: 'integer', nullable: true, options: ['default' => 0])]
+    private ?int $dislikes = 0;
+
+    #[ORM\Column(name: 'image_url', length: 255, nullable: true)]
+    private ?string $imageUrl = null;
+
+    #[ORM\Column(name: 'report_count', type: 'integer', nullable: true, options: ['default' => 0])]
+    private ?int $reportCount = 0;
+
+    #[ORM\Transient]
+    private string $moderationStatus = 'approved';
+
+    #[ORM\Transient]
+    private ?float $moderationScore = null;
+
+    #[ORM\Transient]
+    private ?string $moderationReason = null;
+
+    #[ORM\Transient]
+    private ?\DateTimeInterface $moderatedAt = null;
+
+    #[ORM\Transient]
+    private ?User $moderatedBy = null;
 
     /**
      * @var Collection<int, ForumComment>
      */
-    #[ORM\OneToMany(targetEntity: ForumComment::class, mappedBy: 'commentPost', cascade: ['remove', 'persist'], orphanRemoval: true)]
-    private Collection $postComments;
-
-    /**
-     * @var Collection<int, ModerationLog>
-     */
-    #[ORM\OneToMany(targetEntity: ModerationLog::class, mappedBy: 'post')]
-    private Collection $moderationLogs;
-
-    /**
-     * @var Collection<int, ForumVote>
-     */
-    #[ORM\OneToMany(targetEntity: ForumVote::class, mappedBy: 'post', cascade: ['remove', 'persist'])]
-    private Collection $votes;
-
-    #[ORM\Column(length: 20, options: ['default' => 'pending'])]
-    private string $moderationStatus = 'pending';
-
-    #[ORM\Column(type: Types::FLOAT, nullable: true)]
-    private ?float $moderationScore = null;
-
-    #[ORM\Column(length: 255, nullable: true)]
-    private ?string $moderationReason = null;
-
-    #[ORM\Column(type: Types::DATETIME_MUTABLE, nullable: true)]
-    private ?\DateTimeInterface $moderatedAt = null;
-
-    #[ORM\ManyToOne]
-    private ?User $moderatedBy = null;
+    #[ORM\OneToMany(targetEntity: ForumComment::class, mappedBy: 'post', cascade: ['remove'], orphanRemoval: true)]
+    private Collection $comments;
 
     public function __construct()
     {
-        $this->postCreatedAt = new \DateTimeImmutable();
-        $this->postComments = new ArrayCollection();
-        $this->moderationLogs = new ArrayCollection();
-        $this->votes = new ArrayCollection();
+        $this->comments = new ArrayCollection();
+        $this->dateCreation = new \DateTime();
+        $this->views = 0;
+        $this->likes = 0;
+        $this->dislikes = 0;
+        $this->reportCount = 0;
     }
 
+    // Getters et Setters
+
+    public function getPostId(): ?int
+    {
+        return $this->postId;
+    }
+
+    // Alias pour compatibilité
     public function getId(): ?int
     {
-        return $this->id;
+        return $this->postId;
     }
 
+    public function getPostTitre(): ?string
+    {
+        return $this->postTitre;
+    }
+
+    public function setPostTitre(string $postTitre): static
+    {
+        $this->postTitre = $postTitre;
+        return $this;
+    }
+
+    // Alias pour compatibilité
     public function getPostTitle(): ?string
     {
-        return $this->postTitle;
+        return $this->postTitre;
     }
 
     public function setPostTitle(string $postTitle): static
     {
-        $this->postTitle = $postTitle;
-
+        $this->postTitre = $postTitle;
         return $this;
     }
 
+    public function getPostContenu(): ?string
+    {
+        return $this->postContenu;
+    }
+
+    public function setPostContenu(string $postContenu): static
+    {
+        $this->postContenu = $postContenu;
+        return $this;
+    }
+
+    // Alias pour compatibilité
     public function getPostContent(): ?string
     {
-        return $this->postContent;
+        return $this->postContenu;
     }
 
     public function setPostContent(string $postContent): static
     {
-        $this->postContent = $postContent;
-
+        $this->postContenu = $postContent;
         return $this;
     }
 
-    public function getPostImageUrl(): ?string
+    public function getAuthorId(): ?int
     {
-        return $this->postImageUrl;
+        return $this->postAuthor?->getId();
     }
 
-    public function setPostImageUrl(?string $postImageUrl): static
+    public function setAuthorId(int $authorId): static
     {
-        $this->postImageUrl = $postImageUrl;
-
-        return $this;
-    }
-
-    public function getPostVoteScore(): ?int
-    {
-        return $this->postVoteScore;
-    }
-
-    public function setPostVoteScore(int $postVoteScore): static
-    {
-        $this->postVoteScore = $postVoteScore;
-
-        return $this;
-    }
-
-    public function getPostCommentCount(): ?int
-    {
-        return $this->postCommentCount;
-    }
-
-    public function setPostCommentCount(int $postCommentCount): static
-    {
-        $this->postCommentCount = $postCommentCount;
-
-        return $this;
-    }
-
-    public function getPostViewCount(): ?int
-    {
-        return $this->postViewCount;
-    }
-
-    public function setPostViewCount(int $postViewCount): static
-    {
-        $this->postViewCount = $postViewCount;
-
-        return $this;
-    }
-
-    public function isPostIsPinned(): ?bool
-    {
-        return $this->postIsPinned;
-    }
-
-    public function setPostIsPinned(bool $postIsPinned): static
-    {
-        $this->postIsPinned = $postIsPinned;
-
-        return $this;
-    }
-
-    public function getPostCreatedAt(): \DateTimeImmutable
-    {
-        return $this->postCreatedAt;
-    }
-
-    public function setPostCreatedAt(\DateTimeImmutable $postCreatedAt): static
-    {
-        $this->postCreatedAt = $postCreatedAt;
-
-        return $this;
-    }
-
-    public function getPostUpdatedAt(): ?\DateTimeImmutable
-    {
-        return $this->postUpdatedAt;
-    }
-
-    public function setPostUpdatedAt(?\DateTimeImmutable $postUpdatedAt): static
-    {
-        $this->postUpdatedAt = $postUpdatedAt;
-
-        return $this;
-    }
-
-    public function getPostCommunity(): ?ForumCommunity
-    {
-        return $this->postCommunity;
-    }
-
-    public function setPostCommunity(?ForumCommunity $postCommunity): static
-    {
-        $this->postCommunity = $postCommunity;
-
         return $this;
     }
 
@@ -228,99 +161,225 @@ class ForumPost
     public function setPostAuthor(?User $postAuthor): static
     {
         $this->postAuthor = $postAuthor;
+        return $this;
+    }
 
+    public function getDateCreation(): ?\DateTimeInterface
+    {
+        return $this->dateCreation;
+    }
+
+    public function setDateCreation(\DateTimeInterface $dateCreation): static
+    {
+        $this->dateCreation = $dateCreation;
+        return $this;
+    }
+
+    // Alias pour compatibilité
+    public function getPostCreatedAt(): ?\DateTimeInterface
+    {
+        return $this->dateCreation;
+    }
+
+    public function setPostCreatedAt(\DateTimeInterface $postCreatedAt): static
+    {
+        $this->dateCreation = $postCreatedAt;
+        return $this;
+    }
+
+    public function getCategoryId(): ?int
+    {
+        return $this->postCommunity?->getId();
+    }
+
+    public function setCategoryId(?int $categoryId): static
+    {
+        return $this;
+    }
+
+    public function getPostCommunity(): ?ForumCommunity
+    {
+        return $this->postCommunity;
+    }
+
+    public function setPostCommunity(?ForumCommunity $postCommunity): static
+    {
+        $this->postCommunity = $postCommunity;
+        return $this;
+    }
+
+    public function getViews(): ?int
+    {
+        return $this->views;
+    }
+
+    public function setViews(int $views): static
+    {
+        $this->views = $views;
+        return $this;
+    }
+
+    // Alias pour compatibilité
+    public function getPostViewCount(): ?int
+    {
+        return $this->views;
+    }
+
+    public function setPostViewCount(int $postViewCount): static
+    {
+        $this->views = $postViewCount;
+        return $this;
+    }
+
+    public function getLikes(): ?int
+    {
+        return $this->likes;
+    }
+
+    public function setLikes(int $likes): static
+    {
+        $this->likes = $likes;
+        return $this;
+    }
+
+    // Alias pour compatibilité
+    public function getPostLikes(): ?int
+    {
+        return $this->likes;
+    }
+
+    public function setPostLikes(int $postLikes): static
+    {
+        $this->likes = $postLikes;
+        return $this;
+    }
+
+    public function getDislikes(): ?int
+    {
+        return $this->dislikes;
+    }
+
+    public function setDislikes(int $dislikes): static
+    {
+        $this->dislikes = $dislikes;
+        return $this;
+    }
+
+    // Alias pour compatibilité
+    public function getPostDislikes(): ?int
+    {
+        return $this->dislikes;
+    }
+
+    public function setPostDislikes(int $postDislikes): static
+    {
+        $this->dislikes = $postDislikes;
+        return $this;
+    }
+
+    public function getImageUrl(): ?string
+    {
+        return $this->imageUrl;
+    }
+
+    public function setImageUrl(?string $imageUrl): static
+    {
+        $this->imageUrl = $imageUrl;
+        return $this;
+    }
+
+    // Alias pour compatibilité
+    public function getPostImageUrl(): ?string
+    {
+        return $this->imageUrl;
+    }
+
+    public function setPostImageUrl(?string $postImageUrl): static
+    {
+        $this->imageUrl = $postImageUrl;
+        return $this;
+    }
+
+    public function getReportCount(): ?int
+    {
+        return $this->reportCount;
+    }
+
+    public function setReportCount(int $reportCount): static
+    {
+        $this->reportCount = $reportCount;
         return $this;
     }
 
     /**
      * @return Collection<int, ForumComment>
      */
-    public function getPostComments(): Collection
+    public function getComments(): Collection
     {
-        return $this->postComments;
+        return $this->comments;
     }
 
+    // Alias pour compatibilité
+    public function getPostComments(): Collection
+    {
+        return $this->comments;
+    }
+
+    public function addComment(ForumComment $comment): static
+    {
+        if (!$this->comments->contains($comment)) {
+            $this->comments->add($comment);
+            $comment->setPost($this);
+        }
+        return $this;
+    }
+
+    public function removeComment(ForumComment $comment): static
+    {
+        if ($this->comments->removeElement($comment)) {
+            if ($comment->getPost() === $this) {
+                $comment->setPost(null);
+            }
+        }
+        return $this;
+    }
+
+    // Alias pour compatibilité
     public function addPostComment(ForumComment $postComment): static
     {
-        if (!$this->postComments->contains($postComment)) {
-            $this->postComments->add($postComment);
-            $postComment->setCommentPost($this);
-        }
-
-        return $this;
+        return $this->addComment($postComment);
     }
 
     public function removePostComment(ForumComment $postComment): static
     {
-        if ($this->postComments->removeElement($postComment)) {
-            // With orphanRemoval=true, Doctrine will automatically delete the comment
-            // No need to set the owning side to null
-        }
+        return $this->removeComment($postComment);
+    }
 
+    // Méthode pour calculer le score (likes - dislikes)
+    public function getPostVoteScore(): int
+    {
+        return $this->likes - $this->dislikes;
+    }
+
+    public function setPostVoteScore(int $score): static
+    {
+        $this->likes = max(0, $score);
+        $this->dislikes = 0;
         return $this;
     }
 
-    /**
-     * @return Collection<int, ModerationLog>
-     */
-    public function getModerationLogs(): Collection
+    // Méthode pour compter les commentaires
+    public function getPostCommentCount(): int
     {
-        return $this->moderationLogs;
+        return $this->comments->count();
     }
 
-    public function addModerationLog(ModerationLog $moderationLog): static
+    public function setPostCommentCount(int $count): static
     {
-        if (!$this->moderationLogs->contains($moderationLog)) {
-            $this->moderationLogs->add($moderationLog);
-            $moderationLog->setPost($this);
-        }
-
         return $this;
     }
 
-    public function removeModerationLog(ModerationLog $moderationLog): static
-    {
-        if ($this->moderationLogs->removeElement($moderationLog)) {
-            // set the owning side to null (unless already changed)
-            if ($moderationLog->getPost() === $this) {
-                $moderationLog->setPost(null);
-            }
-        }
-
-        return $this;
-    }
-
-    /**
-     * @return Collection<int, ForumVote>
-     */
-    public function getVotes(): Collection
-    {
-        return $this->votes;
-    }
-
-    public function addVote(ForumVote $vote): static
-    {
-        if (!$this->votes->contains($vote)) {
-            $this->votes->add($vote);
-            $vote->setPost($this);
-        }
-
-        return $this;
-    }
-
-    public function removeVote(ForumVote $vote): static
-    {
-        if ($this->votes->removeElement($vote)) {
-            // set the owning side to null (unless already changed)
-            if ($vote->getPost() === $this) {
-                $vote->setPost(null);
-            }
-        }
-
-        return $this;
-    }
-
-    public function getModerationStatus(): ?string
+    public function getModerationStatus(): string
     {
         return $this->moderationStatus;
     }
@@ -328,7 +387,6 @@ class ForumPost
     public function setModerationStatus(string $moderationStatus): static
     {
         $this->moderationStatus = $moderationStatus;
-
         return $this;
     }
 
@@ -340,7 +398,6 @@ class ForumPost
     public function setModerationScore(?float $moderationScore): static
     {
         $this->moderationScore = $moderationScore;
-
         return $this;
     }
 
@@ -352,7 +409,6 @@ class ForumPost
     public function setModerationReason(?string $moderationReason): static
     {
         $this->moderationReason = $moderationReason;
-
         return $this;
     }
 
@@ -364,7 +420,6 @@ class ForumPost
     public function setModeratedAt(?\DateTimeInterface $moderatedAt): static
     {
         $this->moderatedAt = $moderatedAt;
-
         return $this;
     }
 
@@ -376,7 +431,16 @@ class ForumPost
     public function setModeratedBy(?User $moderatedBy): static
     {
         $this->moderatedBy = $moderatedBy;
-
         return $this;
+    }
+
+    public function setPostUpdatedAt(?\DateTimeInterface $updatedAt): static
+    {
+        return $this;
+    }
+
+    public function __toString(): string
+    {
+        return $this->postTitre ?? '';
     }
 }

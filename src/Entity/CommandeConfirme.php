@@ -6,27 +6,26 @@ use App\Repository\CommandeConfirmeRepository;
 use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Entity(repositoryClass: CommandeConfirmeRepository::class)]
-#[ORM\Index(name: 'idx_cc_commande', columns: ['commande_id'])]
-#[ORM\Index(name: 'idx_cc_produit', columns: ['produit_id'])]
+#[ORM\Table(name: 'order_items')]
 class CommandeConfirme
 {
     #[ORM\Id]
     #[ORM\GeneratedValue]
-    #[ORM\Column]
+    #[ORM\Column(name: 'id', type: 'integer')]
     private ?int $id = null;
 
-    #[ORM\Column]
-    private int $quantite;
+    #[ORM\Column(name: 'quantity', type: 'integer')]
+    private ?int $quantite = null;
 
-    #[ORM\Column(type: 'decimal', precision: 10, scale: 2)]
-    private string $prixTotal;
+    #[ORM\Column(name: 'unit_price', type: 'decimal', precision: 10, scale: 2)]
+    private ?string $prixTotal = null;
 
-    #[ORM\ManyToOne(targetEntity: Commande::class, inversedBy: 'commandeConfirmes', fetch: 'LAZY')]
-    #[ORM\JoinColumn(nullable: false)]
+    #[ORM\ManyToOne(targetEntity: Commande::class, inversedBy: 'commandeConfirmes')]
+    #[ORM\JoinColumn(name: 'order_id', referencedColumnName: 'id', nullable: false)]
     private ?Commande $commande = null;
 
-    #[ORM\ManyToOne(targetEntity: Produit::class, inversedBy: 'commandeConfirmes', fetch: 'LAZY')]
-    #[ORM\JoinColumn(nullable: false)]
+    #[ORM\ManyToOne(targetEntity: Produit::class, inversedBy: 'commandeConfirmes')]
+    #[ORM\JoinColumn(name: 'product_id', referencedColumnName: 'id', nullable: false)]
     private ?Produit $produit = null;
 
     public function getId(): ?int
@@ -34,7 +33,7 @@ class CommandeConfirme
         return $this->id;
     }
 
-    public function getQuantite(): int
+    public function getQuantite(): ?int
     {
         return $this->quantite;
     }
@@ -42,22 +41,26 @@ class CommandeConfirme
     public function setQuantite(int $quantite): static
     {
         $this->quantite = $quantite;
-        // Mettre à jour automatiquement le prix total
-        if ($this->produit) {
-            $this->prixTotal = $this->quantite * $this->produit->getPrix();
-        }
+
         return $this;
     }
 
-    public function getPrixTotal(): string
+    public function getPrixTotal(): ?string
+    {
+        return $this->prixTotal === null
+            ? null
+            : number_format((float) $this->prixTotal * (int) $this->quantite, 2, '.', '');
+    }
+
+    public function setPrixTotal(string $prixTotal): static
+    {
+        $this->prixTotal = number_format((float) $prixTotal, 2, '.', '');
+        return $this;
+    }
+
+    public function getUnitPrice(): ?string
     {
         return $this->prixTotal;
-    }
-
-    public function setPrixTotal(float|string $prixTotal): static
-    {
-        $this->prixTotal = (string) $prixTotal;
-        return $this;
     }
 
     public function getCommande(): ?Commande
@@ -79,15 +82,16 @@ class CommandeConfirme
     public function setProduit(?Produit $produit): static
     {
         $this->produit = $produit;
-        // Mettre à jour automatiquement le prix total
-        if ($this->quantite && $produit) {
-            $this->prixTotal = $this->quantite * $produit->getPrix();
+
+        if ($produit) {
+            $this->prixTotal = $produit->getPrix();
         }
+
         return $this;
     }
-    
+
     public function getPrixUnitaire(): ?string
     {
-        return $this->produit ? (string) $this->produit->getPrix() : '0';
+        return $this->prixTotal ?? ($this->produit ? $this->produit->getPrix() : null);
     }
 }

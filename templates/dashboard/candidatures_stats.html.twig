@@ -3,202 +3,270 @@
 {% block title %}Statistiques Candidatures{% endblock %}
 
 {% block body %}
+<link rel="stylesheet" href="{{ asset('css/java-user.css') }}">
+<script>document.body.classList.add('java-dashboard-page', 'candidature-stats-body');</script>
+{% include 'dashboard/_sidebar.html.twig' with {'active_section': 'candidatures'} %}
+
+{% set acceptedPct = kpi.total > 0 ? ((kpi.accepted * 100) / kpi.total)|round(1) : 0 %}
+{% set declinedPct = kpi.total > 0 ? ((kpi.declined * 100) / kpi.total)|round(1) : 0 %}
+{% set pendingPct = kpi.total > 0 ? ((kpi.pending * 100) / kpi.total)|round(1) : 0 %}
+{% set pendingStart = acceptedPct + declinedPct %}
+{% set maxOffer = kpi.top_offers|length > 0 ? (kpi.top_offers|first) : 0 %}
+{% set maxMissing = kpi.top_missing_skills|length > 0 ? (kpi.top_missing_skills|first) : 0 %}
+
 <style>
-.stats-chart-card {
+body.candidature-stats-body {
+    background: #f6f8fb;
+}
+
+.candidature-stats-screen {
+    min-height: 100vh;
+    margin-left: 323px;
+    padding: 28px;
+    color: #10233b;
+}
+
+.candidature-stats-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 20px;
+}
+
+.candidature-stats-title {
+    margin: 0;
+    color: #10233b;
+    font-size: 1.9rem;
+    font-weight: 900;
+}
+
+.candidature-back-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 38px;
+    padding: 0 16px;
+    border-radius: 7px;
+    background: #243d8f;
+    color: #fff;
+    font-weight: 900;
+    text-decoration: none;
+}
+
+.candidature-stats-layout {
+    display: grid;
+    grid-template-columns: minmax(420px, 1fr) minmax(280px, 420px);
+    gap: 20px;
+    align-items: stretch;
+}
+
+.pie-panel,
+.stats-side-panel {
+    min-height: calc(100vh - 116px);
+    border: 1px solid #dfe5ee;
+    border-radius: 8px;
     background: #fff;
-    border: 1px solid #e7d9c2;
-    border-radius: 16px;
-    padding: 14px;
-    margin-bottom: 14px;
+    box-shadow: 0 5px 14px rgba(15, 23, 42, 0.1);
 }
-.stats-chart-title {
-    margin: 0 0 12px;
-    color: #3d2410;
-    font-size: 1.1rem;
+
+.pie-panel {
+    display: grid;
+    place-items: center;
+    padding: clamp(18px, 3vw, 44px);
 }
+
+.status-pie {
+    width: min(62vw, 72vh);
+    max-width: 760px;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: conic-gradient(
+        #2faa6e 0 var(--accepted),
+        #df5a4f var(--accepted) var(--pending-start),
+        #e0b24b var(--pending-start) 100%
+    );
+    box-shadow: inset 0 0 0 22px #fff, 0 18px 40px rgba(15, 23, 42, 0.16);
+    position: relative;
+}
+
+.status-pie::after {
+    content: attr(data-total);
+    position: absolute;
+    inset: 28%;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: #fff;
+    color: #10233b;
+    font-size: clamp(2rem, 5vw, 4.5rem);
+    font-weight: 900;
+    box-shadow: 0 8px 28px rgba(15, 23, 42, 0.12);
+}
+
+.stats-side-panel {
+    padding: 18px;
+    overflow: auto;
+}
+
+.stats-card-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin-bottom: 18px;
+}
+
+.mini-stat {
+    border-radius: 8px;
+    padding: 13px;
+    background: #f8fafc;
+}
+
+.mini-stat span {
+    display: block;
+    color: #66768d;
+    font-size: 0.78rem;
+    font-weight: 800;
+}
+
+.mini-stat strong {
+    display: block;
+    margin-top: 4px;
+    color: #10233b;
+    font-size: 1.35rem;
+    font-weight: 900;
+}
+
+.legend-list,
 .bar-list {
     display: grid;
     gap: 10px;
 }
+
+.legend-row,
 .bar-row {
     display: grid;
-    grid-template-columns: 180px 1fr 52px;
+    grid-template-columns: 14px 1fr auto;
     align-items: center;
-    gap: 10px;
+    gap: 9px;
+    color: #253245;
+    font-weight: 800;
 }
-.bar-label {
-    color: #5e4a33;
-    font-weight: 700;
-    font-size: 0.92rem;
-}
-.bar-track {
-    width: 100%;
+
+.legend-dot {
+    width: 12px;
     height: 12px;
+    border-radius: 50%;
+}
+
+.stats-section-title {
+    margin: 18px 0 10px;
+    color: #10233b;
+    font-size: 1rem;
+    font-weight: 900;
+}
+
+.bar-row {
+    grid-template-columns: minmax(90px, 1fr) 110px 34px;
+    font-size: 0.84rem;
+}
+
+.bar-track {
+    height: 9px;
     border-radius: 999px;
-    background: #f3e9d9;
+    background: #edf1f6;
     overflow: hidden;
 }
+
 .bar-fill {
     height: 100%;
     border-radius: 999px;
+    background: #d8ae2a;
 }
-.bar-value {
-    text-align: right;
-    color: #3d2410;
+
+.muted-empty {
+    color: #77869a;
     font-weight: 700;
-    font-size: 0.86rem;
 }
-@media (max-width: 768px) {
-    .bar-row {
-        grid-template-columns: 1fr;
-        gap: 6px;
+
+@media (max-width: 1100px) {
+    .candidature-stats-screen {
+        margin-left: 0;
+        padding: 18px;
     }
-    .bar-value {
-        text-align: left;
+
+    .candidature-stats-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .pie-panel,
+    .stats-side-panel {
+        min-height: auto;
+    }
+
+    .status-pie {
+        width: min(86vw, 560px);
     }
 }
 </style>
 
-<div style="max-width: 1200px; margin: 110px auto 40px; padding: 0 20px;">
-    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; gap: 10px; flex-wrap: wrap;">
-        <h1 style="margin: 0; color: #3d2410; font-size: 2rem;">�Y"S Statistiques Candidatures</h1>
-        <a href="{{ path('app_dashboard', {'section': 'candidatures'}) }}"
-           style="display: inline-block; background: #3d2410; color: #fff; text-decoration: none; padding: 10px 16px; border-radius: 10px; font-weight: 700;">
-            Retour gestion candidatures
-        </a>
+<main class="candidature-stats-screen">
+    <div class="candidature-stats-header">
+        <h1 class="candidature-stats-title">Statistiques Candidatures</h1>
+        <a href="{{ path('app_dashboard', {'section': 'candidatures'}) }}" class="candidature-back-btn">Retour</a>
     </div>
 
-    <div style="background: #fff; border: 1px solid #e7d9c2; border-radius: 16px; padding: 14px; margin-bottom: 14px;">
-        <div style="display: grid; grid-template-columns: repeat(4, minmax(140px, 1fr)); gap: 12px;">
-            <div style="background: #f8f4ec; border-radius: 10px; padding: 12px;">
-                <div style="font-size: 0.82rem; color: #7a674f; font-weight: 700;">Total</div>
-                <div style="font-size: 1.4rem; font-weight: 800; color: #3d2410;">{{ kpi.total }}</div>
-            </div>
-            <div style="background: #ecf8f1; border-radius: 10px; padding: 12px;">
-                <div style="font-size: 0.82rem; color: #1e7a4f; font-weight: 700;">Acceptées</div>
-                <div style="font-size: 1.4rem; font-weight: 800; color: #1e7a4f;">{{ kpi.accepted }}</div>
-            </div>
-            <div style="background: #fff4f3; border-radius: 10px; padding: 12px;">
-                <div style="font-size: 0.82rem; color: #b53a2f; font-weight: 700;">Refusées</div>
-                <div style="font-size: 1.4rem; font-weight: 800; color: #b53a2f;">{{ kpi.declined }}</div>
-            </div>
-            <div style="background: #fff8e8; border-radius: 10px; padding: 12px;">
-                <div style="font-size: 0.82rem; color: #9a6a00; font-weight: 700;">En attente</div>
-                <div style="font-size: 1.4rem; font-weight: 800; color: #9a6a00;">{{ kpi.pending }}</div>
-            </div>
+    <section class="candidature-stats-layout">
+        <div class="pie-panel">
+            <div
+                class="status-pie"
+                data-total="{{ kpi.total }}"
+                style="--accepted: {{ acceptedPct }}%; --pending-start: {{ pendingStart }}%;"
+                aria-label="Repartition des statuts"
+            ></div>
         </div>
-    </div>
 
-    <div style="background: #fff; border: 1px solid #e7d9c2; border-radius: 16px; padding: 14px; margin-bottom: 14px;">
-        <div style="display: grid; grid-template-columns: repeat(4, minmax(160px, 1fr)); gap: 12px;">
-            <div style="background: #faf7f2; border-radius: 10px; padding: 12px;">
-                <div style="font-size: 0.82rem; color: #7a674f; font-weight: 700;">Taux de traitement</div>
-                <div style="font-size: 1.2rem; font-weight: 800; color: #3d2410;">{{ kpi.processing_rate }}%</div>
+        <aside class="stats-side-panel">
+            <div class="stats-card-grid">
+                <div class="mini-stat"><span>Total</span><strong>{{ kpi.total }}</strong></div>
+                <div class="mini-stat"><span>Traites</span><strong>{{ kpi.processing_rate }}%</strong></div>
+                <div class="mini-stat"><span>RDV</span><strong>{{ kpi.interview_scheduled_count }}</strong></div>
+                <div class="mini-stat"><span>Match moyen</span><strong>{{ kpi.avg_offer_match }}%</strong></div>
             </div>
-            <div style="background: #faf7f2; border-radius: 10px; padding: 12px;">
-                <div style="font-size: 0.82rem; color: #7a674f; font-weight: 700;">Taux d'acceptation</div>
-                <div style="font-size: 1.2rem; font-weight: 800; color: #3d2410;">{{ kpi.acceptance_rate_processed }}%</div>
-            </div>
-            <div style="background: #faf7f2; border-radius: 10px; padding: 12px;">
-                <div style="font-size: 0.82rem; color: #7a674f; font-weight: 700;">RDV planifiés</div>
-                <div style="font-size: 1.2rem; font-weight: 800; color: #3d2410;">{{ kpi.interview_scheduled_count }} ({{ kpi.interview_scheduled_rate }}%)</div>
-            </div>
-            <div style="background: #faf7f2; border-radius: 10px; padding: 12px;">
-                <div style="font-size: 0.82rem; color: #7a674f; font-weight: 700;">Match moyen lettre/poste</div>
-                <div style="font-size: 1.2rem; font-weight: 800; color: #3d2410;">{{ kpi.avg_offer_match }}%</div>
-            </div>
-        </div>
-    </div>
 
-    <div class="stats-chart-card">
-        <h2 class="stats-chart-title">Répartition des statuts (%)</h2>
-        <div class="bar-list">
-            <div class="bar-row">
-                <div class="bar-label">Acceptées</div>
-                <div class="bar-track">
-                    <div class="bar-fill" style="width: {{ kpi.total > 0 ? ((kpi.accepted * 100) / kpi.total)|round(1) : 0 }}%; background: linear-gradient(90deg,#2faa6e,#1f7d4f);"></div>
-                </div>
-                <div class="bar-value">{{ kpi.total > 0 ? ((kpi.accepted * 100) / kpi.total)|round(1) : 0 }}%</div>
+            <h2 class="stats-section-title">Repartition</h2>
+            <div class="legend-list">
+                <div class="legend-row"><span class="legend-dot" style="background:#2faa6e"></span><span>Acceptees</span><strong>{{ acceptedPct }}%</strong></div>
+                <div class="legend-row"><span class="legend-dot" style="background:#df5a4f"></span><span>Refusees</span><strong>{{ declinedPct }}%</strong></div>
+                <div class="legend-row"><span class="legend-dot" style="background:#e0b24b"></span><span>En attente</span><strong>{{ pendingPct }}%</strong></div>
             </div>
-            <div class="bar-row">
-                <div class="bar-label">Refusées</div>
-                <div class="bar-track">
-                    <div class="bar-fill" style="width: {{ kpi.total > 0 ? ((kpi.declined * 100) / kpi.total)|round(1) : 0 }}%; background: linear-gradient(90deg,#df5a4f,#b53a2f);"></div>
-                </div>
-                <div class="bar-value">{{ kpi.total > 0 ? ((kpi.declined * 100) / kpi.total)|round(1) : 0 }}%</div>
-            </div>
-            <div class="bar-row">
-                <div class="bar-label">En attente</div>
-                <div class="bar-track">
-                    <div class="bar-fill" style="width: {{ kpi.total > 0 ? ((kpi.pending * 100) / kpi.total)|round(1) : 0 }}%; background: linear-gradient(90deg,#e0b24b,#a27b1e);"></div>
-                </div>
-                <div class="bar-value">{{ kpi.total > 0 ? ((kpi.pending * 100) / kpi.total)|round(1) : 0 }}%</div>
-            </div>
-        </div>
-    </div>
 
-    <div class="stats-chart-card">
-        <h2 class="stats-chart-title">Performance globale (%)</h2>
-        <div class="bar-list">
-            <div class="bar-row">
-                <div class="bar-label">Traitement</div>
-                <div class="bar-track">
-                    <div class="bar-fill" style="width: {{ kpi.processing_rate }}%; background: linear-gradient(90deg,#3f8dd1,#0f6cbf);"></div>
-                </div>
-                <div class="bar-value">{{ kpi.processing_rate }}%</div>
-            </div>
-            <div class="bar-row">
-                <div class="bar-label">Acceptation</div>
-                <div class="bar-track">
-                    <div class="bar-fill" style="width: {{ kpi.acceptance_rate_processed }}%; background: linear-gradient(90deg,#4b9fdd,#1c79c4);"></div>
-                </div>
-                <div class="bar-value">{{ kpi.acceptance_rate_processed }}%</div>
-            </div>
-            <div class="bar-row">
-                <div class="bar-label">Match lettre/poste</div>
-                <div class="bar-track">
-                    <div class="bar-fill" style="width: {{ kpi.avg_offer_match }}%; background: linear-gradient(90deg,#53a57a,#1f6f4a);"></div>
-                </div>
-                <div class="bar-value">{{ kpi.avg_offer_match }}%</div>
-            </div>
-        </div>
-    </div>
-
-    {% set maxOffer = kpi.top_offers|length > 0 ? (kpi.top_offers|first) : 0 %}
-    {% set maxMissing = kpi.top_missing_skills|length > 0 ? (kpi.top_missing_skills|first) : 0 %}
-
-    <div class="stats-chart-card">
-        <h2 class="stats-chart-title">Top offres (volume)</h2>
-        <div class="bar-list">
-            {% for title, count in kpi.top_offers %}
-                <div class="bar-row">
-                    <div class="bar-label">{{ title }}</div>
-                    <div class="bar-track">
-                        <div class="bar-fill" style="width: {{ maxOffer > 0 ? ((count * 100) / maxOffer)|round(1) : 0 }}%; background: linear-gradient(90deg,#c79d49,#8f6a20);"></div>
+            <h2 class="stats-section-title">Top offres</h2>
+            <div class="bar-list">
+                {% for title, count in kpi.top_offers %}
+                    <div class="bar-row">
+                        <span>{{ title }}</span>
+                        <span class="bar-track"><span class="bar-fill" style="display:block; width: {{ maxOffer > 0 ? ((count * 100) / maxOffer)|round(1) : 0 }}%;"></span></span>
+                        <strong>{{ count }}</strong>
                     </div>
-                    <div class="bar-value">{{ count }}</div>
-                </div>
-            {% else %}
-                <div style="color: #7a674f; font-weight: 600;">Aucune donnée</div>
-            {% endfor %}
-        </div>
-    </div>
+                {% else %}
+                    <div class="muted-empty">Aucune donnee</div>
+                {% endfor %}
+            </div>
 
-    <div class="stats-chart-card">
-        <h2 class="stats-chart-title">Top compétences manquantes</h2>
-        <div class="bar-list">
-            {% for skill, count in kpi.top_missing_skills %}
-                <div class="bar-row">
-                    <div class="bar-label">{{ skill }}</div>
-                    <div class="bar-track">
-                        <div class="bar-fill" style="width: {{ maxMissing > 0 ? ((count * 100) / maxMissing)|round(1) : 0 }}%; background: linear-gradient(90deg,#d98645,#b76122);"></div>
+            <h2 class="stats-section-title">Competences manquantes</h2>
+            <div class="bar-list">
+                {% for skill, count in kpi.top_missing_skills %}
+                    <div class="bar-row">
+                        <span>{{ skill }}</span>
+                        <span class="bar-track"><span class="bar-fill" style="display:block; width: {{ maxMissing > 0 ? ((count * 100) / maxMissing)|round(1) : 0 }}%; background:#df8b3b;"></span></span>
+                        <strong>{{ count }}</strong>
                     </div>
-                    <div class="bar-value">{{ count }}</div>
-                </div>
-            {% else %}
-                <div style="color: #7a674f; font-weight: 600;">Aucune compétence manquante détectée</div>
-            {% endfor %}
-        </div>
-    </div>
-</div>
+                {% else %}
+                    <div class="muted-empty">Aucune competence manquante detectee</div>
+                {% endfor %}
+            </div>
+        </aside>
+    </section>
+</main>
 {% endblock %}

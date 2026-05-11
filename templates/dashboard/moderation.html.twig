@@ -3,233 +3,12 @@
 {% block title %}Dashboard - Modération du Forum{% endblock %}
 
 {% block body %}
-
-<!-- Sidebar -->
-<div class="sidebar">
-    <ul class="sidebar-menu">
-        <li><a href="{{ path('app_dashboard', {'section': 'users'}) }}"><i class="fas fa-users"></i> Gestion des Utilisateurs</a></li>
-        <li><a href="{{ path('app_dashboard', {'section': 'events'}) }}"><i class="fas fa-calendar-alt"></i> Gestion des événements et Réservations</a></li>
-        <li><a href="{{ path('app_dashboard', {'section': 'produit'}) }}"><i class="fas fa-box"></i> Gestion des Produits</a></li>
-        <li><a href="{{ path('app_dashboard', {'section': 'forum'}) }}"><i class="fas fa-comments"></i> Gestion du Forum</a></li>
-        <li><a href="{{ path('app_dashboard', {'section': 'candidatures'}) }}"><i class="fas fa-briefcase"></i> Gestion des Candidatures</a></li>
-        <li><a href="{{ path('app_dashboard', {'section': 'sponsor'}) }}"><i class="fas fa-handshake"></i> Gestion de Sponsor</a></li>
-        <li>
-            <a href="{{ path('app_dashboard_moderation') }}" class="active">
-                <i class="fas fa-shield-alt"></i> Modération Forum
-            </a>
-        </li>
-        <li>
-            <a href="{{ path('app_dashboard_fraud') }}">
-                <i class="fas fa-user-shield"></i> Comptes frauduleux
-            </a>
-        </li>
-    </ul>
-</div>
-
-<!-- Custom Navbar -->
-<nav class="dashboard-navbar">
-    <a href="/" class="nav-logo">Art<span>.tn</span></a>
-    <ul class="dashboard-nav-links">
-        {% if app.user %}
-            <li><span class="nav-link">Bienvenue, {{ app.user.prenom }}</span></li>
-            <li><a href="{{ path('app_dashboard_create_admin') }}" title="Créer un administrateur"><i class="fas fa-user-plus"></i></a></li>
-            <li><a href="{{ path('app_profile') }}" title="Modifier le profil"><i class="fas fa-user-edit"></i></a></li>
-            <li><a href="{{ path('app_logout') }}" title="Se déconnecter"><i class="fas fa-sign-out-alt"></i></a></li>
-        {% endif %}
-    </ul>
-</nav>
-
-<style>
-/* Sidebar Styles */
-.sidebar {
-    position: fixed;
-    left: 0;
-    top: 80px;
-    height: calc(100vh - 80px);
-    width: 200px;
-    background: linear-gradient(135deg, var(--marron) 0%, #3D2210 100%);
-    color: white;
-    padding: 20px 0;
-    box-shadow: 2px 0 10px rgba(0,0,0,0.1);
-    z-index: 999;
-}
-
-.sidebar-menu {
-    list-style: none;
-    padding: 0;
-    margin: 0;
-}
-
-.sidebar-menu li {
-    margin: 10px 0;
-}
-
-.sidebar-menu a {
-    display: block;
-    padding: 15px 25px;
-    color: white;
-    text-decoration: none;
-    font-size: 1rem;
-    font-weight: 600;
-    transition: all 0.3s ease;
-    border-left: 4px solid transparent;
-}
-
-.sidebar-menu a:hover, .sidebar-menu a.active {
-    background: rgba(255, 255, 255, 0.1);
-    border-left-color: var(--creme);
-    color: var(--creme);
-}
-
-.sidebar-menu a i {
-    margin-right: 10px;
-    font-size: 1.2rem;
-}
-
-.dashboard-navbar {
-    position: fixed;
-    top: 0; left: 0; right: 0;
-    height: 80px;
-    background: white;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 0 5%;
-    box-shadow: 0 2px 15px rgba(0,0,0,0.1);
-    z-index: 1000;
-}
-
-.dashboard-nav-links {
-    display: flex; gap: 30px; list-style: none; margin: 0; padding: 0; align-items: center;
-}
-
-.dashboard-nav-links a {
-    text-decoration: none; color: var(--marron);
-    font-size: 0.9rem; font-weight: 600;
-}
-
-.dashboard-nav-links a i {
-    font-size: 1.2rem;
-    margin-right: 5px;
-}
-
-.dashboard-container {
-    margin-left: 250px;
-    margin-top: 50px;
-    padding: 0 20px;
-}
-
-.dashboard-header {
-    text-align: center;
-    margin-bottom: 40px;
-}
-
-.dashboard-title {
-    font-family: 'Playfair Display', serif;
-    font-style: italic;
-    color: white;
-    text-shadow: 3px 3px 12px rgba(0,0,0,0.7);
-    font-size: 3rem;
-    margin-bottom: 10px;
-}
-
-.dashboard-subtitle {
-    color: white;
-    font-size: 1.1rem;
-    opacity: 0.9;
-}
-
-.management-title {
-    font-family: 'Playfair Display', serif;
-    font-style: italic;
-    color: var(--marron);
-    font-size: 2.2rem;
-    margin-bottom: 30px;
-    text-align: center;
-}
-
-.users-table-container {
-    background: rgba(255, 255, 255, 0.95);
-    backdrop-filter: blur(15px);
-    border-radius: 20px;
-    padding: 30px;
-    box-shadow: 0 15px 35px rgba(0,0,0,0.1);
-    border: 1px solid rgba(255, 255, 255, 0.4);
-    overflow-x: visible;
-}
-
-.users-table {
-    width: 100%;
-    border-collapse: collapse;
-    font-size: 0.95rem;
-}
-
-.users-table th {
-    background: linear-gradient(135deg, var(--marron) 0%, #3D2210 100%);
-    color: white;
-    padding: 18px 15px;
-    text-align: left;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
-    border: none;
-}
-
-.users-table td {
-    padding: 16px 15px;
-    border-bottom: 1px solid rgba(0,0,0,0.05);
-    color: var(--marron);
-}
-
-.users-table tbody tr {
-    transition: all 0.3s ease;
-}
-
-.users-table tbody tr:hover {
-    background: rgba(208, 212, 136, 0.1);
-}
-
-.users-table tbody tr:last-child td {
-    border-bottom: none;
-}
-
-.sort-button {
-    padding: 16px 30px;
-    background: linear-gradient(135deg, var(--beige) 0%, var(--creme) 100%);
-    color: var(--marron);
-    border: none;
-    border-radius: 12px;
-    font-size: 1rem;
-    font-weight: 600;
-    cursor: pointer;
-    transition: all 0.3s ease;
-    text-decoration: none;
-    display: inline-block;
-    box-shadow: 0 4px 15px rgba(208, 212, 136, 0.3);
-}
-
-.sort-button:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 10px 20px rgba(208, 212, 136, 0.4);
-}
-
-.tab-button {
-    transition: all 0.3s ease;
-}
-
-.tab-button:hover {
-    opacity: 0.9;
-}
-
-.tab-button.active {
-    background: var(--marron) !important;
-    color: white !important;
-}
-</style>
-
+<link rel="stylesheet" href="{{ asset('css/java-user.css') }}">
+<script>document.body.classList.add('java-dashboard-page');</script>
+{% include 'dashboard/_sidebar.html.twig' with {'active_section': 'forum'} %}
 <div class="dashboard-container">
     <div class="dashboard-header">
-        <h1 class="dashboard-title">🎨 Modération du Forum</h1>
+        <h1 class="dashboard-title">�Y>�️ Modération du Forum</h1>
         <p class="dashboard-subtitle">Gestion des posts et commentaires en attente</p>
     </div>
 
@@ -245,35 +24,35 @@
         </div>
         <div class="glass-section-card" style="padding: 20px; text-align: center; background: rgba(231, 76, 60, 0.1);">
             <div style="font-size: 2.5rem; color: #e74c3c;">{{ rejectedPosts }}</div>
-            <div style="color: #e74c3c;">❌ Rejetés</div>
+            <div style="color: #e74c3c;">�O Rejetés</div>
         </div>
         <div class="glass-section-card" style="padding: 20px; text-align: center; background: rgba(46, 204, 113, 0.1);">
             <div style="font-size: 2.5rem; color: #2ecc71;">{{ approvedPosts }}</div>
-            <div style="color: #2ecc71;">✅ Approuvés</div>
+            <div style="color: #2ecc71;">�o. Approuvés</div>
         </div>
     </div>
 
     <!-- Onglets -->
     <div style="display: flex; gap: 10px; margin-bottom: 20px; border-bottom: 2px solid #eee;">
         <button onclick="showTab('posts')" id="tab-posts" class="tab-button active" style="padding: 15px 30px; background: var(--marron); color: white; border: none; border-radius: 10px 10px 0 0; cursor: pointer; font-weight: 600; font-size: 1rem;">
-            📝 Posts ({{ pendingPosts }})
+            �Y"� Posts ({{ pendingPosts }})
         </button>
         <button onclick="showTab('comments')" id="tab-comments" class="tab-button" style="padding: 15px 30px; background: #eee; color: #666; border: none; border-radius: 10px 10px 0 0; cursor: pointer; font-weight: 600; font-size: 1rem;">
-            💬 Commentaires ({{ pendingComments }})
+            �Y'� Commentaires ({{ pendingComments }})
         </button>
         <button onclick="showTab('rejected')" id="tab-rejected" class="tab-button" style="padding: 15px 30px; background: #eee; color: #666; border: none; border-radius: 10px 10px 0 0; cursor: pointer; font-weight: 600; font-size: 1rem;">
-            ❌ Rejetés ({{ rejectedPosts + rejectedComments }})
+            �O Rejetés ({{ rejectedPosts + rejectedComments }})
         </button>
     </div>
 
     <!-- Section Posts en attente -->
     <div id="section-posts" class="tab-section">
         <div class="glass-section-card">
-            <h2 class="management-title">📝 Posts en attente de modération</h2>
+            <h2 class="management-title">�Y"� Posts en attente de modération</h2>
             
             {% if pendingPostsList is empty %}
                 <div style="text-align: center; padding: 50px;">
-                    <span style="font-size: 4rem;">✅</span>
+                    <span style="font-size: 4rem;">�o.</span>
                     <p style="font-size: 1.2rem; color: #27ae60; margin-top: 20px;">
                         Aucun post en attente de modération.
                     </p>
@@ -310,7 +89,7 @@
                                     {% if post.communityName %}
                                         <span style="background: var(--creme); color: white; padding: 2px 8px; border-radius: 10px; font-size: 0.8rem;">{{ post.communityName }}</span>
                                     {% else %}
-                                        <span style="color: #95a5a6;">—</span>
+                                        <span style="color: #95a5a6;">�?"</span>
                                     {% endif %}
                                 </td>
                                 <td style="padding: 14px 12px;">
@@ -319,23 +98,23 @@
                                     </span>
                                 </td>
                                 <td style="padding: 14px 12px; color: #7f8c8d; font-size: 0.85rem; max-width: 150px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
-                                    {{ post.moderationReason ?: '—' }}
+                                    {{ post.moderationReason ?: '�?"' }}
                                 </td>
                                 <td style="padding: 14px 12px; text-align: center;">
                                 <div style="display: flex; gap: 5px; justify-content: center;">
                                     <button onclick="viewPost({{ post.id }})" style="background: #3498db; color: white; border: none; padding: 8px 12px; border-radius: 6px; cursor: pointer; font-size: 0.8rem;">
-                                        👁️ Voir
+                                        �Y'�️ Voir
                                     </button>
-                                    <form method="post" action="{{ path('app_dashboard_forum_moderate_post', {id: post.id, status: 'approved'}) }}" style="display: inline;" onsubmit="return confirm('✅ Approuver ce post ?')">
+                                    <form method="post" action="{{ path('app_dashboard_forum_moderate_post', {id: post.id, status: 'approved'}) }}" style="display: inline;" onsubmit="return confirm('�o. Approuver ce post ?')">
                                         <input type="hidden" name="_token" value="{{ csrf_token('moderate_post_' ~ post.id) }}">
                                         <button type="submit" style="background: #27ae60; color: white; border: none; padding: 8px 12px; border-radius: 6px; cursor: pointer; font-size: 0.8rem;">
-                                            ✓ Approuver
+                                            �o" Approuver
                                         </button>
                                     </form>
-                                    <form method="post" action="{{ path('app_dashboard_forum_moderate_post', {id: post.id, status: 'rejected'}) }}" style="display: inline;" onsubmit="return confirm('❌ Rejeter ce post ?')">
+                                    <form method="post" action="{{ path('app_dashboard_forum_moderate_post', {id: post.id, status: 'rejected'}) }}" style="display: inline;" onsubmit="return confirm('�O Rejeter ce post ?')">
                                         <input type="hidden" name="_token" value="{{ csrf_token('moderate_post_' ~ post.id) }}">
                                         <button type="submit" style="background: #e74c3c; color: white; border: none; padding: 8px 12px; border-radius: 6px; cursor: pointer; font-size: 0.8rem;">
-                                            ❌ Rejeter
+                                            �o. Rejeter
                                         </button>
                                     </form>
                                 </div>
@@ -353,11 +132,11 @@
     <!-- Section Commentaires en attente -->
     <div id="section-comments" class="tab-section" style="display: none;">
         <div class="glass-section-card">
-            <h2 class="management-title">💬 Commentaires en attente de modération</h2>
+            <h2 class="management-title">�Y'� Commentaires en attente de modération</h2>
             
             {% if pendingCommentsList is empty %}
                 <div style="text-align: center; padding: 50px;">
-                    <span style="font-size: 4rem;">✅</span>
+                    <span style="font-size: 4rem;">�o.</span>
                     <p style="font-size: 1.2rem; color: #27ae60; margin-top: 20px;">
                         Aucun commentaire en attente de modération.
                     </p>
@@ -405,16 +184,16 @@
                                 </td>
                                 <td style="padding: 14px 12px; text-align: center;">
                                     <div style="display: flex; gap: 5px; justify-content: center;">
-                                        <form method="post" action="{{ path('app_dashboard_forum_moderate_comment', {id: comment.id, status: 'approved'}) }}" style="display: inline;" onsubmit="return confirm('✅ Approuver ce commentaire ?')">
+                                        <form method="post" action="{{ path('app_dashboard_forum_moderate_comment', {id: comment.id, status: 'approved'}) }}" style="display: inline;" onsubmit="return confirm('�o. Approuver ce commentaire ?')">
                                             <input type="hidden" name="_token" value="{{ csrf_token('moderate_comment_' ~ comment.id) }}">
                                             <button type="submit" style="background: #27ae60; color: white; border: none; padding: 8px 12px; border-radius: 6px; cursor: pointer; font-size: 0.8rem;">
-                                                ✓ Approuver
+                                                �o" Approuver
                                             </button>
                                         </form>
-                                        <form method="post" action="{{ path('app_dashboard_forum_moderate_comment', {id: comment.id, status: 'rejected'}) }}" style="display: inline;" onsubmit="return confirm('❌ Rejeter ce commentaire ?')">
+                                        <form method="post" action="{{ path('app_dashboard_forum_moderate_comment', {id: comment.id, status: 'rejected'}) }}" style="display: inline;" onsubmit="return confirm('�O Rejeter ce commentaire ?')">
                                             <input type="hidden" name="_token" value="{{ csrf_token('moderate_comment_' ~ comment.id) }}">
                                             <button type="submit" style="background: #e74c3c; color: white; border: none; padding: 8px 12px; border-radius: 6px; cursor: pointer; font-size: 0.8rem;">
-                                                ❌ Rejeter
+                                                �o. Rejeter
                                             </button>
                                         </form>
                                     </div>
@@ -432,11 +211,11 @@
     <!-- Section Rejetés -->
     <div id="section-rejected" class="tab-section" style="display: none;">
         <div class="glass-section-card">
-            <h2 class="management-title">❌ Contenu rejeté</h2>
+            <h2 class="management-title">�O Contenu rejeté</h2>
             
             {% if rejectedList is empty %}
                 <div style="text-align: center; padding: 50px;">
-                    <span style="font-size: 4rem;">✅</span>
+                    <span style="font-size: 4rem;">�o.</span>
                     <p style="font-size: 1.2rem; color: #27ae60; margin-top: 20px;">
                         Aucun contenu rejeté.
                     </p>
@@ -459,9 +238,9 @@
                             <tr style="border-bottom: 1px solid #f1f1f1; transition: all 0.3s ease;" onmouseover="this.style.background='#fff5f5'" onmouseout="this.style.background='white'">
                                 <td style="padding: 14px 12px;">
                                     {% if item.type == 'post' %}
-                                        <span style="background: #3498db; color: white; padding: 4px 10px; border-radius: 12px; font-size: 0.75rem;">📝 Post</span>
+                                        <span style="background: #3498db; color: white; padding: 4px 10px; border-radius: 12px; font-size: 0.75rem;">�Y"� Post</span>
                                     {% else %}
-                                        <span style="background: #9b59b6; color: white; padding: 4px 10px; border-radius: 12px; font-size: 0.75rem;">💬 Commentaire</span>
+                                        <span style="background: #9b59b6; color: white; padding: 4px 10px; border-radius: 12px; font-size: 0.75rem;">�Y'� Commentaire</span>
                                     {% endif %}
                                 </td>
                                 <td style="padding: 14px 12px; font-weight: 500; color: #2c3e50;">#{{ item.id }}</td>
@@ -469,7 +248,7 @@
                                     {{ item.content }}
                                 </td>
                                 <td style="padding: 14px 12px; color: #34495e;">
-                                    {{ item.author ?: '—' }}
+                                    {{ item.author ?: '�?"' }}
                                 </td>
                                 <td style="padding: 14px 12px; color: #e74c3c; font-size: 0.85rem;">
                                     {{ item.reason ?: 'Contenu indésirable' }}
@@ -477,29 +256,29 @@
                                 <td style="padding: 14px 12px; text-align: center;">
                                     <div style="display: flex; gap: 5px; justify-content: center;">
                                         {% if item.type == 'post' %}
-                                            <form method="post" action="{{ path('app_dashboard_forum_moderate_post', {id: item.id, status: 'approved'}) }}" style="display: inline;" onsubmit="return confirm('✅ Restaurer ce post ?')">
+                                            <form method="post" action="{{ path('app_dashboard_forum_moderate_post', {id: item.id, status: 'approved'}) }}" style="display: inline;" onsubmit="return confirm('�o. Restaurer ce post ?')">
                                                 <input type="hidden" name="_token" value="{{ csrf_token('moderate_post_' ~ item.id) }}">
                                                 <button type="submit" style="background: #27ae60; color: white; border: none; padding: 8px 12px; border-radius: 6px; cursor: pointer; font-size: 0.8rem;">
-                                                    ✓ Restaurer
+                                                    �o" Restaurer
                                                 </button>
                                             </form>
-                                            <form method="post" action="{{ path('app_dashboard_forum_delete', {id: item.id}) }}" style="display: inline;" onsubmit="return confirm('🗑️ Supprimer définitivement ce post ?');">
+                                            <form method="post" action="{{ path('app_dashboard_forum_delete', {id: item.id}) }}" style="display: inline;" onsubmit="return confirm('�Y-'️ Supprimer définitivement ce post ?');">
                                                 <input type="hidden" name="_token" value="{{ csrf_token('delete_forum_post') }}">
                                                 <button type="submit" style="background: #e74c3c; color: white; border: none; padding: 8px 12px; border-radius: 6px; cursor: pointer; font-size: 0.8rem;">
-                                                    🗑️ Supprimer
+                                                    �Y-'️ Supprimer
                                                 </button>
                                             </form>
                                         {% else %}
-                                            <form method="post" action="{{ path('app_dashboard_forum_moderate_comment', {id: item.id, status: 'approved'}) }}" style="display: inline;" onsubmit="return confirm('✅ Restaurer ce commentaire ?')">
+                                            <form method="post" action="{{ path('app_dashboard_forum_moderate_comment', {id: item.id, status: 'approved'}) }}" style="display: inline;" onsubmit="return confirm('�o. Restaurer ce commentaire ?')">
                                                 <input type="hidden" name="_token" value="{{ csrf_token('moderate_comment_' ~ item.id) }}">
                                                 <button type="submit" style="background: #27ae60; color: white; border: none; padding: 8px 12px; border-radius: 6px; cursor: pointer; font-size: 0.8rem;">
-                                                    ✓ Restaurer
+                                                    �o" Restaurer
                                                 </button>
                                             </form>
-                                            <form method="post" action="{{ path('app_dashboard_forum_comment_delete', {id: item.id}) }}" style="display: inline;" onsubmit="return confirm('🗑️ Supprimer définitivement ce commentaire ?');">
+                                            <form method="post" action="{{ path('app_dashboard_forum_comment_delete', {id: item.id}) }}" style="display: inline;" onsubmit="return confirm('�Y-'️ Supprimer définitivement ce commentaire ?');">
                                                 <input type="hidden" name="_token" value="{{ csrf_token('delete_forum_comment') }}">
                                                 <button type="submit" style="background: #e74c3c; color: white; border: none; padding: 8px 12px; border-radius: 6px; cursor: pointer; font-size: 0.8rem;">
-                                                    🗑️ Supprimer
+                                                    �Y-'️ Supprimer
                                                 </button>
                                             </form>
                                         {% endif %}
@@ -518,7 +297,7 @@
     <!-- Lien retour dashboard -->
     <div style="text-align: center; margin-top: 30px;">
         <a href="{{ path('app_dashboard') }}" class="sort-button">
-            ← Retour au tableau de bord
+            �?� Retour au tableau de bord
         </a>
     </div>
 </div>
@@ -526,7 +305,7 @@
 <!-- Modal pour voir le post -->
 <div id="postModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.7); z-index: 10000; align-items: center; justify-content: center;">
     <div style="background: white; border-radius: 10px; max-width: 800px; max-height: 90vh; width: 90%; overflow-y: auto; padding: 20px; position: relative;">
-        <button onclick="closePostModal()" style="position: absolute; top: 10px; right: 15px; background: none; border: none; font-size: 30px; cursor: pointer; color: #666;">×</button>
+        <button onclick="closePostModal()" style="position: absolute; top: 10px; right: 15px; background: none; border: none; font-size: 30px; cursor: pointer; color: #666;">�-</button>
         <div id="postModalContent" style="padding: 20px;">
             <div style="text-align: center; padding: 50px;">
                 <div style="border: 4px solid #f3f3f3; border-top: 4px solid var(--marron); border-radius: 50%; width: 40px; height: 40px; animation: spin 1s linear infinite; margin: 0 auto;"></div>
@@ -540,6 +319,19 @@
 @keyframes spin {
     0% { transform: rotate(0deg); }
     100% { transform: rotate(360deg); }
+}
+
+.tab-button {
+    transition: all 0.3s ease;
+}
+
+.tab-button:hover {
+    opacity: 0.9;
+}
+
+.tab-button.active {
+    background: var(--marron) !important;
+    color: white !important;
 }
 </style>
 
@@ -590,7 +382,7 @@ function viewPost(postId) {
                     <div>
                         <div style="font-weight: bold; color: var(--marron); font-size: 1.1rem;">u/${post.author}</div>
                         <div style="font-size: 0.9rem; color: #777;">
-                            Posté dans <span style="color: var(--creme); font-weight: bold;">${post.community}</span> — ${post.time_ago}
+                            Posté dans <span style="color: var(--creme); font-weight: bold;">${post.community}</span> �?� ${post.time_ago}
                         </div>
                     </div>
                 </div>
@@ -602,8 +394,8 @@ function viewPost(postId) {
                 ${post.image ? `<div style="margin: 30px 0;"><img src="${post.image}" alt="${post.title}" style="max-width: 100%; border-radius: 10px;"></div>` : ''}
                 
                 <div style="display: flex; gap: 20px; border-top: 1px solid #eee; padding-top: 20px;">
-                    <button style="background: none; border: none; cursor: pointer; display: flex; align-items: center; gap: 8px; font-size: 1rem;">📝 ${post.upvotes}</button>
-                    <button style="background: none; border: none; cursor: pointer; display: flex; align-items: center; gap: 8px; font-size: 1rem;">💬 ${post.comments} commentaires</button>
+                    <button style="background: none; border: none; cursor: pointer; display: flex; align-items: center; gap: 8px; font-size: 1rem;">�Y"� ${post.upvotes}</button>
+                    <button style="background: none; border: none; cursor: pointer; display: flex; align-items: center; gap: 8px; font-size: 1rem;">�Y'� ${post.comments} commentaires</button>
                 </div>
             `;
         })

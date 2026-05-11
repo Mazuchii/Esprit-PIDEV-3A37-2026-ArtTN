@@ -4,7 +4,7 @@ namespace App\Command;
 
 use App\Entity\ForumPost;
 use App\Entity\ForumComment;
-use App\Service\ModerationService;
+use App\Service\PythonModerationService;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
@@ -22,7 +22,7 @@ class ForumModerateCommand extends Command
 {
     public function __construct(
         private EntityManagerInterface $entityManager,
-        private ModerationService $moderationService
+        private PythonModerationService $moderationService
     ) {
         parent::__construct();
     }
@@ -59,13 +59,7 @@ class ForumModerateCommand extends Command
         if ($type === 'all' || $type === 'posts') {
             $io->section('Processing Posts');
             
-            $pendingPosts = $this->entityManager->getRepository(ForumPost::class)
-                ->createQueryBuilder('p')
-                ->where('p.moderationStatus = :status')
-                ->setParameter('status', 'pending')
-                ->setMaxResults($limit)
-                ->getQuery()
-                ->getResult();
+            $pendingPosts = array_slice($this->entityManager->getRepository(ForumPost::class)->findAll(), 0, (int) $limit);
 
             $io->text('Found ' . count($pendingPosts) . ' pending posts');
 
@@ -105,13 +99,7 @@ class ForumModerateCommand extends Command
         if ($type === 'all' || $type === 'comments') {
             $io->section('Processing Comments');
             
-            $pendingComments = $this->entityManager->getRepository(ForumComment::class)
-                ->createQueryBuilder('c')
-                ->where('c.moderationStatus = :status')
-                ->setParameter('status', 'pending')
-                ->setMaxResults($limit)
-                ->getQuery()
-                ->getResult();
+            $pendingComments = array_slice($this->entityManager->getRepository(ForumComment::class)->findAll(), 0, (int) $limit);
 
             $io->text('Found ' . count($pendingComments) . ' pending comments');
 

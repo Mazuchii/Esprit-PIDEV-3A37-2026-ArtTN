@@ -1,0 +1,111 @@
+{% set totalGeneral = 0 %}
+{% set cartItems = {} %}
+{% if commandes is defined and commandes|length > 0 %}
+    {% for commande in commandes %}
+        {% for cc in commande.commandeConfirmes %}
+            {% set pid = cc.produit.id %}
+            {% if cartItems[pid] is defined %}
+                {% set cartItems = cartItems|merge({ (pid): {
+                    'produit': cc.produit,
+                    'quantite': cartItems[pid].quantite + cc.quantite,
+                    'prixTotal': cartItems[pid].prixTotal + cc.prixTotal,
+                    'ids': cartItems[pid].ids|merge([cc.id])
+                } }) %}
+            {% else %}
+                {% set cartItems = cartItems|merge({ (pid): {
+                    'produit': cc.produit,
+                    'quantite': cc.quantite,
+                    'prixTotal': cc.prixTotal,
+                    'ids': [cc.id]
+                } }) %}
+            {% endif %}
+        {% endfor %}
+    {% endfor %}
+{% endif %}
+
+<div class="cart-window-panel" data-cart-panel>
+    <div class="cart-window-title">
+        <i class="fas fa-shopping-cart" aria-hidden="true"></i>
+        <span>Mon Panier</span>
+    </div>
+
+    <div class="cart-window-tabs" role="tablist" aria-label="Panier et historique">
+        <button type="button" class="cart-window-tab active" data-cart-modal-tab="cart">
+            <i class="fas fa-shopping-basket" aria-hidden="true"></i>
+            Panier
+        </button>
+        <button type="button" class="cart-window-tab" data-cart-modal-tab="history">
+            <i class="fas fa-history" aria-hidden="true"></i>
+            Historique
+        </button>
+    </div>
+
+    {% if requiresLogin|default(false) %}
+        <div class="cart-window-empty">
+            <i class="fas fa-lock" aria-hidden="true"></i>
+            <h3>Connexion requise</h3>
+            <p>Connectez-vous pour consulter votre panier.</p>
+            <a class="cart-window-primary" href="{{ path('app_login') }}">Se connecter</a>
+        </div>
+    {% elseif cartItems|length > 0 %}
+        <div class="cart-window-section-title">Articles dans votre panier :</div>
+        <div class="cart-window-items" data-cart-items>
+            {% for item in cartItems %}
+                {% set totalGeneral = totalGeneral + item.prixTotal %}
+                <article class="cart-window-item" data-id="{{ item.ids[0] }}">
+                    <div>
+                        <strong>{{ item.produit.nom }}</strong>
+                        <span>{{ item.produit.prix }} TND</span>
+                    </div>
+                    <div class="cart-window-quantity">
+                        <button type="button" class="cart-window-icon-btn quantity-btn" data-action="decrease" aria-label="Diminuer">-</button>
+                        <input type="number" class="quantity-input" value="{{ item.quantite }}" min="1" aria-label="Quantite">
+                        <button type="button" class="cart-window-icon-btn quantity-btn" data-action="increase" aria-label="Augmenter">+</button>
+                    </div>
+                    <strong class="subtotal">{{ item.prixTotal }} TND</strong>
+                    <form method="post" action="{{ path('app_produit_remove_from_cart', {'id': item.ids[0]}) }}" class="remove-form">
+                        <input type="hidden" name="_token" value="{{ csrf_token('remove' ~ item.ids[0]) }}">
+                        <button type="submit" class="cart-window-danger" title="Retirer">
+                            <i class="fas fa-trash-alt" aria-hidden="true"></i>
+                        </button>
+                    </form>
+                </article>
+            {% endfor %}
+        </div>
+
+        <div class="cart-window-line"></div>
+        <div class="cart-window-fields">
+            <label>
+                <span><i class="fas fa-map-marker-alt" aria-hidden="true"></i> Adresse de livraison</span>
+                <input type="text" name="delivery_address" form="cart-confirm-form" placeholder="Entrez votre adresse complete..." data-delivery-address>
+                <small class="cart-window-field-error" data-delivery-address-error></small>
+            </label>
+            <label>
+                <span><i class="fas fa-credit-card" aria-hidden="true"></i> Mode de paiement</span>
+                <select name="payment_method" form="cart-confirm-form">
+                    <option value="card">Carte Bancaire</option>
+                    <option value="cash_on_delivery">Payer a la livraison</option>
+                </select>
+            </label>
+        </div>
+
+        <div class="cart-window-total">Total : <span id="cart-modal-total">{{ totalGeneral|number_format(2, '.', ' ') }}</span> TND</div>
+        <form method="post" action="{{ path('app_produit_confirm_all') }}" class="cart-window-confirm-form" id="cart-confirm-form">
+            <input type="hidden" name="_token" value="{{ csrf_token('confirm_all') }}">
+            <button type="submit" class="cart-window-primary">
+                <i class="fas fa-check" aria-hidden="true"></i>
+                Valider la commande
+            </button>
+        </form>
+    {% else %}
+        <div class="cart-window-section-title">Articles dans votre panier :</div>
+        <div class="cart-window-empty-box"></div>
+        <div class="cart-window-empty">
+            <i class="fas fa-shopping-cart" aria-hidden="true"></i>
+            <h3>Votre panier est vide</h3>
+            <p>Ajoutez des produits depuis la boutique.</p>
+            <a class="cart-window-primary" href="{{ path('produits_front') }}">Voir les produits</a>
+        </div>
+        <div class="cart-window-total">Total : <span id="cart-modal-total">0.00</span> TND</div>
+    {% endif %}
+</div>

@@ -5,7 +5,9 @@ namespace App\Controller;
 use App\Entity\Evenement;
 use App\Entity\Pack;
 use App\Form\PackType;
+use App\Repository\EvenementRepository;
 use App\Repository\PackRepository;
+use App\Repository\SponsorRepository;
 use App\Service\PackAiGeneratorService;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -17,8 +19,114 @@ use Symfony\Component\Routing\Attribute\Route;
 #[Route('/dashboard/events')]
 final class EventPackController extends AbstractController
 {
+    #[Route('/packs/new', name: 'app_dashboard_pack_new', methods: ['GET', 'POST'])]
+    public function new(Request $request, EntityManagerInterface $entityManager, EvenementRepository $evenementRepository): Response
+    {
+        $this->denyAccessUnlessGranted('ROLE_ADMIN');
+
+        $pack = new Pack();
+        $form = $this->createForm(PackType::class, $pack);
+        $form->handleRequest($request);
+        $evenements = $evenementRepository->findBy([], ['titre' => 'ASC']);
+
+        if ($form->isSubmitted() && $form->isValid()) {
+            $eventId = (int) $request->request->get('event_id');
+            $evenement = $eventId > 0 ? $evenementRepository->find($eventId) : null;
+
+            if (!$evenement) {
+                $this->addFlash('error', 'Veuillez selectionner un evenement.');
+            } else {
+                $pack->setEvenement($evenement);
+                $entityManager->persist($pack);
+                $entityManager->flush();
+                return $this->redirectToRoute('app_dashboard_packs_catalog');
+            }
+        }
+
+        return $this->render('dashboard/event_packs.html.twig', [
+            'evenement' => null,
+            'evenements' => $evenements,
+            'selected_event_id' => (int) $request->request->get('event_id'),
+            'form' => $form->createView(),
+        ]);
+    }
+
+    #[Route('/packs', name: 'app_dashboard_packs_catalog', methods: ['GET'])]
+    public function catalog(PackRepository $packRepository): Response
+    {
+        $this->denyAccessUnlessGranted('ROLE_ADMIN');
+
+        $packs = $packRepository->findAllOrderedForDashboard();
+        $amounts = array_map(fn (Pack $pack): float => (float) ($pack->getMontant() ?? 0), $packs);
+        $categories = array_values(array_unique(array_filter(array_map(
+            fn (Pack $pack): ?string => $pack->getEvenement()?->getCategorie(),
+            $packs
+        ))));
+        sort($categories);
+
+        return $this->render('dashboard/packs_catalog.html.twig', [
+            'packs' => $packs,
+            'categories' => $categories,
+            'total_packs' => count($packs),
+            'average_pack_price' => count($amounts) > 0 ? array_sum($amounts) / count($amounts) : 0,
+            'highest_pack_price' => count($amounts) > 0 ? max($amounts) : 0,
+        ]);
+    }
+
+    #[Route('/packs/{packId}/edit', name: 'app_dashboard_pack_edit', methods: ['GET', 'POST'])]
+    public function editPack(int $packId, Request $request, EntityManagerInterface $entityManager, EvenementRepository $evenementRepository): Response
+    {
+        $this->denyAccessUnlessGranted('ROLE_ADMIN');
+
+        $pack = $entityManager->getRepository(Pack::class)->find($packId);
+        if (!$pack) {
+            throw $this->createNotFoundException('Pack introuvable.');
+        }
+
+        $form = $this->createForm(PackType::class, $pack);
+        $form->handleRequest($request);
+        $evenements = $evenementRepository->findBy([], ['titre' => 'ASC']);
+
+        if ($form->isSubmitted() && $form->isValid()) {
+            $selectedEventId = (int) $request->request->get('event_id', $pack->getEvenement()?->getId() ?? 0);
+            $selectedEvent = $selectedEventId > 0 ? $evenementRepository->find($selectedEventId) : null;
+            $pack->setEvenement($selectedEvent);
+            $entityManager->flush();
+
+            return $this->redirectToRoute('app_dashboard_packs_catalog');
+        }
+
+        return $this->render('dashboard/event_packs.html.twig', [
+            'evenement' => $pack->getEvenement(),
+            'evenements' => $evenements,
+            'selected_event_id' => $pack->getEvenement()?->getId() ?? 0,
+            'pack' => $pack,
+            'is_edit' => true,
+            'form' => $form->createView(),
+        ]);
+    }
+
+    #[Route('/packs/{packId}/delete', name: 'app_dashboard_pack_delete', methods: ['POST'])]
+    public function deletePack(int $packId, Request $request, EntityManagerInterface $entityManager, SponsorRepository $sponsorRepository): Response
+    {
+        $this->denyAccessUnlessGranted('ROLE_ADMIN');
+
+        $pack = $entityManager->getRepository(Pack::class)->find($packId);
+        if (!$pack) {
+            throw $this->createNotFoundException('Pack introuvable.');
+        }
+
+        if ($this->isCsrfTokenValid('delete_pack' . $pack->getId(), $request->request->get('_token'))) {
+            $sponsorRepository->detachPack($pack);
+            $entityManager->remove($pack);
+            $entityManager->flush();
+        }
+
+        return $this->redirectToRoute('app_dashboard_packs_catalog');
+    }
+
     #[Route('/{id}/packs', name: 'app_dashboard_event_packs', methods: ['GET', 'POST'])]
-    public function index(Evenement $evenement, Request $request, EntityManagerInterface $entityManager, PackRepository $packRepository): Response
+    public function index(Evenement $evenement, Request $request, EntityManagerInterface $entityManager, PackRepository $packRepository, EvenementRepository $evenementRepository): Response
     {
         $this->denyAccessUnlessGranted('ROLE_ADMIN');
 
@@ -26,18 +134,21 @@ final class EventPackController extends AbstractController
         $pack->setEvenement($evenement);
         $form = $this->createForm(PackType::class, $pack);
         $form->handleRequest($request);
+        $evenements = $evenementRepository->findBy([], ['titre' => 'ASC']);
 
         if ($form->isSubmitted() && $form->isValid()) {
+            $eventId = (int) $request->request->get('event_id', $evenement->getId());
+            $selectedEvent = $eventId > 0 ? $evenementRepository->find($eventId) : $evenement;
+            $pack->setEvenement($selectedEvent);
             $entityManager->persist($pack);
             $entityManager->flush();
-            $this->addFlash('success', 'Pack ajouté pour cet événement.');
-
-            return $this->redirectToRoute('app_dashboard_event_packs', ['id' => $evenement->getId()]);
+            return $this->redirectToRoute('app_dashboard_packs_catalog');
         }
 
         return $this->render('dashboard/event_packs.html.twig', [
             'evenement' => $evenement,
-            'packs' => $packRepository->findByEvenementOrdered($evenement),
+            'evenements' => $evenements,
+            'selected_event_id' => $evenement->getId(),
             'form' => $form->createView(),
         ]);
     }
@@ -68,7 +179,7 @@ final class EventPackController extends AbstractController
     }
 
     #[Route('/{eventId}/packs/{packId}/edit', name: 'app_dashboard_event_pack_edit', methods: ['GET', 'POST'])]
-    public function edit(int $eventId, int $packId, Request $request, EntityManagerInterface $entityManager): Response
+    public function edit(int $eventId, int $packId, Request $request, EntityManagerInterface $entityManager, EvenementRepository $evenementRepository): Response
     {
         $this->denyAccessUnlessGranted('ROLE_ADMIN');
 
@@ -81,23 +192,28 @@ final class EventPackController extends AbstractController
 
         $form = $this->createForm(PackType::class, $pack);
         $form->handleRequest($request);
+        $evenements = $evenementRepository->findBy([], ['titre' => 'ASC']);
 
         if ($form->isSubmitted() && $form->isValid()) {
+            $selectedEventId = (int) $request->request->get('event_id', $evenement->getId());
+            $selectedEvent = $selectedEventId > 0 ? $evenementRepository->find($selectedEventId) : $evenement;
+            $pack->setEvenement($selectedEvent);
             $entityManager->flush();
-            $this->addFlash('success', 'Pack modifié avec succès.');
-
-            return $this->redirectToRoute('app_dashboard_event_packs', ['id' => $evenement->getId()]);
+            return $this->redirectToRoute('app_dashboard_packs_catalog');
         }
 
-        return $this->render('dashboard/event_pack_edit.html.twig', [
+        return $this->render('dashboard/event_packs.html.twig', [
             'evenement' => $evenement,
+            'evenements' => $evenements,
+            'selected_event_id' => $pack->getEvenement()?->getId() ?? $evenement->getId(),
             'pack' => $pack,
+            'is_edit' => true,
             'form' => $form->createView(),
         ]);
     }
 
     #[Route('/{eventId}/packs/{packId}/delete', name: 'app_dashboard_event_pack_delete', methods: ['POST'])]
-    public function delete(int $eventId, int $packId, Request $request, EntityManagerInterface $entityManager): Response
+    public function delete(int $eventId, int $packId, Request $request, EntityManagerInterface $entityManager, SponsorRepository $sponsorRepository): Response
     {
         $this->denyAccessUnlessGranted('ROLE_ADMIN');
 
@@ -109,17 +225,11 @@ final class EventPackController extends AbstractController
         }
 
         if ($this->isCsrfTokenValid('delete_pack' . $pack->getId(), $request->request->get('_token'))) {
-            foreach ($pack->getDons() as $don) {
-                $don->setPack(null);
-            }
-
+            $sponsorRepository->detachPack($pack);
             $entityManager->remove($pack);
             $entityManager->flush();
-            $this->addFlash('success', 'Pack supprimé avec succès.');
-        } else {
-            $this->addFlash('error', 'Token CSRF invalide.');
         }
 
-        return $this->redirectToRoute('app_dashboard_event_packs', ['id' => $evenement->getId()]);
+        return $this->redirectToRoute('app_dashboard_packs_catalog');
     }
 }

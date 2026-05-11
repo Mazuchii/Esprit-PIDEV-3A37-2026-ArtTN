@@ -4,6 +4,7 @@ namespace App\Form;
 
 use App\Entity\Evenement;
 use Symfony\Component\Form\AbstractType;
+use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
 use Symfony\Component\Form\Extension\Core\Type\DateTimeType;
 use Symfony\Component\Form\Extension\Core\Type\FileType;
 use Symfony\Component\Form\Extension\Core\Type\IntegerType;
@@ -101,16 +102,12 @@ class EvenementType extends AbstractType
                     ])
                 ]
             ])
-            ->add('categorie', TextType::class, [
+            ->add('categorie', ChoiceType::class, [
                 'label' => 'Catégorie',
+                'placeholder' => 'Choisir une catégorie',
+                'choices' => array_combine(Evenement::CATEGORIES, Evenement::CATEGORIES),
                 'constraints' => [
                     new NotBlank(['message' => 'La catégorie est obligatoire.']),
-                    new Length([
-                        'min' => 2,
-                        'max' => 100,
-                        'minMessage' => 'La catégorie doit contenir au minimum 2 caractères.',
-                        'maxMessage' => 'La catégorie ne peut pas dépasser 100 caractères.'
-                    ])
                 ]
             ])
             ->add('lieu', TextType::class, [

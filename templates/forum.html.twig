@@ -2,6 +2,15 @@
 
 {% block title %}Forum - Art.tn | Communauté des artistes{% endblock %}
 
+{% block stylesheets %}
+{{ parent() }}
+<link rel="stylesheet" href="{{ asset('assets/css/forum_animations.css') }}">
+{% endblock %}
+
+{% block nav %}
+    {% include 'shared/_museum_chrome.html.twig' with {active_section: 'forum', search_value: ''} %}
+{% endblock %}
+
 {% block javascripts %}
 {{ parent() }}
 <script>
@@ -9,7 +18,6 @@
 let userVotes = {};
 let userSaved = JSON.parse(localStorage.getItem('forum_saved') || '[]');
 let userJoined = JSON.parse(localStorage.getItem('forum_joined') || '[]');
-let loadedComments = {}; // Track which posts have loaded comments
 
 // Initialize followed communities from server data
 {% for followed in followedCommunities %}
@@ -18,8 +26,44 @@ userJoined.push('{{ followed.community.communityName }}');
 
 
 
-// Fonction de vote
+// Fonction de vote avec animation instantanée
 function votePost(postId, type) {
+    // Récupérer les éléments du DOM
+    const upvoteBtn = document.querySelector(`[data-upvote="${postId}"]`);
+    const downvoteBtn = document.querySelector(`[data-downvote="${postId}"]`);
+    const scoreElement = document.querySelector(`[data-score="${postId}"]`);
+    const likeCount = document.querySelector(`[data-likes="${postId}"]`);
+    const dislikeCount = document.querySelector(`[data-dislikes="${postId}"]`);
+    const voteContainer = document.querySelector(`[data-vote-container="${postId}"]`);
+
+    // Sauvegarder l'état actuel pour pouvoir revenir en arrière en cas d'erreur
+    const previousState = {
+        upvoteColor: upvoteBtn?.style.color || '',
+        upvoteBg: upvoteBtn?.style.backgroundColor || '',
+        downvoteColor: downvoteBtn?.style.color || '',
+        downvoteBg: downvoteBtn?.style.backgroundColor || '',
+        scoreColor: scoreElement?.style.color || '',
+        scoreText: scoreElement?.textContent || '',
+        likesText: likeCount?.textContent || '0',
+        dislikesText: dislikeCount?.textContent || '0',
+        containerBg: voteContainer?.style.backgroundColor || ''
+    };
+
+    // Désactiver temporairement les boutons pour éviter les double-clics
+    if (upvoteBtn) upvoteBtn.disabled = true;
+    if (downvoteBtn) downvoteBtn.disabled = true;
+
+    // Animation de clic immédiate
+    const clickedBtn = type === 'up' ? upvoteBtn : downvoteBtn;
+    if (clickedBtn) {
+        clickedBtn.style.transition = 'transform 0.15s ease';
+        clickedBtn.style.transform = 'scale(1.2)';
+        setTimeout(() => {
+            clickedBtn.style.transform = 'scale(1)';
+        }, 150);
+    }
+
+    // Envoyer la requête au serveur
     fetch(`/forum/vote/${postId}/${type}`, {
         method: 'POST',
         headers: {
@@ -29,56 +73,226 @@ function votePost(postId, type) {
     .then(response => response.json())
     .then(result => {
         if (result.success) {
-            // Update UI
-            const upvoteBtn = document.querySelector(`[data-upvote="${postId}"]`);
-            const downvoteBtn = document.querySelector(`[data-downvote="${postId}"]`);
-            const scoreElement = document.querySelector(`[data-score="${postId}"]`);
-            
-            // Update score display
-            if (scoreElement) {
-                scoreElement.textContent = result.score;
-            }
-            
-            // Get vote container for background styling
-            const voteContainer = document.querySelector(`[data-vote-container="${postId}"]`);
-            
-            // Update button colors and styles based on user vote
-            if (result.user_vote === 'up') {
-                // Upvoted state - orange theme
-                upvoteBtn.style.color = '#FF4500';
-                upvoteBtn.style.backgroundColor = 'rgba(255, 69, 0, 0.15)';
-                downvoteBtn.style.color = '#ccc';
-                downvoteBtn.style.backgroundColor = 'transparent';
-                if (scoreElement) scoreElement.style.color = '#FF4500';
-                if (voteContainer) voteContainer.style.backgroundColor = 'rgba(255, 69, 0, 0.05)';
-            } else if (result.user_vote === 'down') {
-                // Downvoted state - blue theme
-                upvoteBtn.style.color = '#ccc';
-                upvoteBtn.style.backgroundColor = 'transparent';
-                downvoteBtn.style.color = '#7193FF';
-                downvoteBtn.style.backgroundColor = 'rgba(113, 147, 255, 0.15)';
-                if (scoreElement) scoreElement.style.color = '#7193FF';
-                if (voteContainer) voteContainer.style.backgroundColor = 'rgba(113, 147, 255, 0.05)';
-            } else {
-                // No vote - reset to neutral
-                upvoteBtn.style.color = '#777';
-                upvoteBtn.style.backgroundColor = 'transparent';
-                downvoteBtn.style.color = '#777';
-                downvoteBtn.style.backgroundColor = 'transparent';
-                if (scoreElement) scoreElement.style.color = 'var(--marron)';
-                if (voteContainer) voteContainer.style.backgroundColor = 'transparent';
-            }
+            // Mettre à jour les compteurs avec animation
+            updateCountWithAnimation(likeCount, result.upvotes);
+            updateCountWithAnimation(dislikeCount, result.downvotes);
+            updateCountWithAnimation(scoreElement, result.score);
+
+            // Appliquer les styles en fonction du vote de l'utilisateur avec transition
+            applyVoteStyles(result.user_vote, upvoteBtn, downvoteBtn, scoreElement, voteContainer);
+
+            // Animation de succès
+            showVoteSuccessAnimation(clickedBtn);
             
             // Store in local variable
             userVotes[postId] = result.user_vote;
         } else {
+            // En cas d'erreur, restaurer l'état précédent
+            restorePreviousState(previousState, upvoteBtn, downvoteBtn, scoreElement, likeCount, dislikeCount, voteContainer);
             showError(result.message || 'Erreur lors du vote');
         }
     })
     .catch(error => {
         console.error('Erreur:', error);
+        // Restaurer l'état précédent en cas d'erreur réseau
+        restorePreviousState(previousState, upvoteBtn, downvoteBtn, scoreElement, likeCount, dislikeCount, voteContainer);
         showError('Erreur lors du vote');
+    })
+    .finally(() => {
+        // Réactiver les boutons
+        if (upvoteBtn) upvoteBtn.disabled = false;
+        if (downvoteBtn) downvoteBtn.disabled = false;
     });
+}
+
+// Fonction pour mettre à jour un compteur avec animation
+function updateCountWithAnimation(element, newValue) {
+    if (!element) return;
+
+    const oldValue = parseInt(element.textContent) || 0;
+    const diff = newValue - oldValue;
+
+    element.style.transition = 'all 0.3s ease';
+    
+    if (diff > 0) {
+        // Augmentation - animation vers le haut
+        element.style.transform = 'translateY(-10px)';
+        element.style.opacity = '0';
+        
+        setTimeout(() => {
+            element.textContent = newValue;
+            element.style.transform = 'translateY(10px)';
+            
+            setTimeout(() => {
+                element.style.transform = 'translateY(0)';
+                element.style.opacity = '1';
+            }, 50);
+        }, 150);
+    } else if (diff < 0) {
+        // Diminution - animation vers le bas
+        element.style.transform = 'translateY(10px)';
+        element.style.opacity = '0';
+        
+        setTimeout(() => {
+            element.textContent = newValue;
+            element.style.transform = 'translateY(-10px)';
+            
+            setTimeout(() => {
+                element.style.transform = 'translateY(0)';
+                element.style.opacity = '1';
+            }, 50);
+        }, 150);
+    } else {
+        // Pas de changement - juste mettre à jour
+        element.textContent = newValue;
+    }
+}
+
+// Fonction pour appliquer les styles en fonction du vote
+function applyVoteStyles(userVote, upvoteBtn, downvoteBtn, scoreElement, voteContainer) {
+    if (!upvoteBtn || !downvoteBtn) return;
+
+    // Transition fluide
+    const transition = 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)';
+    upvoteBtn.style.transition = transition;
+    downvoteBtn.style.transition = transition;
+    if (scoreElement) scoreElement.style.transition = transition;
+    if (voteContainer) voteContainer.style.transition = transition;
+
+    if (userVote === 'up') {
+        // État upvote - thème orange
+        upvoteBtn.style.color = '#FF4500';
+        upvoteBtn.style.backgroundColor = 'rgba(255, 69, 0, 0.15)';
+        downvoteBtn.style.color = '#ccc';
+        downvoteBtn.style.backgroundColor = 'transparent';
+        if (scoreElement) scoreElement.style.color = '#FF4500';
+        if (voteContainer) voteContainer.style.backgroundColor = 'rgba(255, 69, 0, 0.05)';
+    } else if (userVote === 'down') {
+        // État downvote - thème bleu
+        upvoteBtn.style.color = '#ccc';
+        upvoteBtn.style.backgroundColor = 'transparent';
+        downvoteBtn.style.color = '#7193FF';
+        downvoteBtn.style.backgroundColor = 'rgba(113, 147, 255, 0.15)';
+        if (scoreElement) scoreElement.style.color = '#7193FF';
+        if (voteContainer) voteContainer.style.backgroundColor = 'rgba(113, 147, 255, 0.05)';
+    } else {
+        // Pas de vote - état neutre
+        upvoteBtn.style.color = '#777';
+        upvoteBtn.style.backgroundColor = 'transparent';
+        downvoteBtn.style.color = '#777';
+        downvoteBtn.style.backgroundColor = 'transparent';
+        if (scoreElement) scoreElement.style.color = 'var(--marron)';
+        if (voteContainer) voteContainer.style.backgroundColor = 'transparent';
+    }
+}
+
+// Fonction pour restaurer l'état précédent
+function restorePreviousState(state, upvoteBtn, downvoteBtn, scoreElement, likeCount, dislikeCount, voteContainer) {
+    if (upvoteBtn) {
+        upvoteBtn.style.color = state.upvoteColor;
+        upvoteBtn.style.backgroundColor = state.upvoteBg;
+    }
+    if (downvoteBtn) {
+        downvoteBtn.style.color = state.downvoteColor;
+        downvoteBtn.style.backgroundColor = state.downvoteBg;
+    }
+    if (scoreElement) {
+        scoreElement.style.color = state.scoreColor;
+        scoreElement.textContent = state.scoreText;
+    }
+    if (likeCount) {
+        likeCount.textContent = state.likesText;
+    }
+    if (dislikeCount) {
+        dislikeCount.textContent = state.dislikesText;
+    }
+    if (voteContainer) {
+        voteContainer.style.backgroundColor = state.containerBg;
+    }
+}
+
+// Animation de succès visuelle
+function showVoteSuccessAnimation(button) {
+    if (!button) return;
+    
+    const particle = document.createElement('div');
+    particle.style.position = 'absolute';
+    particle.style.width = '20px';
+    particle.style.height = '20px';
+    particle.style.borderRadius = '50%';
+    particle.style.backgroundColor = window.getComputedStyle(button).color;
+    particle.style.opacity = '0.6';
+    particle.style.pointerEvents = 'none';
+    particle.style.zIndex = '1000';
+    
+    const rect = button.getBoundingClientRect();
+    particle.style.left = rect.left + rect.width / 2 + 'px';
+    particle.style.top = rect.top + rect.height / 2 + 'px';
+    
+    document.body.appendChild(particle);
+    
+    particle.animate([
+        { transform: 'translate(-50%, -50%) scale(1)', opacity: 0.6 },
+        { transform: 'translate(-50%, -100px) scale(0)', opacity: 0 }
+    ], {
+        duration: 600,
+        easing: 'ease-out'
+    }).onfinish = () => {
+        particle.remove();
+    };
+}
+
+function reportPost(postId) {
+    const reason = prompt('Raison: Spam, Toxic, Violence, Illegal, Offensive, Other');
+    if (!reason) return;
+
+    const body = new URLSearchParams({ reason: reason.trim(), details: '' });
+    if (reason.trim() === 'Other') {
+        const details = prompt('Details du signalement');
+        if (!details) return;
+        body.set('details', details.trim());
+    }
+
+    fetch(`/forum/post/${postId}/report`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8' },
+        body: body.toString()
+    })
+    .then(response => response.json())
+    .then(result => result.success ? showSuccess(result.message) : showError(result.message || 'Signalement impossible'))
+    .catch(() => showError('Erreur lors du signalement'));
+}
+
+function translatePost(postId) {
+    const card = document.querySelector(`[data-post-card="${postId}"]`);
+    if (!card) return;
+
+    const title = card.querySelector('[data-post-title]');
+    const content = card.querySelector('[data-post-content]');
+    if (!card.dataset.originalTitle && title && content) {
+        card.dataset.originalTitle = title.textContent;
+        card.dataset.originalContent = content.textContent;
+    }
+
+    if (card.dataset.translated === '1') {
+        title.textContent = card.dataset.originalTitle;
+        content.textContent = card.dataset.originalContent;
+        card.dataset.translated = '0';
+        return;
+    }
+
+    fetch(`/forum/post/${postId}/translate`)
+        .then(response => response.json())
+        .then(result => {
+            if (!result.success) {
+                showError(result.message || 'Traduction impossible');
+                return;
+            }
+            title.textContent = result.title;
+            content.textContent = result.content;
+            card.dataset.translated = '1';
+        })
+        .catch(() => showError('Erreur lors de la traduction'));
 }
 
 // Sauvegarder un post
@@ -111,7 +325,7 @@ function savePost(postId) {
     });
 }
 
-// Rejoindre une communauté
+// Rejoindre une communaut
 function joinCommunity(community) {
     const joinBtn = document.querySelector(`[data-join="${community}"]`);
 
@@ -143,7 +357,7 @@ function joinCommunity(community) {
     })
     .catch(error => {
         console.error('Erreur:', error);
-        showError('Erreur lors de l\'adhésion à la communauté');
+        showError('Erreur lors de l\'adhésion à la communaut');
     });
 }
 
@@ -154,7 +368,7 @@ function filterPosts(filter) {
 
 // Supprimer un post
 function deletePost(postId) {
-    showDeleteConfirm('Êtes-vous sûr de vouloir supprimer ce post ? Cette action est irréversible.').then((result) => {
+    showDeleteConfirm('Etes-vous sur de vouloir supprimer ce post ? Cette action est irreversible.').then((result) => {
         if (result.isConfirmed) {
             fetch(`/forum/post/${postId}/delete`, {
                 method: 'POST',
@@ -180,96 +394,11 @@ function deletePost(postId) {
     });
 }
 
-// Load comments via AJAX
-async function loadComments(postId) {
-    const commentsContainer = document.getElementById(`comments-list-${postId}`);
-    
-    // Check if already loaded
-    if (loadedComments[postId]) {
-        return;
-    }
-    
-    try {
-        const response = await fetch(`/forum/comments/${postId}`);
-        const data = await response.json();
-        
-        if (data.success) {
-            loadedComments[postId] = true;
-            renderComments(postId, data.comments);
-        } else {
-            // Show error in comments container
-            if (commentsContainer) {
-                commentsContainer.innerHTML = '<p style="color: red; font-style: italic; margin: 0;">Erreur: ' + (data.error || 'Impossible de charger les commentaires') + '</p>';
-            }
-            console.error('Error loading comments:', data);
-        }
-    } catch (error) {
-        // Show error in comments container
-        if (commentsContainer) {
-            commentsContainer.innerHTML = '<p style="color: red; font-style: italic; margin: 0;">Erreur de connexion: ' + error.message + '</p>';
-        }
-        console.error('Error loading comments:', error);
-    }
-}
-
-// Render comments in the DOM
-function renderComments(postId, comments) {
-    const commentsContainer = document.getElementById(`comments-list-${postId}`);
-    const commentsCountSpan = document.getElementById(`comments-count-${postId}`);
-    
-    if (!commentsContainer) return;
-    
-    // Update count
-    if (commentsCountSpan) {
-        commentsCountSpan.textContent = comments.length;
-    }
-    
-    if (comments.length === 0) {
-        commentsContainer.innerHTML = '<p style="color: #777; font-style: italic; margin: 0;">Aucun commentaire pour le moment.</p>';
-        return;
-    }
-    
-    let html = '';
-    comments.forEach(comment => {
-        html += `
-        <div style="background: white; border-radius: 8px; padding: 12px; margin-bottom: 10px; border-left: 3px solid var(--creme);">
-            <div style="display: flex; align-items: center; margin-bottom: 8px;">
-                <div style="width: 30px; height: 30px; background: var(--beige); border-radius: 50%; margin-right: 10px; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 0.8rem;">
-                    ${comment.author_avatar}
-                </div>
-                <div>
-                    <div style="font-weight: bold; color: var(--marron); font-size: 0.9rem;">
-                        ${comment.author}
-                    </div>
-                    <div style="font-size: 0.7rem; color: #777;">
-                        ${comment.time_ago}
-                    </div>
-                </div>
-            </div>
-            <div style="color: #333; line-height: 1.4; font-size: 0.9rem;">
-                ${comment.content}
-            </div>
-            <div style="display: flex; gap: 10px; margin-top: 8px; font-size: 0.8rem; color: #777;">
-                <button style="background: none; border: none; cursor: pointer;">
-                    <i class="fas fa-arrow-up"></i> ${comment.upvotes}
-                </button>
-                <button style="background: none; border: none; cursor: pointer;">
-                    <i class="fas fa-reply"></i> Répondre
-                </button>
-            </div>
-        </div>`;
-    });
-    
-    commentsContainer.innerHTML = html;
-}
-
 // Basculer l'affichage des commentaires
-async function toggleComments(postId) {
+function toggleComments(postId) {
     const commentsDiv = document.getElementById(`comments-${postId}`);
     if (commentsDiv.style.display === 'none' || commentsDiv.style.display === '') {
         commentsDiv.style.display = 'block';
-        // Load comments via AJAX if not already loaded
-        await loadComments(postId);
     } else {
         commentsDiv.style.display = 'none';
     }
@@ -312,7 +441,7 @@ function searchPosts() {
     });
 }
 
-// Appliquer les états au chargement
+// Appliquer les etats au chargement
 document.addEventListener('DOMContentLoaded', function() {
     // Handle SweetAlert flash messages
     {% for flash in app.flashes('sweetalert') %}
@@ -388,14 +517,14 @@ document.addEventListener('DOMContentLoaded', function() {
 
     // Appliquer les sauvegardes depuis la session
     {% for postId in savedPostIds %}
-    const saveBtn{{ postId }} = document.querySelector(`[data-save="${postId}"]`);
+    const saveBtn{{ postId }} = document.querySelector(`[data-save="{{ postId }}"]`);
     if (saveBtn{{ postId }}) {
         saveBtn{{ postId }}.innerHTML = '<i class="fas fa-bookmark"></i> Sauvegarde';
         saveBtn{{ postId }}.style.color = '#FF4500';
     }
     {% endfor %}
 
-    // Appliquer les communautés
+    // Appliquer les communaut
     userJoined.forEach(community => {
         const joinBtn = document.querySelector(`[data-join="${community}"]`);
         if (joinBtn) {
@@ -411,21 +540,60 @@ document.addEventListener('DOMContentLoaded', function() {
 {% endblock %}
 
 {% block body %}
-<div class="page-container" style="max-width: 1200px;">
+<style>
+    body {
+        padding-top: 0 !important;
+        background: #faf7f2 !important;
+    }
+
+    body::before,
+    .main-navbar {
+        display: none !important;
+    }
+
+    body > .page-container {
+        max-width: none !important;
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+
+    .forum-page-container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 30px 20px 90px;
+    }
+
+    .glass-section-card {
+        background: #ffffff !important;
+        border: 1px solid #e5e7eb !important;
+        border-radius: 18px !important;
+        box-shadow: 0 3px 13px rgba(15, 23, 42, 0.12) !important;
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+    }
+
+    @media (max-width: 860px) {
+        .forum-page-container {
+            padding: 24px 16px 70px;
+        }
+    }
+</style>
+<div class="museum-content-panel museum-scroll-area">
+<div class="forum-page-container">
 
     <!-- Banniere du forum -->
     <div class="glass-section-card" style="margin-bottom: 20px;">
         <div style="display: flex; justify-content: space-between; align-items: center;">
             <div>
                 <h1 style="color: var(--marron); margin: 0; font-size: 2.5rem;">Art.tn Forum</h1>
-                <p style="color: #666; margin: 5px 0 0 0;">Communauté des artistes tunisiens</p>
+                <p style="color: #666; margin: 5px 0 0 0;">Communaute des artistes tunisiens</p>
             </div>
             <div style="display: flex; gap: 10px;">
                 <a href="{{ path('app_forum_saved') }}" class="btn-view-more" style="background: var(--marron); border-color: var(--marron);">
                     <i class="fas fa-bookmark"></i> Voir sauvegardes
                 </a>
                 <a href="{{ path('app_forum_new') }}" class="btn-view-more" style="background: var(--creme); border-color: var(--creme);">
-                    <i class="fas fa-plus"></i> Créer un post
+                    <i class="fas fa-plus"></i> Creer un post
                 </a>
             </div>
         </div>
@@ -454,7 +622,7 @@ document.addEventListener('DOMContentLoaded', function() {
                                color: {{ current_filter == 'recent' ? 'white' : 'var(--marron)' }};
                                border: 1px solid {{ current_filter == 'recent' ? 'var(--marron)' : '#ddd' }};
                                padding: 8px 16px; border-radius: 20px; cursor: pointer; transition: 0.3s;">
-                    <i class="fas fa-clock"></i> Récent
+                    <i class="fas fa-clock"></i> Recent
                 </button>
                 <button onclick="filterPosts('suivi')"
                         style="background: {{ current_filter == 'suivi' ? 'var(--marron)' : 'transparent' }};
@@ -467,7 +635,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
             <!-- Liste des posts -->
             {% for post in posts %}
-            <div class="post-card" style="background: white; border-radius: 10px; margin-bottom: 15px; padding: 20px; position: relative;">
+            <div class="post-card" data-post-card="{{ post.id }}" style="background: white; border-radius: 10px; margin-bottom: 15px; padding: 20px; position: relative;">
                 
                 <!-- Score vertical (comme Reddit) -->
                 <div style="position: absolute; left: 15px; top: 20px; display: flex; flex-direction: column; align-items: center; width: 50px; padding: 10px 5px; border-radius: 8px; transition: background-color 0.2s;" data-vote-container="{{ post.id }}">
@@ -489,10 +657,10 @@ document.addEventListener('DOMContentLoaded', function() {
                     </button>
                 </div>
 
-                <!-- Contenu du post (décallé à cause du score) -->
+                <!-- Contenu du post (decale a cause du score) -->
                 <div style="margin-left: 50px;">
                     
-                    <!-- En-tête du post -->
+                    <!-- En-tete du post -->
                     <div style="display: flex; align-items: center; margin-bottom: 15px;">
                         <div style="width: 35px; height: 35px; background: var(--creme); border-radius: 50%;
                                     margin-right: 10px; display: flex; align-items: center; justify-content: center;
@@ -504,7 +672,7 @@ document.addEventListener('DOMContentLoaded', function() {
                                 {{ post.author }}
                             </div>
                             <div style="font-size: 0.8rem; color: #777;">
-                                Posté dans
+                                Poste dans
                                 <span style="color: {{ post.community_color }}; font-weight: bold;">
                                     {{ post.community }}
                                 </span>
@@ -514,7 +682,7 @@ document.addEventListener('DOMContentLoaded', function() {
                     </div>
 
                     <!-- Titre et contenu -->
-                    <h3 style="margin: 0 0 10px 0; color: #333; font-size: 1.3rem;">
+                    <h3 data-post-title style="margin: 0 0 10px 0; color: #333; font-size: 1.3rem;">
                         <a href="{{ path('app_forum_post', {'id': post.id}) }}" 
                            style="text-decoration: none; color: inherit;">
                             {{ post.title }}
@@ -528,20 +696,31 @@ document.addEventListener('DOMContentLoaded', function() {
                     </div>
                     {% endif %}
                     
-                    <p style="color: #555; line-height: 1.6; margin-bottom: 20px;">
+                    <p data-post-content style="color: #555; line-height: 1.6; margin-bottom: 20px;">
                         {{ post.content }}
                     </p>
 
                     <!-- Actions horizontales -->
-                    <div style="display: flex; gap: 20px; color: #777; font-size: 0.9rem;">
+                    <div style="display: flex; gap: 14px; color: #777; font-size: 0.9rem; flex-wrap: wrap;">
+                        <span><i class="fas fa-eye"></i> {{ post.views|default(0) }}</span>
+                        <span><i class="fas fa-thumbs-up"></i> <span data-likes="{{ post.id }}">{{ post.upvotes }}</span></span>
+                        <span><i class="fas fa-thumbs-down"></i> <span data-dislikes="{{ post.id }}">{{ post.downvotes }}</span></span>
                         <button onclick="toggleComments({{ post.id }})"
                                 style="background: none; border: none; cursor: pointer; display: flex; align-items: center; gap: 5px;">
-                            <i class="fas fa-comment"></i> <span id="comments-count-{{ post.id }}">{{ post.comments }}</span> commentaires
+                            <i class="fas fa-comment"></i> {{ post.comments }} commentaires
                         </button>
                         <button onclick="savePost({{ post.id }})"
                                 data-save="{{ post.id }}"
                                 style="background: none; border: none; cursor: pointer; display: flex; align-items: center; gap: 5px;">
                             <i class="far fa-bookmark"></i> Sauvegarder
+                        </button>
+                        <button onclick="reportPost({{ post.id }})"
+                                style="background: none; border: none; cursor: pointer; display: flex; align-items: center; gap: 5px;">
+                            <i class="fas fa-flag"></i> Signaler
+                        </button>
+                        <button onclick="translatePost({{ post.id }})"
+                                style="background: none; border: none; cursor: pointer; display: flex; align-items: center; gap: 5px;">
+                            <i class="fas fa-language"></i> Traduire
                         </button>
                         {% if app.user and post.author_id == app.user.id %}
                         <a href="{{ path('app_forum_post_edit', {'id': post.id}) }}"
@@ -555,16 +734,46 @@ document.addEventListener('DOMContentLoaded', function() {
                         {% endif %}
                     </div>
 
-                    <!-- Section commentaires (masquée par défaut) -->
+                    <!-- Section commentaires (masquee par defaut) -->
                     <div id="comments-{{ post.id }}" style="display: none; margin-top: 20px; padding: 15px; background: #f9f9f9; border-radius: 8px;">
                         <h4 style="margin: 0 0 15px 0; color: var(--marron); font-size: 1rem;">
-                            Commentaires (<span id="comments-count-{{ post.id }}">{{ post.comments }}</span>)
+                            Commentaires ({{ post.comments }})
                         </h4>
 
-                        <!-- Comments container - loaded via AJAX -->
-                        <div id="comments-list-{{ post.id }}">
-                            <p style="color: #777; font-style: italic; margin: 0;">Chargement des commentaires...</p>
-                        </div>
+                        {% if post.comments_list is defined and post.comments_list %}
+                            {% for comment in post.comments_list %}
+                            <div style="background: white; border-radius: 8px; padding: 12px; margin-bottom: 10px; border-left: 3px solid var(--creme);">
+                                <div style="display: flex; align-items: center; margin-bottom: 8px;">
+                                    <div style="width: 30px; height: 30px; background: var(--beige); border-radius: 50%; margin-right: 10px; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 0.8rem;">
+                                        {{ comment.author_avatar }}
+                                    </div>
+                                    <div>
+                                        <div style="font-weight: bold; color: var(--marron); font-size: 0.9rem;">
+                                            {{ comment.author }}
+                                        </div>
+                                        <div style="font-size: 0.7rem; color: #777;">
+                                            {{ comment.time_ago }}
+                                        </div>
+                                    </div>
+                                </div>
+                                <div style="color: #333; line-height: 1.4; font-size: 0.9rem;">
+                                    {{ comment.content }}
+                                </div>
+                                <div style="display: flex; gap: 10px; margin-top: 8px; font-size: 0.8rem; color: #777;">
+                                    <button style="background: none; border: none; cursor: pointer;">
+                                        <i class="fas fa-arrow-up"></i> {{ comment.upvotes }}
+                                    </button>
+                                    <button style="background: none; border: none; cursor: pointer;">
+                                        <i class="fas fa-reply"></i> Repondre
+                                    </button>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        {% else %}
+                            <p style="color: #777; font-style: italic; margin: 0;">
+                                Aucun commentaire pour le moment.
+                            </p>
+                        {% endif %}
 
                         <!-- Formulaire d'ajout de commentaire -->
                         <div style="margin-top: 15px; padding: 15px; background: white; border-radius: 8px;">
@@ -592,12 +801,12 @@ document.addEventListener('DOMContentLoaded', function() {
         <!-- COLONNE DROITE : Sidebar (30%) -->
         <div style="flex: 3;">
             
-            <!-- A propos de la communauté -->
+            <!-- A propos de la communaute -->
             <div class="glass-section-card" style="margin-bottom: 20px;">
                 <h3 style="color: var(--marron); margin-top: 0;"><i class="fas fa-info-circle"></i> A propos</h3>
                 <p style="color: #666; font-size: 0.9rem;">
-                    Communauté officielle des artistes tunisiens. Partagez vos créations, posez vos questions, 
-                    discutez des expositions et événements artistiques.
+                    Communaute officielle des artistes tunisiens. Partagez vos creations, posez vos questions, 
+                    discutez des expositions et evenements artistiques.
                 </p>
                 <div style="margin-top: 20px;">
                     <div style="display: flex; justify-content: space-between; margin-bottom: 10px;">
@@ -616,13 +825,13 @@ document.addEventListener('DOMContentLoaded', function() {
                 <button onclick="joinCommunity('Art.tn Forum')" 
                         style="width: 100%; padding: 10px; margin-top: 20px; background: var(--marron); color: white; 
                                border: none; border-radius: 20px; font-weight: bold; cursor: pointer;">
-                    <i class="fas fa-plus"></i> Rejoindre la communauté
+                    <i class="fas fa-plus"></i> Rejoindre la communaute
                 </button>
             </div>
 
-            <!-- Toutes les communautés -->
+            <!-- Toutes les communaut -->
             <div class="glass-section-card">
-                <h3 style="color: var(--marron); margin-top: 0;">Toutes les communautés</h3>
+                <h3 style="color: var(--marron); margin-top: 0;">Toutes les communautes</h3>
                 <div style="margin-top: 15px; max-height: 400px; overflow-y: auto;">
                     {% for community in popularCommunities %}
                     <div style="display: flex; align-items: center; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid #eee;">
@@ -647,25 +856,26 @@ document.addEventListener('DOMContentLoaded', function() {
                 </div>
                 {% if popularCommunities|length == 0 %}
                 <div style="text-align: center; color: #777; font-style: italic; padding: 20px;">
-                    Aucune communauté disponible pour le moment.
+                    Aucune communaute disponible pour le moment.
                 </div>
                 {% endif %}
             </div>
 
-            <!-- Règles du forum -->
+            <!-- Regles du forum -->
             <div class="glass-section-card" style="margin-top: 20px;">
-                <h3 style="color: var(--marron); margin-top: 0;"><i class="fas fa-gavel"></i> Règles</h3>
+                <h3 style="color: var(--marron); margin-top: 0;"><i class="fas fa-gavel"></i> Regles</h3>
                 <ol style="color: #666; font-size: 0.9rem; padding-left: 20px;">
                     <li>Soyez respectueux</li>
-                    <li>Pas de spam ou publicité</li>
-                    <li>Créez les artistes</li>
+                    <li>Pas de spam ou publicite</li>
+                    <li>Creditez les artistes</li>
                     <li>Pas de contenu NSFW</li>
-                    <li>Discussions en français ou arabe</li>
+                    <li>Discussions en francais ou arabe</li>
                 </ol>
             </div>
 
         </div>
     </div>
 
+</div>
 </div>
 {% endblock %}

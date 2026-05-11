@@ -1,120 +1,599 @@
-{% set base_template = app.request.query.get('from') == 'dashboard' ? 'base.html.twig' : 'base_evenement.html.twig' %}
-{% extends base_template %}
-
-{% block nav %}
-<nav class="main-navbar">
-    <a href="/" class="nav-logo">Art<span>.tn</span></a>
-    <ul class="nav-links">
-        <li><a href="{{ path('app_home') }}">Accueil</a></li>
-        <li><a href="{{ path('produits_front') }}">Produits</a></li>
-        <li><a href="{{ path('app_evenement_front') }}">ÉVÉNEMENTS</a></li>
-        <li><a href="{{ path('app_forum') }}">Forum</a></li>
-        <li><a href="#">Offre d'emploi</a></li>
-        {% if app.user %}
-            <li><a href="{{ path('app_produit_cart') }}"><i class="fas fa-shopping-cart"></i> Panier</a></li>
-        {% endif %}
-
-        {% if app.user %}
-            <li><span class="nav-link">Bienvenue, {{ app.user.prenom }}</span></li>
-            <li><a href="{{ path('app_profile') }}" title="Modifier le profil"><i class="fas fa-user-edit" style="font-size: 1.2rem;"></i></a></li>
-            <li><a href="{{ path('app_logout') }}" title="Déconnexion"><i class="fas fa-sign-out-alt" style="font-size: 1.2rem;"></i></a></li>
-        {% else %}
-            <li class="user-dropdown">
-                <i class="fas fa-user user-icon"></i>
-                <ul class="dropdown-menu">
-                    <li><a href="{{ path('app_login') }}">Connexion</a></li>
-                    <li><a href="{{ path('app_register') }}">Inscription</a></li>
-                </ul>
-            </li>
-        {% endif %}
-    </ul>
-</nav>
-{% endblock %}
-
-{% block title %}Modifier le post - r/Art.tn{% endblock %}
-
-{% block stylesheets %}
-{{ parent() }}
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Modifier le post - Forum</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css">
+    
 <style>
-    .form-error {
-        color: #dc3545;
-        font-size: 0.875rem;
-        margin-top: 5px;
+    /* Reset complet */
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+
+    body {
+        font-family: 'Poppins', sans-serif;
+        background: #f5f5f5;
+        margin: 0;
+        padding: 0;
+    }
+
+    /* Topbar sombre - MUSEUM DIGITAL */
+    .museum-topbar {
+        height: 60px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 40px;
+        background: #1e293b;
+        color: #ffffff;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+    }
+
+    .museum-brand {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        color: #ffffff;
+        font-size: 1.1rem;
+        font-weight: 700;
+        text-decoration: none;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+    }
+
+    .museum-brand i {
+        font-size: 1.3rem;
+    }
+
+    .museum-search {
+        flex: 1;
+        max-width: 450px;
+        margin: 0 40px;
+    }
+
+    .museum-search input {
+        width: 100%;
+        height: 38px;
+        padding: 0 18px;
+        background: #ffffff;
+        border: none;
+        border-radius: 6px;
+        font-size: 0.9rem;
+        outline: none;
+    }
+
+    .museum-search input::placeholder {
+        color: #94a3b8;
+    }
+
+    .museum-topbar-actions {
+        display: flex;
+        align-items: center;
+        gap: 20px;
+        color: #ffffff;
+        font-size: 1.1rem;
+    }
+
+    .museum-topbar-actions i {
+        cursor: pointer;
+        transition: color 0.2s;
+    }
+
+    .museum-topbar-actions i:hover {
+        color: #fbbf24;
+    }
+
+    .museum-user-avatar {
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        background: #fbbf24;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: transform 0.2s;
+    }
+
+    .museum-user-avatar:hover {
+        transform: scale(1.1);
+    }
+
+    /* Navigation tabs */
+    .museum-nav {
+        min-height: 56px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 40px;
+        background: #ffffff;
+        border-bottom: 1px solid #e2e8f0;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+    }
+
+    .museum-nav-links {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .museum-nav-link {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 10px 18px;
+        color: #64748b;
+        text-decoration: none;
+        font-weight: 600;
+        font-size: 0.85rem;
+        border-radius: 8px;
+        transition: all 0.2s;
+    }
+
+    .museum-nav-link i {
+        font-size: 0.95rem;
+    }
+
+    .museum-nav-link:hover {
+        background: #f1f5f9;
+        color: #334155;
+    }
+
+    .museum-nav-link.active {
+        background: #fbbf24;
+        color: #1e293b;
+        box-shadow: 0 2px 8px rgba(251, 191, 36, 0.3);
+    }
+
+    .museum-nav-tools {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+    }
+
+    .museum-language {
+        padding: 8px 14px;
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 6px;
+        font-size: 0.85rem;
+        cursor: pointer;
+        color: #64748b;
+        font-weight: 600;
+    }
+
+    .museum-logout {
+        color: #ef4444 !important;
+        font-weight: 700;
+    }
+
+    .museum-logout i {
+        font-size: 1rem;
+    }
+
+    /* Breadcrumb */
+    .museum-breadcrumb {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 20px 40px;
+        background: #fafafa;
+        color: #f59e0b;
+        font-size: 0.9rem;
+        font-weight: 600;
+    }
+
+    .museum-breadcrumb a {
+        color: #f59e0b;
+        text-decoration: none;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        transition: color 0.2s;
+    }
+
+    .museum-breadcrumb a:hover {
+        color: #d97706;
+        text-decoration: underline;
+    }
+
+    .museum-breadcrumb-separator {
+        color: #94a3b8;
+        font-weight: 400;
+    }
+
+    /* Bouton retour */
+    .museum-back-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 10px 20px;
+        background: #ffffff;
+        color: #64748b;
+        border: 1px solid #e2e8f0;
+        border-radius: 8px;
+        text-decoration: none;
+        font-weight: 600;
+        font-size: 0.9rem;
+        transition: all 0.2s;
+        cursor: pointer;
+    }
+
+    .museum-back-btn:hover {
+        background: #f8fafc;
+        color: #334155;
+        border-color: #cbd5e1;
+    }
+
+    /* Container principal */
+    .museum-edit-container {
+        max-width: 900px;
+        margin: 30px auto;
+        padding: 0 20px 60px;
+    }
+
+    /* Card du formulaire */
+    .museum-form-card {
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        padding: 40px;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    }
+
+    .museum-form-title {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin: 0 0 32px 0;
+        color: #1e293b;
+        font-size: 1.75rem;
+        font-weight: 700;
+    }
+
+    .museum-form-title i {
+        color: #f59e0b;
+    }
+
+    /* Groupes de formulaire */
+    .museum-form-group {
+        margin-bottom: 24px;
+    }
+
+    .museum-form-label {
+        display: block;
+        margin-bottom: 8px;
+        color: #334155;
+        font-weight: 600;
+        font-size: 0.95rem;
+    }
+
+    .museum-form-input,
+    .museum-form-select,
+    .museum-form-textarea {
+        width: 100%;
+        padding: 12px 16px;
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 8px;
+        font-family: 'Poppins', sans-serif;
+        font-size: 0.95rem;
+        color: #1e293b;
+        transition: all 0.2s;
+        outline: none;
+    }
+
+    .museum-form-input:focus,
+    .museum-form-select:focus,
+    .museum-form-textarea:focus {
+        background: #ffffff;
+        border-color: #fbbf24;
+        box-shadow: 0 0 0 3px rgba(251, 191, 36, 0.1);
+    }
+
+    .museum-form-textarea {
+        min-height: 200px;
+        resize: vertical;
+    }
+
+    .museum-form-input::placeholder,
+    .museum-form-textarea::placeholder {
+        color: #94a3b8;
+    }
+
+    /* Erreurs */
+    .museum-form-error {
+        color: #ef4444;
+        font-size: 0.85rem;
+        margin-top: 6px;
         display: block;
     }
-    .form-control.is-invalid {
-        border-color: #dc3545 !important;
+
+    .museum-form-input.is-invalid,
+    .museum-form-select.is-invalid,
+    .museum-form-textarea.is-invalid {
+        border-color: #ef4444 !important;
+        background: #fef2f2;
     }
-    ul.form-error {
+
+    ul.museum-form-error {
         list-style: none;
-        padding-left: 0;
-        margin: 5px 0 0 0;
+        padding: 0;
+        margin: 6px 0 0 0;
     }
-    ul.form-error li {
-        color: #dc3545;
-        font-size: 0.875rem;
+
+    ul.museum-form-error li {
+        color: #ef4444;
+        font-size: 0.85rem;
+    }
+
+    /* Boutons d'action */
+    .museum-form-actions {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-top: 32px;
+        padding-top: 24px;
+        border-top: 1px solid #e2e8f0;
+    }
+
+    .museum-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 12px 28px;
+        border: none;
+        border-radius: 8px;
+        font-family: 'Poppins', sans-serif;
+        font-size: 0.95rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.2s;
+        text-decoration: none;
+    }
+
+    .museum-btn-primary {
+        background: #3b82f6;
+        color: #ffffff;
+        box-shadow: 0 2px 8px rgba(59, 130, 246, 0.3);
+    }
+
+    .museum-btn-primary:hover {
+        background: #2563eb;
+        transform: translateY(-1px);
+        box-shadow: 0 4px 12px rgba(59, 130, 246, 0.4);
+    }
+
+    .museum-btn-secondary {
+        background: #f1f5f9;
+        color: #475569;
+        border: 1px solid #e2e8f0;
+    }
+
+    .museum-btn-secondary:hover {
+        background: #e2e8f0;
+        color: #334155;
+    }
+
+    .museum-btn-danger {
+        background: #ef4444;
+        color: #ffffff;
+        box-shadow: 0 2px 8px rgba(239, 68, 68, 0.3);
+    }
+
+    .museum-btn-danger:hover {
+        background: #dc2626;
+        transform: translateY(-1px);
+        box-shadow: 0 4px 12px rgba(239, 68, 68, 0.4);
+    }
+
+    .museum-btn-group {
+        display: flex;
+        gap: 12px;
+    }
+
+    /* Image preview */
+    .current-image-preview {
+        margin-top: 12px;
+    }
+
+    .current-image-preview img {
+        max-width: 250px;
+        border-radius: 8px;
+        border: 1px solid #e2e8f0;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+        .museum-topbar,
+        .museum-nav {
+            padding: 0 20px;
+        }
+
+        .museum-search {
+            display: none;
+        }
+
+        .museum-nav-links {
+            flex-wrap: wrap;
+        }
+
+        .museum-breadcrumb {
+            padding: 15px 20px;
+        }
+
+        .museum-edit-container {
+            padding: 20px 16px;
+        }
+
+        .museum-form-card {
+            padding: 24px 20px;
+        }
+
+        .museum-form-actions {
+            flex-direction: column-reverse;
+            gap: 12px;
+        }
+
+        .museum-btn-group {
+            width: 100%;
+            flex-direction: column;
+        }
+
+        .museum-btn {
+            width: 100%;
+            justify-content: center;
+        }
     }
 </style>
-{% endblock %}
+</head>
+<body>
+<!-- Topbar -->
+<header class="museum-topbar">
+    <a href="{{ path('app_home') }}" class="museum-brand">
+        <i class="fas fa-landmark"></i>
+        MUSEUM DIGITAL
+    </a>
+    <div class="museum-search">
+        <input type="search" placeholder="🔍 Rechercher...">
+    </div>
+    <div class="museum-topbar-actions">
+        <i class="fas fa-shopping-cart"></i>
+        <i class="fas fa-clipboard"></i>
+        <div class="museum-user-avatar">
+            <i class="fas fa-user"></i>
+        </div>
+    </div>
+</header>
 
-{% block body %}
-<div class="page-container" style="max-width: 800px;">
+<!-- Navigation -->
+<nav class="museum-nav">
+    <div class="museum-nav-links">
+        <a href="{{ path('app_home') }}" class="museum-nav-link">
+            <i class="fas fa-home"></i> Accueil
+        </a>
+        <a href="{{ path('produits_front') }}" class="museum-nav-link">
+            <i class="fas fa-store"></i> Boutique
+        </a>
+        <a href="{{ path('app_forum') }}" class="museum-nav-link active">
+            <i class="fas fa-comments"></i> Forum
+        </a>
+        <a href="{{ path('app_offer_job_index') }}" class="museum-nav-link">
+            <i class="fas fa-briefcase"></i> Offres d'Emploi
+        </a>
+        <a href="{{ path('app_evenement_front') }}" class="museum-nav-link">
+            <i class="fas fa-calendar-alt"></i> Événements
+        </a>
+        {% if app.user %}
+        <a href="{{ path('app_user_candidatures') }}" class="museum-nav-link">
+            <i class="fas fa-folder"></i> Mes Candidatures
+        </a>
+        {% endif %}
+    </div>
+    <div class="museum-nav-tools">
+        <select class="museum-language">
+            <option>FR Français</option>
+        </select>
+        {% if app.user %}
+        <a href="{{ path('app_logout') }}" class="museum-nav-link museum-logout">
+            <i class="fas fa-sign-out-alt"></i> Déconnexion
+        </a>
+        {% endif %}
+    </div>
+</nav>
 
-    <!-- Retour au post -->
-    <div style="margin-bottom: 20px;">
-        <a href="{{ path('app_forum_post', {'id': post.id}) }}" style="color: var(--marron); text-decoration: none; display: flex; align-items: center; gap: 5px;">
-            ← Retour au post
+<!-- Breadcrumb -->
+<div class="museum-breadcrumb">
+    <a href="{{ path('app_forum') }}">
+        <i class="fas fa-home"></i> Forum
+    </a>
+    <span class="museum-breadcrumb-separator">›</span>
+    <span>Post</span>
+</div>
+
+<!-- Container principal -->
+<div class="museum-edit-container">
+    <!-- Bouton retour -->
+    <div style="margin-bottom: 24px; display: flex; justify-content: space-between; align-items: center;">
+        <a href="{{ path('app_forum_post', {'id': post.id}) }}" class="museum-back-btn">
+            <i class="fas fa-arrow-left"></i> Retour au forum
         </a>
     </div>
 
-    <!-- Formulaire de modification -->
-    <div style="background: white; border-radius: 10px; padding: 25px;">
-        <h1 style="color: var(--marron); margin-top: 0; margin-bottom: 20px; font-size: 1.5rem;">
-            ✏️ Modifier le post
+    <!-- Formulaire -->
+    <div class="museum-form-card">
+        <h1 class="museum-form-title">
+            <i class="fas fa-edit"></i>
+            Modifier le post
         </h1>
 
         {{ form_start(form) }}
             
-            <!-- Communauté -->
-            <div style="margin-bottom: 20px;">
-                {{ form_label(form.community) }}
-                {{ form_widget(form.community, {
-                    'attr': {'style': 'width: 100%; padding: 12px; border-radius: 8px; border: 1px solid #ddd; font-family: "Poppins"; font-size: 1rem;'}
+            <!-- Catégorie -->
+            <div class="museum-form-group">
+                <label class="museum-form-label">Catégorie</label>
+                {{ form_widget(form.postCommunity, {
+                    'attr': {'class': 'museum-form-select'}
                 }) }}
-                {{ form_errors(form.community) }}
+                {{ form_errors(form.postCommunity) }}
             </div>
 
-            <!-- Titre -->
-            <div style="margin-bottom: 20px;">
-                {{ form_label(form.postTitle) }}
+            <!-- Titre du post -->
+            <div class="museum-form-group">
+                <label class="museum-form-label">Titre du post</label>
                 {{ form_widget(form.postTitle, {
-                    'attr': {'style': 'width: 100%; padding: 12px; border-radius: 8px; border: 1px solid #ddd; font-family: "Poppins"; font-size: 1rem;'}
+                    'attr': {
+                        'class': 'museum-form-input',
+                        'placeholder': 'Donnez un titre accrocheur à votre post...'
+                    }
                 }) }}
                 {{ form_errors(form.postTitle) }}
             </div>
 
             <!-- Contenu -->
-            <div style="margin-bottom: 20px;">
-                {{ form_label(form.postContent) }}
+            <div class="museum-form-group">
+                <label class="museum-form-label">Contenu</label>
                 {{ form_widget(form.postContent, {
-                    'attr': {'style': 'width: 100%; padding: 15px; border-radius: 8px; border: 1px solid #ddd; font-family: "Poppins"; resize: vertical; font-size: 1rem;'}
+                    'attr': {
+                        'class': 'museum-form-textarea',
+                        'placeholder': 'Partagez vos pensées, questions ou créations...'
+                    }
                 }) }}
                 {{ form_errors(form.postContent) }}
             </div>
 
-            <!-- Boutons -->
-            <div style="display: flex; gap: 15px; justify-content: space-between; align-items: center;">
-                <button type="button" onclick="deletePost()"
-                        style="padding: 10px 20px; background: #dc3545; color: white; border: none; border-radius: 20px; font-weight: bold; cursor: pointer;">
-                    🗑️ Supprimer le post
+            <!-- Image -->
+            <div class="museum-form-group">
+                <label class="museum-form-label">Image (optionnel)</label>
+                {{ form_widget(form.image, {
+                    'attr': {'class': 'museum-form-input'}
+                }) }}
+                {{ form_errors(form.image) }}
+                {% if post.postImageUrl %}
+                <div class="current-image-preview">
+                    <img src="{{ post.postImageUrl }}" alt="Image actuelle">
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- Actions -->
+            <div class="museum-form-actions">
+                <button type="button" onclick="deletePost()" class="museum-btn museum-btn-danger">
+                    <i class="fas fa-trash"></i>
+                    Supprimer le post
                 </button>
-                <div style="display: flex; gap: 15px;">
-                    <a href="{{ path('app_forum_post', {'id': post.id}) }}"
-                       style="padding: 10px 25px; background: #f5f5f5; color: #666; border-radius: 20px; text-decoration: none; font-weight: bold;">
+                <div class="museum-btn-group">
+                    <a href="{{ path('app_forum_post', {'id': post.id}) }}" class="museum-btn museum-btn-secondary">
                         Annuler
                     </a>
-                    <button type="submit"
-                            style="padding: 10px 25px; background: var(--marron); color: white; border: none; border-radius: 20px; font-weight: bold; cursor: pointer;">
+                    <button type="submit" class="museum-btn museum-btn-primary">
+                        <i class="fas fa-check"></i>
                         Modifier le post
                     </button>
                 </div>
@@ -152,4 +631,41 @@ function deletePost() {
     });
 }
 </script>
-{% endblock %}
+
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.all.min.js"></script>
+<script>
+    function showSuccess(message, title = 'Succès') {
+        return Swal.fire({
+            icon: 'success',
+            title: title,
+            text: message,
+            confirmButtonColor: '#2ecc71',
+            confirmButtonText: 'OK'
+        });
+    }
+
+    function showError(message, title = 'Erreur') {
+        return Swal.fire({
+            icon: 'error',
+            title: title,
+            text: message,
+            confirmButtonColor: '#e74c3c',
+            confirmButtonText: 'OK'
+        });
+    }
+
+    function showDeleteConfirm(message, title = 'Confirmation de suppression') {
+        return Swal.fire({
+            icon: 'warning',
+            title: title,
+            text: message,
+            showCancelButton: true,
+            confirmButtonColor: '#e74c3c',
+            cancelButtonColor: '#6c757d',
+            confirmButtonText: 'Oui, supprimer',
+            cancelButtonText: 'Annuler'
+        });
+    }
+</script>
+</body>
+</html>

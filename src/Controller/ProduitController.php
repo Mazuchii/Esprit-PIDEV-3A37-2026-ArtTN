@@ -9,20 +9,23 @@ use App\Form\ProduitType;
 use App\Repository\CommandeConfirmeRepository;
 use App\Repository\CommandeRepository;
 use App\Repository\ProduitRepository;
+use App\Service\EmailService;
 use App\Service\SalesPredictionService;
+use App\Service\StripeService;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Tools\Pagination\Paginator;
+use Endroid\QrCode\Builder\Builder;
+use Endroid\QrCode\Encoding\Encoding;
+use Endroid\QrCode\ErrorCorrectionLevel\ErrorCorrectionLevelHigh;
+use Endroid\QrCode\RoundBlockSizeMode\RoundBlockSizeModeMargin;
+use Endroid\QrCode\Writer\SvgWriter;
+use Psr\Log\LoggerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
-use Symfony\Component\HttpFoundation\File\Exception\FileException;
-use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Annotation\Route;
-use Symfony\Component\String\Slugger\SluggerInterface;
-use Symfony\Component\Mime\Email;
-use Symfony\Component\Mailer\MailerInterface;
-use App\Service\PaymentService;
+use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 
 #[Route('/produit')]
 class ProduitController extends AbstractController
@@ -42,7 +45,11 @@ class ProduitController extends AbstractController
         $limit = 3; // Number of products per page
         $offset = ($page - 1) * $limit;
         $q = $request->query->get('q', '');
-        $sort = $request->query->get('sort', 'price_desc'); // Default sort by price descending
+        $category = strtolower(trim((string) $request->query->get('category', '')));
+        $allowedCategories = ['coffrets', 'livres', 'decorations', 'accessoires', 'numerique'];
+        if (!in_array($category, $allowedCategories, true)) {
+            $category = '';
+        }
 
         $queryBuilder = $produitRepository->createQueryBuilder('p');
         if (!empty($q)) {
@@ -50,14 +57,12 @@ class ProduitController extends AbstractController
                          ->setParameter('q', '%' . $q . '%');
         }
 
-        // Apply sorting
-        if ($sort === 'price_asc') {
-            $queryBuilder->orderBy('p.prix', 'ASC');
-        } elseif ($sort === 'price_desc') {
-            $queryBuilder->orderBy('p.prix', 'DESC');
-        } else {
-            $queryBuilder->orderBy('p.prix', 'DESC'); // Default to descending
+        if ($category !== '') {
+            $queryBuilder->andWhere('LOWER(p.category) = :category')
+                         ->setParameter('category', $category);
         }
+
+        $queryBuilder->orderBy('p.id', 'DESC');
 
         $produits = $queryBuilder->setMaxResults($limit)
                                  ->setFirstResult($offset)
@@ -69,18 +74,22 @@ class ProduitController extends AbstractController
             $totalQueryBuilder->andWhere('p.nom LIKE :q OR p.description LIKE :q')
                               ->setParameter('q', '%' . $q . '%');
         }
+        if ($category !== '') {
+            $totalQueryBuilder->andWhere('LOWER(p.category) = :category')
+                              ->setParameter('category', $category);
+        }
         $totalProduits = $totalQueryBuilder->select('COUNT(p.id)')
                                            ->getQuery()
                                            ->getSingleScalarResult();
 
-        $totalPages = (int) ceil((float) ((float) $totalProduits + 0) / $limit);
+        $totalPages = ceil($totalProduits / $limit);
 
         return $this->render('produit/front.html.twig', [
             'produits' => $produits,
             'currentPage' => $page,
             'totalPages' => $totalPages,
             'searchQuery' => $q,
-            'sort' => $sort,
+            'category' => $category,
         ]);
     }
 
@@ -99,7 +108,7 @@ class ProduitController extends AbstractController
             ->getQuery()
             ->getResult();
 
-        $suggestions = array_map(fn($p) => $p->getNom() ?? '', $produits);
+        $suggestions = array_map(fn($p) => $p->getNom(), $produits);
 
         return new JsonResponse($suggestions);
     }
@@ -116,7 +125,7 @@ class ProduitController extends AbstractController
         
         return $this->render('produit/_form_modal.html.twig', [
             'produit' => $produit,
-            'form' => $form,
+            'form' => $form->createView(),
             'modal_type' => 'new'
         ]);
     }
@@ -125,7 +134,7 @@ class ProduitController extends AbstractController
      * Handle form submission for new product via AJAX
      */
     #[Route('/admin/new/submit', name: 'app_produit_new_submit', methods: ['POST'])]
-    public function newSubmit(Request $request, EntityManagerInterface $entityManager, SluggerInterface $slugger): Response
+    public function newSubmit(Request $request, EntityManagerInterface $entityManager): Response
     {
         $this->denyAccessUnlessGranted('ROLE_ADMIN');
         $produit = new Produit();
@@ -133,24 +142,6 @@ class ProduitController extends AbstractController
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
-            $imageFile = $form->get('image')->getData();
-            if ($imageFile) {
-                $originalFilename = pathinfo($imageFile->getClientOriginalName(), PATHINFO_FILENAME);
-                $safeFilename = $slugger->slug($originalFilename);
-                $newFilename = $safeFilename.'-'.uniqid().'.'.$imageFile->guessExtension();
-
-                try {
-                    $imageDirectory = $this->getParameter('images_directory');
-                    if (is_string($imageDirectory)) {
-                        $imageFile->move($imageDirectory, $newFilename);
-                    }
-                } catch (FileException $e) {
-                    // handle exception
-                }
-
-                $produit->setImage($newFilename);
-            }
-
             $entityManager->persist($produit);
             $entityManager->flush();
             
@@ -161,10 +152,8 @@ class ProduitController extends AbstractController
         foreach ($form as $field) {
             if ($field->isSubmitted() && count($field->getErrors()) > 0) {
                 $fieldErrors = [];
-                /** @var \Symfony\Component\Form\FormError $error */
                 foreach ($field->getErrors(true) as $error) {
-                    $message = (string) $error->getMessage();
-                    $fieldErrors[] = $message;
+                    $fieldErrors[] = $error->getMessage();
                 }
                 if (!empty($fieldErrors)) {
                     $errors[$field->getName()] = $fieldErrors;
@@ -186,7 +175,7 @@ class ProduitController extends AbstractController
         
         return $this->render('produit/_form_modal.html.twig', [
             'produit' => $produit,
-            'form' => $form,
+            'form' => $form->createView(),
             'modal_type' => 'edit'
         ]);
     }
@@ -195,32 +184,13 @@ class ProduitController extends AbstractController
      * Handle form submission for editing a product via AJAX
      */
     #[Route('/admin/{id}/edit/submit', name: 'app_produit_edit_submit', methods: ['POST'])]
-    public function editSubmit(Produit $produit, Request $request, EntityManagerInterface $entityManager, SluggerInterface $slugger): Response
+    public function editSubmit(Produit $produit, Request $request, EntityManagerInterface $entityManager): Response
     {
         $this->denyAccessUnlessGranted('ROLE_ADMIN');
-        $oldImage = $produit->getImage();
         $form = $this->createForm(ProduitType::class, $produit);
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
-            $imageFile = $form->get('image')->getData();
-            if ($imageFile) {
-                $originalFilename = pathinfo($imageFile->getClientOriginalName(), PATHINFO_FILENAME);
-                $safeFilename = $slugger->slug($originalFilename);
-                $newFilename = $safeFilename.'-'.uniqid().'.'.$imageFile->guessExtension();
-
-                try {
-                    $imageDirectory = $this->getParameter('images_directory');
-                    if (is_string($imageDirectory)) {
-                        $imageFile->move($imageDirectory, $newFilename);
-                    }
-                } catch (FileException $e) {
-                    // handle exception
-                }
-
-                $produit->setImage($newFilename);
-            }
-
             $entityManager->flush();
             
             return $this->json(['success' => true, 'message' => 'Produit modifié avec succès']);
@@ -230,10 +200,8 @@ class ProduitController extends AbstractController
         foreach ($form as $field) {
             if ($field->isSubmitted() && count($field->getErrors()) > 0) {
                 $fieldErrors = [];
-                /** @var \Symfony\Component\Form\FormError $error */
                 foreach ($field->getErrors(true) as $error) {
-                    $message = (string) $error->getMessage();
-                    $fieldErrors[] = $message;
+                    $fieldErrors[] = $error->getMessage();
                 }
                 if (!empty($fieldErrors)) {
                     $errors[$field->getName()] = $fieldErrors;
@@ -245,7 +213,7 @@ class ProduitController extends AbstractController
     }
 
     #[Route('/new', name: 'app_produit_new', methods: ['GET', 'POST'])]
-    public function new(Request $request, EntityManagerInterface $entityManager, SluggerInterface $slugger): Response
+    public function new(Request $request, EntityManagerInterface $entityManager): Response
     {
         $user = $this->getUser();
         if (!$user || !$this->isGranted('ROLE_ADMIN')) {
@@ -257,26 +225,6 @@ class ProduitController extends AbstractController
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
-            /** @var UploadedFile $imageFile */
-            $imageFile = $form->get('image')->getData();
-
-            if ($imageFile) {
-                $originalFilename = pathinfo($imageFile->getClientOriginalName(), PATHINFO_FILENAME);
-                $safeFilename = $slugger->slug($originalFilename);
-                $newFilename = $safeFilename.'-'.uniqid().'.'.$imageFile->guessExtension();
-
-                try {
-                    $imageDirectory = $this->getParameter('images_directory');
-                    if (is_string($imageDirectory)) {
-                        $imageFile->move($imageDirectory, $newFilename);
-                    }
-                } catch (FileException $e) {
-                    // handle exception if something happens during file upload
-                }
-
-                $produit->setImage($newFilename);
-            }
-
             $entityManager->persist($produit);
             $entityManager->flush();
 
@@ -287,20 +235,33 @@ class ProduitController extends AbstractController
 
         return $this->render('produit/new.html.twig', [
             'produit' => $produit,
-            'form' => $form,
+            'form' => $form->createView(),
         ]);
     }
 
     #[Route('/{id<\d+>}', name: 'app_produit_show', methods: ['GET'])]
     public function show(Produit $produit): Response
     {
+        $wikipediaUrl = 'https://en.wikipedia.org/wiki/Special:Search?search=' . rawurlencode((string) $produit->getNom());
+        $qrCode = Builder::create()
+            ->writer(new SvgWriter())
+            ->data($wikipediaUrl)
+            ->encoding(new Encoding('UTF-8'))
+            ->errorCorrectionLevel(new ErrorCorrectionLevelHigh())
+            ->size(260)
+            ->margin(12)
+            ->roundBlockSizeMode(new RoundBlockSizeModeMargin())
+            ->build();
+
         return $this->render('produit/show.html.twig', [
             'produit' => $produit,
+            'wikipediaUrl' => $wikipediaUrl,
+            'qrCodeDataUri' => $qrCode->getDataUri(),
         ]);
     }
 
     #[Route('/{id<\d+>}/edit', name: 'app_produit_edit', methods: ['GET', 'POST'])]
-    public function edit(Request $request, Produit $produit, EntityManagerInterface $entityManager, SluggerInterface $slugger): Response
+    public function edit(Request $request, Produit $produit, EntityManagerInterface $entityManager): Response
     {
         $user = $this->getUser();
         if (!$user || !$this->isGranted('ROLE_ADMIN')) {
@@ -311,26 +272,6 @@ class ProduitController extends AbstractController
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
-            /** @var UploadedFile $imageFile */
-            $imageFile = $form->get('image')->getData();
-
-            if ($imageFile) {
-                $originalFilename = pathinfo($imageFile->getClientOriginalName(), PATHINFO_FILENAME);
-                $safeFilename = $slugger->slug($originalFilename);
-                $newFilename = $safeFilename.'-'.uniqid().'.'.$imageFile->guessExtension();
-
-                try {
-                    $imageDirectory = $this->getParameter('images_directory');
-                    if (is_string($imageDirectory)) {
-                        $imageFile->move($imageDirectory, $newFilename);
-                    }
-                } catch (FileException $e) {
-                    // handle exception if something happens during file upload
-                }
-
-                $produit->setImage($newFilename);
-            }
-
             $entityManager->flush();
 
             $this->addFlash('success', 'Produit modifié avec succès!');
@@ -340,7 +281,7 @@ class ProduitController extends AbstractController
 
         return $this->render('produit/edit.html.twig', [
             'produit' => $produit,
-            'form' => $form,
+            'form' => $form->createView(),
             'button_label' => 'Modifier',
         ]);
     }
@@ -348,8 +289,7 @@ class ProduitController extends AbstractController
     #[Route('/{id<\d+>}', name: 'app_produit_delete', methods: ['POST'])]
     public function delete(Request $request, Produit $produit, EntityManagerInterface $entityManager): Response
     {
-        $token = $request->request->get('_token');
-        if (is_string($token) && $this->isCsrfTokenValid('delete'.$produit->getId(), $token)) {
+        if ($this->isCsrfTokenValid('delete'.$produit->getId(), $request->request->get('_token'))) {
             $entityManager->remove($produit);
             $entityManager->flush();
 
@@ -367,12 +307,7 @@ class ProduitController extends AbstractController
         }
 
         $user = $this->getUser();
-        if (!$user instanceof \App\Entity\User) {
-            return new JsonResponse(['success' => false, 'message' => 'Utilisateur non connecté'], 401);
-        }
-
-        $userId = $user->getId();
-        if ($userId === null) {
+        if (!$user instanceof \App\Entity\User || !$user->getId()) {
             return new JsonResponse(['success' => false, 'message' => 'Utilisateur non connecté'], 401);
         }
 
@@ -382,14 +317,16 @@ class ProduitController extends AbstractController
                 return new JsonResponse(['success' => false, 'message' => 'Produit non trouvé'], 404);
             }
 
-            // Use a user-specific cart Commande
-            $cartNum = 'cart_' . $userId;
-            $commande = $entityManager->getRepository(Commande::class)->findOneBy(['num' => $cartNum]);
+            $commande = $entityManager->getRepository(Commande::class)->findOneBy([
+                'user' => $user,
+                'status' => 'PENDING',
+            ]);
             if (!$commande) {
                 $commande = new Commande();
-                $commande->setNum($cartNum);
                 $commande->setDate(new \DateTime());
                 $commande->setUser($user);
+                $commande->setStatus('PENDING');
+                $commande->setTotalAmount('0.00');
                 $entityManager->persist($commande);
                 $entityManager->flush();
             }
@@ -400,24 +337,24 @@ class ProduitController extends AbstractController
                 // Increase quantity
                 $newQuantity = $existingCommandeConfirme->getQuantite() + 1;
                 $existingCommandeConfirme->setQuantite($newQuantity);
-                $produitPrix = $produit->getPrix();
-                if ($produitPrix !== null) {
-                    $existingCommandeConfirme->setPrixTotal($produitPrix * $newQuantity);
-                }
+                // order_items.unit_price = prix unitaire
+                // On stocke donc unit_price = prix du produit (pas le total)
+                $existingCommandeConfirme->setPrixTotal($produit->getPrix());
+                $commande->recalculateTotal();
                 $entityManager->flush();
+
                 return new JsonResponse(['success' => true, 'message' => 'Quantité augmentée dans le panier']);
             } else {
                 // Create CommandeConfirme for this Commande
                 $commandeConfirme = new CommandeConfirme();
                 $commandeConfirme->setQuantite(1); // Default quantity 1
-                $produitPrix = $produit->getPrix();
-                if ($produitPrix !== null) {
-                    $commandeConfirme->setPrixTotal($produitPrix);
-                }
+                $commandeConfirme->setPrixTotal($produit->getPrix());
                 $commandeConfirme->setCommande($commande);
                 $commandeConfirme->setProduit($produit);
 
                 $entityManager->persist($commandeConfirme);
+                $commande->addCommandeConfirme($commandeConfirme);
+                $commande->recalculateTotal();
                 $entityManager->flush();
 
                 return new JsonResponse(['success' => true, 'message' => 'Produit ajouté au panier']);
@@ -436,66 +373,78 @@ class ProduitController extends AbstractController
             return $this->redirectToRoute('app_login');
         }
 
-        $userId = $user->getId();
-        if ($userId === null) {
-            $this->addFlash('error', 'Vous devez être connecté pour voir le panier.');
-            return $this->redirectToRoute('app_login');
-        }
-
-        // Use optimized repository method with eager loading
-        $cartNum = 'cart_' . $userId;
-        $cartCommande = $commandeRepository->findUserCartWithItems($userId, $cartNum);
-        
+        $cartCommande = $entityManager->getRepository(Commande::class)->findOneBy([
+            'user' => $user,
+            'status' => 'PENDING',
+        ]);
         if (!$cartCommande) {
             $cartCommande = new Commande();
-            $cartCommande->setNum($cartNum);
             $cartCommande->setDate(new \DateTime());
             $cartCommande->setUser($user);
+            $cartCommande->setStatus('PENDING');
+            $cartCommande->setTotalAmount('0.00');
             $entityManager->persist($cartCommande);
             $entityManager->flush();
         }
 
-        $commandes = $commandeRepository->findUserPendingOrders($userId);
+        $commandes = $commandeRepository->createQueryBuilder('c')
+            ->leftJoin('c.commandeConfirmes', 'cc')
+            ->addSelect('cc')
+            ->leftJoin('cc.produit', 'p')
+            ->addSelect('p')
+            ->where('c.user = :user')
+            ->andWhere('c.status = :pending')
+            ->setParameter('user', $user)
+            ->setParameter('pending', 'PENDING')
+            ->getQuery()
+            ->getResult();
 
         if (!empty($commandes)) {
-            // Optimized merge using hash map - O(n) instead of O(n²)
-            $cartItemsMap = [];
-            foreach ($cartCommande->getCommandeConfirmes() as $cc) {
-                $produit = $cc->getProduit();
-                if ($produit !== null) {
-                    $productId = $produit->getId();
-                    $cartItemsMap[$productId] = $cc;
-                }
-            }
-
             $toRemove = [];
             foreach ($commandes as $commande) {
                 if ($commande === $cartCommande) continue;
-                
                 foreach ($commande->getCommandeConfirmes() as $cc) {
                     $produit = $cc->getProduit();
-                    if ($produit === null) continue;
-                    
-                    $produitId = $produit->getId();
-                    
-                    if (isset($cartItemsMap[$produitId])) {
-                        $existing = $cartItemsMap[$produitId];
+                    $existing = null;
+                    foreach ($cartCommande->getCommandeConfirmes() as $cartCc) {
+                        if ($cartCc->getProduit()->getId() === $produit->getId()) {
+                            $existing = $cartCc;
+                            break;
+                        }
+                    }
+                    if ($existing) {
                         $existing->setQuantite($existing->getQuantite() + $cc->getQuantite());
-                        $existing->setPrixTotal($existing->getPrixTotal() + $cc->getPrixTotal());
-                        $toRemove[] = $cc;
+                        $existing->setPrixTotal($produit->getPrix());
+                        $entityManager->remove($cc);
                     } else {
                         $cc->setCommande($cartCommande);
-                        $cartItemsMap[$produitId] = $cc;
                     }
                 }
-                $entityManager->remove($commande);
+                $toRemove[] = $commande;
             }
+            foreach ($toRemove as $cmd) {
+                $entityManager->remove($cmd);
+            }
+            $entityManager->flush();
 
-            foreach ($toRemove as $cc) {
+            // Merge duplicate CommandeConfirme in the cartCommande
+            $ccs = $cartCommande->getCommandeConfirmes();
+            $toRemoveCc = [];
+            foreach ($ccs as $cc) {
+                $produit = $cc->getProduit();
+                foreach ($ccs as $otherCc) {
+                    if ($otherCc !== $cc && $otherCc->getProduit()->getId() === $produit->getId() && !in_array($otherCc, $toRemoveCc)) {
+                        $cc->setQuantite($cc->getQuantite() + $otherCc->getQuantite());
+                        $cc->setPrixTotal($produit->getPrix());
+                        $toRemoveCc[] = $otherCc;
+                    }
+                }
+            }
+            foreach ($toRemoveCc as $cc) {
                 $entityManager->remove($cc);
             }
-            
             $entityManager->flush();
+
             $commandes = [$cartCommande];
         }
 
@@ -504,11 +453,55 @@ class ProduitController extends AbstractController
         ]);
     }
 
+    #[Route('/cart/modal', name: 'app_produit_cart_modal', methods: ['GET'])]
+    public function cartModal(CommandeRepository $commandeRepository, EntityManagerInterface $entityManager): Response
+    {
+        $user = $this->getUser();
+        if (!$user instanceof \App\Entity\User) {
+            return $this->render('produit/_cart_modal_content.html.twig', [
+                'commandes' => [],
+                'requiresLogin' => true,
+            ], new Response('', Response::HTTP_UNAUTHORIZED));
+        }
+
+        $cartCommande = $entityManager->getRepository(Commande::class)->findOneBy([
+            'user' => $user,
+            'status' => 'PENDING',
+        ]);
+        if (!$cartCommande) {
+            $cartCommande = new Commande();
+            $cartCommande->setDate(new \DateTime());
+            $cartCommande->setUser($user);
+            $cartCommande->setStatus('PENDING');
+            $cartCommande->setTotalAmount('0.00');
+            $entityManager->persist($cartCommande);
+            $entityManager->flush();
+        }
+
+        $commandes = $commandeRepository->createQueryBuilder('c')
+            ->leftJoin('c.commandeConfirmes', 'cc')
+            ->addSelect('cc')
+            ->leftJoin('cc.produit', 'p')
+            ->addSelect('p')
+            ->where('c.user = :user')
+            ->andWhere('c.status = :pending')
+            ->setParameter('user', $user)
+            ->setParameter('pending', 'PENDING')
+            ->getQuery()
+            ->getResult();
+
+        return $this->render('produit/_cart_modal_content.html.twig', [
+            'commandes' => $commandes,
+            'requiresLogin' => false,
+        ]);
+    }
+
     #[Route('/confirm/{id<\d+>}', name: 'app_produit_confirm', methods: ['POST'])]
     public function confirm(Request $request, Commande $commande, EntityManagerInterface $entityManager): Response
     {
-        $token = $request->request->get('_token');
-        if (is_string($token) && $this->isCsrfTokenValid('confirm'.$commande->getId(), $token)) {
+        if ($this->isCsrfTokenValid('confirm'.$commande->getId(), $request->request->get('_token'))) {
+            // Move CommandeConfirme to CommandeConfirme table (already there, but mark as confirmed)
+            // For simplicity, we'll just add a flash message. In a real app, you might have a status field.
             $this->addFlash('success', 'Commande confirmée avec succès!');
         }
 
@@ -517,108 +510,204 @@ class ProduitController extends AbstractController
 
     #[Route('/confirm-all', name: 'app_produit_confirm_all', methods: ['POST'])]
     public function confirmAll(
-        Request $request, 
+        Request $request,
         EntityManagerInterface $entityManager,
-        MailerInterface $mailer,
-        PaymentService $paymentService
-    ): Response {
-        $token = $request->request->get('_token');
-        if (is_string($token) && $this->isCsrfTokenValid('confirm_all', $token)) {
+        StripeService $stripeService,
+        EmailService $emailService,
+        LoggerInterface $logger
+    ): Response
+    {
+        $isModalRequest = $request->isXmlHttpRequest();
+
+        if ($this->isCsrfTokenValid('confirm_all', $request->request->get('_token'))) {
             $user = $this->getUser();
-            if (!$user || !$user instanceof \App\Entity\User) {
+            if (!$user || !$user instanceof \App\Entity\User || !$user->getId()) {
+                if ($isModalRequest) {
+                    return $this->json(['success' => false, 'message' => 'Vous devez etre connecte.'], Response::HTTP_UNAUTHORIZED);
+                }
                 $this->addFlash('error', 'Vous devez être connecté.');
                 return $this->redirectToRoute('app_login');
             }
 
-            $userId = $user->getId();
-            if ($userId === null) {
-                $this->addFlash('error', 'Vous devez être connecté.');
-                return $this->redirectToRoute('app_login');
-            }
-
-            // Get the current cart
-            $cartNum = 'cart_' . $userId;
-            $cartCommande = $entityManager->getRepository(Commande::class)->findOneBy(['num' => $cartNum]);
+            $cartCommande = $entityManager->getRepository(Commande::class)->findOneBy([
+                'user' => $user,
+                'status' => 'PENDING',
+            ]);
 
             if ($cartCommande && !$cartCommande->getCommandeConfirmes()->isEmpty()) {
-                // Create confirmed order
-                $orderNumber = 'ORD-' . $userId . '-' . time();
+                $items = [];
+                $totalAmount = 0.0;
+                foreach ($cartCommande->getCommandeConfirmes() as $cc) {
+                    $produit = $cc->getProduit();
+                    if (!$produit) {
+                        continue;
+                    }
+
+                    $quantity = (int) $cc->getQuantite();
+                    $unitPrice = (float) ($cc->getPrixUnitaire() ?? $produit->getPrix() ?? 0);
+                    $lineTotal = $unitPrice * $quantity;
+                    $totalAmount += $lineTotal;
+
+                    $items[] = [
+                        'name' => (string) $produit->getNom(),
+                        'quantity' => $quantity,
+                        'price' => $unitPrice,
+                        'total' => $lineTotal,
+                    ];
+                }
+
+                if ($totalAmount <= 0 || $items === []) {
+                    if ($isModalRequest) {
+                        return $this->json(['success' => false, 'message' => 'Votre panier ne contient aucun produit payable.'], Response::HTTP_BAD_REQUEST);
+                    }
+                    $this->addFlash('error', 'Votre panier ne contient aucun produit payable.');
+                    return $this->redirectToRoute('app_produit_cart');
+                }
+
+                $deliveryAddress = trim((string) $request->request->get('delivery_address', ''));
+                if ($deliveryAddress === '') {
+                    if ($isModalRequest) {
+                        return $this->json(['success' => false, 'message' => 'Vous devez remplir l adresse de livraison.'], Response::HTTP_BAD_REQUEST);
+                    }
+                    $this->addFlash('error', 'Vous devez remplir l adresse de livraison.');
+                    return $this->redirectToRoute('app_produit_cart');
+                }
+
+                $paymentMode = (string) $request->request->get('payment_method', 'card');
+                if ($paymentMode === 'cash_on_delivery') {
+                    $confirmedCommande = new Commande();
+                    $confirmedCommande->setDate(new \DateTime());
+                    $confirmedCommande->setUser($user);
+                    $confirmedCommande->setStatus('CONFIRMED');
+                    $confirmedCommande->setPaymentMethod('Payer a la livraison');
+                    $confirmedCommande->setTotalAmount(number_format($totalAmount, 2, '.', ''));
+                    $entityManager->persist($confirmedCommande);
+                    $entityManager->flush();
+
+                    foreach ($cartCommande->getCommandeConfirmes() as $cc) {
+                        $cc->setCommande($confirmedCommande);
+                    }
+
+                    $entityManager->remove($cartCommande);
+                    $entityManager->flush();
+
+                    $newCart = new Commande();
+                    $newCart->setDate(new \DateTime());
+                    $newCart->setUser($user);
+                    $newCart->setStatus('PENDING');
+                    $newCart->setTotalAmount('0.00');
+                    $entityManager->persist($newCart);
+                    $entityManager->flush();
+
+                    $logger->info('Order confirmed with cash on delivery', [
+                        'order_id' => $confirmedCommande->getId(),
+                        'total' => $totalAmount,
+                        'email' => $user->getEmail(),
+                    ]);
+
+                    if ($isModalRequest) {
+                        return $this->json(['success' => true, 'message' => 'Commande validee. Paiement a la livraison selectionne.']);
+                    }
+                    $this->addFlash('success', 'Commande validee. Paiement a la livraison selectionne.');
+                    return $this->redirectToRoute('app_produit_cart', [], Response::HTTP_SEE_OTHER);
+                }
+
                 $confirmedCommande = new Commande();
-                $confirmedCommande->setNum($orderNumber);
                 $confirmedCommande->setDate(new \DateTime());
                 $confirmedCommande->setUser($user);
-                $confirmedCommande->setStatus('pending_payment');
+                $confirmedCommande->setStatus('PENDING_PAYMENT');
+                $confirmedCommande->setPaymentMethod('Stripe Payment Link');
+                $confirmedCommande->setTotalAmount(number_format($totalAmount, 2, '.', ''));
                 $entityManager->persist($confirmedCommande);
+                $entityManager->flush();
 
-                // Move CommandeConfirmes to confirmed order
-                $items = [];
-                $totalAmount = 0;
+                $successUrl = $this->generateUrl('payment_success', [
+                    'order' => $confirmedCommande->getId(),
+                ], UrlGeneratorInterface::ABSOLUTE_URL);
+                $cancelUrl = $this->generateUrl('payment_cancel', [
+                    'order' => $confirmedCommande->getId(),
+                ], UrlGeneratorInterface::ABSOLUTE_URL);
+                $currency = strtolower($_ENV['STRIPE_CURRENCY'] ?? $_SERVER['STRIPE_CURRENCY'] ?? 'usd');
+
+                try {
+                    $paymentUrl = $stripeService->createPaymentLink(
+                        $totalAmount,
+                        $currency,
+                        (int) $confirmedCommande->getId(),
+                        $successUrl,
+                        $cancelUrl
+                    );
+                } catch (\Throwable $exception) {
+                    $logger->error('Stripe payment link generation failed for order', [
+                        'order_id' => $confirmedCommande->getId(),
+                        'error' => $exception->getMessage(),
+                    ]);
+
+                    if ($isModalRequest) {
+                        return $this->json(['success' => false, 'message' => 'Impossible de generer le lien Stripe. Veuillez reessayer.'], Response::HTTP_BAD_GATEWAY);
+                    }
+                    $this->addFlash('error', 'Impossible de générer le lien Stripe. Veuillez réessayer.');
+                    return $this->redirectToRoute('app_produit_cart');
+                }
+
+                if (method_exists($confirmedCommande, 'setPaymentLink')) {
+                    $confirmedCommande->setPaymentLink($paymentUrl);
+                    $entityManager->flush();
+                }
+
                 foreach ($cartCommande->getCommandeConfirmes() as $cc) {
                     $cc->setCommande($confirmedCommande);
-                    $produit = $cc->getProduit();
-                    $produitNom = ($produit !== null) ? $produit->getNom() : '';
-                    $produitDescriptionText = ($produit !== null) ? ($produit->getDescription() ?? '') : '';
-                    $price = $cc->getQuantite() > 0 ? ((float) $cc->getPrixTotal() / $cc->getQuantite()) : 0.0;
-                    $items[] = [
-                        'name' => $produitNom,
-                        'price' => $price,
-                        'quantity' => $cc->getQuantite(),
-                        'description' => substr($produitDescriptionText, 0, 100),
-                    ];
-                    $totalAmount += $cc->getPrixTotal();
                 }
 
-                // Create Stripe payment link
-                $userEmail = $user->getEmail();
-                $paymentResult = $paymentService->createPaymentLink($items, $orderNumber, $userEmail);
-                
-                $paymentUrl = null;
-                if ($paymentResult['success']) {
-                    $paymentUrl = $paymentResult['payment_url'];
-                    $confirmedCommande->setStatus('payment_pending');
-                    $confirmedCommande->setNum($paymentResult['session_id'] . '-' . $orderNumber);
-                }
-
-                // Remove the old cart
                 $entityManager->remove($cartCommande);
                 $entityManager->flush();
 
-                // Send confirmation email with payment link
-                try {
-                    $emailHtml = $this->renderView('emails/order_confirmation.html.twig', [
-                        'user' => $user,
-                        'orderNumber' => $orderNumber,
-                        'items' => $items,
-                        'total' => $totalAmount,
-                        'paymentUrl' => $paymentUrl,
-                    ]);
-
-                    $email = (new Email())
-                        ->from('noreply@art.tn')
-                        ->to($userEmail)
-                        ->subject('Confirmation de votre commande - ' . $orderNumber)
-                        ->html($emailHtml);
-
-                    $mailer->send($email);
-                    
-                    $this->addFlash('success', 'Commande confirmée! Un email avec le lien de paiement vous a été envoyé.');
-                } catch (\Exception $e) {
-                    $this->addFlash('warning', 'Commande confirmée, mais l\'email n\'a pas pu être envoyé.');
-                }
-
-                // Create a new empty cart
                 $newCart = new Commande();
-                $newCart->setNum($cartNum);
                 $newCart->setDate(new \DateTime());
                 $newCart->setUser($user);
-                $newCart->setStatus('pending');
+                $newCart->setStatus('PENDING');
+                $newCart->setTotalAmount('0.00');
                 $entityManager->persist($newCart);
                 $entityManager->flush();
 
-                return $this->redirectToRoute('app_produit_cart');
+                try {
+                    $emailService->sendPaymentLinkEmail($user, $confirmedCommande, $items, $totalAmount, $paymentUrl);
+                } catch (\Throwable $exception) {
+                    $logger->error('Payment link email failed for order', [
+                        'order_id' => $confirmedCommande->getId(),
+                        'payment_url' => $paymentUrl,
+                        'error' => $exception->getMessage(),
+                    ]);
+
+                    if ($isModalRequest) {
+                        return $this->json(['success' => false, 'message' => 'Commande creee, mais l email de paiement n a pas pu etre envoye.'], Response::HTTP_BAD_GATEWAY);
+                    }
+                    $this->addFlash('error', 'Commande créée, mais l\'email de paiement n\'a pas pu être envoyé.');
+                    return $this->redirectToRoute('app_produit_cart');
+                }
+
+                $logger->info('Order confirmed with Stripe payment link email', [
+                    'order_id' => $confirmedCommande->getId(),
+                    'total' => $totalAmount,
+                    'currency' => $currency,
+                    'payment_url' => $paymentUrl,
+                    'email' => $user->getEmail(),
+                ]);
+
+                if ($isModalRequest) {
+                    return $this->json(['success' => true, 'message' => 'Commande creee. Un email contenant le lien Stripe vous a ete envoye.']);
+                }
+                $this->addFlash('success', 'Commande créée. Un email contenant le lien Stripe vous a été envoyé.');
             } else {
+                if ($isModalRequest) {
+                    return $this->json(['success' => false, 'message' => 'Votre panier est vide.'], Response::HTTP_BAD_REQUEST);
+                }
                 $this->addFlash('error', 'Votre panier est vide.');
             }
+        }
+
+        if ($isModalRequest) {
+            return $this->json(['success' => false, 'message' => 'Session expiree. Veuillez reessayer.'], Response::HTTP_BAD_REQUEST);
         }
 
         return $this->redirectToRoute('app_produit_cart', [], Response::HTTP_SEE_OTHER);
@@ -633,13 +722,8 @@ class ProduitController extends AbstractController
         }
 
         $commandeConfirme->setQuantite($quantity);
-        $produit = $commandeConfirme->getProduit();
-        if ($produit !== null) {
-            $prix = $produit->getPrix();
-            if ($prix !== null) {
-                $commandeConfirme->setPrixTotal($prix * $quantity);
-            }
-        }
+        $commandeConfirme->setPrixTotal($commandeConfirme->getProduit()->getPrix());
+        $commandeConfirme->getCommande()?->recalculateTotal();
         $entityManager->flush();
 
         return new JsonResponse(['success' => true, 'subtotal' => $commandeConfirme->getPrixTotal()]);
@@ -648,8 +732,7 @@ class ProduitController extends AbstractController
     #[Route('/remove-from-cart/{id<\d+>}', name: 'app_produit_remove_from_cart', methods: ['POST'])]
     public function removeFromCart(Request $request, CommandeConfirme $commandeConfirme, EntityManagerInterface $entityManager): JsonResponse
     {
-        $token = $request->request->get('_token');
-        if (is_string($token) && $this->isCsrfTokenValid('remove'.$commandeConfirme->getId(), $token)) {
+        if ($this->isCsrfTokenValid('remove'.$commandeConfirme->getId(), $request->request->get('_token'))) {
             $entityManager->remove($commandeConfirme);
             $entityManager->flush();
 
@@ -660,7 +743,7 @@ class ProduitController extends AbstractController
     }
 
     #[Route('/history', name: 'app_produit_history', methods: ['GET'])]
-    public function history(CommandeRepository $commandeRepository): Response
+    public function history(EntityManagerInterface $entityManager): Response
     {
         $user = $this->getUser();
         if (!$user instanceof \App\Entity\User) {
@@ -668,21 +751,57 @@ class ProduitController extends AbstractController
             return $this->redirectToRoute('app_login');
         }
 
-        $userId = $user->getId();
-        if ($userId === null) {
-            $this->addFlash('error', 'Vous devez être connecté pour voir l\'historique.');
-            return $this->redirectToRoute('app_login');
-        }
-
-        // Use optimized repository method
-        $confirmedOrders = $commandeRepository->findUserConfirmedOrders($userId);
+        $confirmedOrders = $entityManager->getRepository(Commande::class)
+            ->createQueryBuilder('c')
+            ->innerJoin('c.commandeConfirmes', 'cc')
+            ->addSelect('cc')
+            ->innerJoin('cc.produit', 'p')
+            ->addSelect('p')
+            ->where('c.user = :user')
+            ->andWhere('c.status IN (:historyStatuses)')
+            ->setParameter('user', $user)
+            ->setParameter('historyStatuses', ['CONFIRMED', 'PENDING_PAYMENT', 'CANCELLED'])
+            ->orderBy('c.date', 'DESC')
+            ->getQuery()
+            ->getResult();
 
         return $this->render('produit/history.html.twig', [
             'confirmedOrders' => $confirmedOrders,
         ]);
     }
 
-    #[Route('/predict-sales/{id<\d+>}', name: 'app_produit_predict_sales', methods: ['GET'])]
+    #[Route('/history/modal', name: 'app_produit_history_modal', methods: ['GET'])]
+    public function historyModal(EntityManagerInterface $entityManager): Response
+    {
+        $user = $this->getUser();
+        if (!$user instanceof \App\Entity\User) {
+            return $this->render('produit/_history_modal_content.html.twig', [
+                'confirmedOrders' => [],
+                'requiresLogin' => true,
+            ], new Response('', Response::HTTP_UNAUTHORIZED));
+        }
+
+        $confirmedOrders = $entityManager->getRepository(Commande::class)
+            ->createQueryBuilder('c')
+            ->innerJoin('c.commandeConfirmes', 'cc')
+            ->addSelect('cc')
+            ->innerJoin('cc.produit', 'p')
+            ->addSelect('p')
+            ->where('c.user = :user')
+            ->andWhere('c.status IN (:historyStatuses)')
+            ->setParameter('user', $user)
+            ->setParameter('historyStatuses', ['CONFIRMED', 'PENDING_PAYMENT', 'CANCELLED'])
+            ->orderBy('c.date', 'DESC')
+            ->getQuery()
+            ->getResult();
+
+        return $this->render('produit/_history_modal_content.html.twig', [
+            'confirmedOrders' => $confirmedOrders,
+            'requiresLogin' => false,
+        ]);
+    }
+
+#[Route('/predict-sales/{id<\d+>}', name: 'app_produit_predict_sales', methods: ['GET'])]
     public function predictSales(Produit $produit, SalesPredictionService $salesPredictionService): Response
     {
         $prediction = $salesPredictionService->predictSales($produit);
@@ -719,10 +838,7 @@ class ProduitController extends AbstractController
         $totalQuantity = 0;
         $totalRevenue = 0;
         
-        // Create a lookup map for O(1) access
-        $statsMap = [];
         foreach ($productStats as $stat) {
-            $statsMap[$stat['productName']] = $stat;
             $totalQuantity += $stat['totalQuantity'];
             $totalRevenue += $stat['totalRevenue'];
         }
@@ -736,16 +852,73 @@ class ProduitController extends AbstractController
             <meta charset="UTF-8">
             <title>Liste des Produits - Art.tn</title>
             <style>
-                body { font-family: Arial, sans-serif; margin: 20px; color: #333; }
-                .header { text-align: center; margin-bottom: 30px; border-bottom: 2px solid #3d2410; padding-bottom: 20px; }
-                .header h1 { color: #3d2410; margin: 0; }
-                .summary { display: flex; justify-content: space-around; margin-bottom: 30px; background: #f5f5f5; padding: 15px; border-radius: 5px; }
-                .summary-item { text-align: center; }
-                .summary-value { font-size: 24px; font-weight: bold; color: #3d2410; }
-                table { width: 100%; border-collapse: collapse; margin-top: 20px; }
-                th, td { padding: 12px; text-align: left; border-bottom: 1px solid #ddd; }
-                th { background-color: #3d2410; color: white; font-weight: bold; }
-                .price { color: #28a745; font-weight: bold; }
+                body {
+                    font-family: Arial, sans-serif;
+                    margin: 20px;
+                    color: #333;
+                }
+                .header {
+                    text-align: center;
+                    margin-bottom: 30px;
+                    border-bottom: 2px solid #3d2410;
+                    padding-bottom: 20px;
+                }
+                .header h1 {
+                    color: #3d2410;
+                    margin: 0;
+                }
+                .header p {
+                    color: #666;
+                    margin: 5px 0;
+                }
+                .summary {
+                    display: flex;
+                    justify-content: space-around;
+                    margin-bottom: 30px;
+                    background: #f5f5f5;
+                    padding: 15px;
+                    border-radius: 5px;
+                }
+                .summary-item {
+                    text-align: center;
+                }
+                .summary-value {
+                    font-size: 24px;
+                    font-weight: bold;
+                    color: #3d2410;
+                }
+                .summary-label {
+                    font-size: 12px;
+                    color: #666;
+                }
+                table {
+                    width: 100%;
+                    border-collapse: collapse;
+                    margin-top: 20px;
+                }
+                th, td {
+                    padding: 12px;
+                    text-align: left;
+                    border-bottom: 1px solid #ddd;
+                }
+                th {
+                    background-color: #3d2410;
+                    color: white;
+                    font-weight: bold;
+                }
+                tr:nth-child(even) {
+                    background-color: #f9f9f9;
+                }
+                .price {
+                    color: #28a745;
+                    font-weight: bold;
+                }
+                .footer {
+                    margin-top: 30px;
+                    text-align: center;
+                    font-size: 12px;
+                    color: #999;
+                }
             </style>
         </head>
         <body>
@@ -786,18 +959,20 @@ class ProduitController extends AbstractController
         foreach ($produits as $produit) {
             $vendu = 0;
             $revenu = 0;
-            $productName = $produit->getNom() ?? '';
-            if (isset($statsMap[$productName])) {
-                $vendu = $statsMap[$productName]['totalQuantity'];
-                $revenu = $statsMap[$productName]['totalRevenue'];
+            foreach ($productStats as $stat) {
+                if ($stat['productName'] === $produit->getNom()) {
+                    $vendu = $stat['totalQuantity'];
+                    $revenu = $stat['totalRevenue'];
+                    break;
+                }
             }
             
             $html .= '
                     <tr>
                         <td>' . $produit->getId() . '</td>
-                        <td>' . htmlspecialchars($produit->getNom() ?? '') . '</td>
-                        <td class="price">' . number_format($produit->getPrix() ?? 0, 2, ',', ' ') . ' DT</td>
-                        <td>' . htmlspecialchars(substr($produit->getDescription() ?? '', 0, 50)) . '</td>
+                        <td>' . htmlspecialchars($produit->getNom()) . '</td>
+                        <td class="price">' . number_format($produit->getPrix(), 2, ',', ' ') . ' DT</td>
+                        <td>' . htmlspecialchars(substr($produit->getDescription(), 0, 50)) . (strlen($produit->getDescription()) > 50 ? '...' : '') . '</td>
                         <td>' . $vendu . '</td>
                         <td class="price">' . number_format($revenu, 2, ',', ' ') . ' DT</td>
                     </tr>
@@ -807,6 +982,10 @@ class ProduitController extends AbstractController
         $html .= '
                 </tbody>
             </table>
+
+            <div class="footer">
+                <p>Généré par Art.tn - ' . date('d/m/Y') . '</p>
+            </div>
         </body>
         </html>
         ';

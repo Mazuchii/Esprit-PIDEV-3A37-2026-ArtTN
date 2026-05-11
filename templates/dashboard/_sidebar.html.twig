@@ -1,0 +1,16 @@
+{% set currentSection = active_section|default(section|default(app.request.query.get('section')|default('users'))) %}
+<div class="sidebar">
+    <ul class="sidebar-menu">
+        <li><a href="{{ path('app_dashboard', {'section': 'users'}) }}" class="dashboard-sidebar-dashboard {% if currentSection == 'users' %}active{% endif %}"><i class="fas fa-bars"></i> Dashboard</a></li>
+        <li><a href="{{ path('app_dashboard', {'section': 'users'}) }}" class="{% if currentSection == 'users_list' %}active{% endif %}"><i class="fas fa-users"></i> Utilisateurs</a></li>
+        <li><a href="{{ path('app_dashboard', {'section': 'produit'}) }}" class="{% if currentSection == 'produit' %}active{% endif %}"><i class="fas fa-box"></i> Produits</a></li>
+        <li><a href="{{ path('app_dashboard', {'section': 'events'}) }}" class="{% if currentSection == 'events' %}active{% endif %}"><i class="fas fa-calendar-alt"></i> Événements</a></li>
+        <li><a href="{{ path('app_dashboard', {'section': 'reservations'}) }}" class="dashboard-sidebar-reservation {% if currentSection == 'reservations' %}active{% endif %}">Réservation</a></li>
+        <li><a href="{{ path('app_dashboard', {'section': 'sponsor'}) }}" class="{% if currentSection == 'sponsor' %}active{% endif %}"><i class="fas fa-handshake"></i> Sponsors</a></li>
+        <li><a href="{{ path('app_offer_job_index') }}" class="{% if currentSection == 'offers' %}active{% endif %}"><i class="fas fa-briefcase"></i> Gestion des Offres</a></li>
+        <li><a href="{{ path('app_dashboard', {'section': 'candidatures'}) }}" class="{% if currentSection == 'candidatures' %}active{% endif %}"><i class="fas fa-file-alt"></i> Candidatures</a></li>
+        <li><a href="{{ path('app_dashboard', {'section': 'forum'}) }}" class="{% if currentSection == 'forum' %}active{% endif %}"><i class="fas fa-comments"></i> Forum</a></li>
+        <li><a href="{{ path('app_dashboard', {'section': currentSection in ['users', 'produit', 'events', 'reservations', 'sponsor', 'candidatures', 'forum'] ? currentSection : 'users'}) }}" class="dashboard-sidebar-refresh"><i class="fas fa-sync-alt"></i> Actualiser</a></li>
+        <li><a href="{{ path('app_logout') }}" class="dashboard-sidebar-logout"><i class="fas fa-door-open"></i> Se Déconnecter</a></li>
+    </ul>
+</div>

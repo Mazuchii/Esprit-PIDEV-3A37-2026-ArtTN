@@ -16,76 +16,28 @@ class CommandeRepository extends ServiceEntityRepository
         parent::__construct($registry, Commande::class);
     }
 
-    /**
-     * Find user's cart with items - optimized with eager loading
-     */
-    public function findUserCartWithItems(int $userId, string $cartNum): ?Commande
-    {
-        return $this->createQueryBuilder('c')
-            ->leftJoin('c.commandeConfirmes', 'cc')
-            ->addSelect('cc')
-            ->leftJoin('cc.produit', 'p')
-            ->addSelect('p')
-            ->where('c.user = :userId')
-            ->andWhere('c.num = :cartNum')
-            ->setParameter('userId', $userId)
-            ->setParameter('cartNum', $cartNum)
-            ->getQuery()
-            ->getOneOrNullResult();
-    }
+//    /**
+//     * @return Commande[] Returns an array of Commande objects
+//     */
+//    public function findByExampleField($value): array
+//    {
+//        return $this->createQueryBuilder('c')
+//            ->andWhere('c.exampleField = :val')
+//            ->setParameter('val', $value)
+//            ->orderBy('c.id', 'ASC')
+//            ->setMaxResults(10)
+//            ->getQuery()
+//            ->getResult()
+//        ;
+//    }
 
-    /**
-     * Find user's pending orders
-     * @return Commande[]
-     */
-    public function findUserPendingOrders(int $userId): array
-    {
-        return $this->createQueryBuilder('c')
-            ->leftJoin('c.commandeConfirmes', 'cc')
-            ->addSelect('cc')
-            ->leftJoin('cc.produit', 'p')
-            ->addSelect('p')
-            ->where('c.user = :userId')
-            ->andWhere('c.status = :pending')
-            ->setParameter('userId', $userId)
-            ->setParameter('pending', 'pending')
-            ->getQuery()
-            ->getResult();
-    }
-
-    /**
-     * Find user's confirmed orders with items - optimized for history
-     * @return Commande[]
-     */
-    public function findUserConfirmedOrders(int $userId): array
-    {
-        return $this->createQueryBuilder('c')
-            ->leftJoin('c.commandeConfirmes', 'cc')
-            ->addSelect('cc')
-            ->leftJoin('cc.produit', 'p')
-            ->addSelect('p')
-            ->where('c.user = :userId')
-            ->andWhere('c.status = :confirmed')
-            ->setParameter('userId', $userId)
-            ->setParameter('confirmed', 'confirmed')
-            ->orderBy('c.date', 'DESC')
-            ->getQuery()
-            ->getResult();
-    }
-
-    /**
-     * Count orders by status
-     * @return int
-     */
-    public function countByStatus(string $status): int
-    {
-        $result = $this->createQueryBuilder('c')
-            ->select('COUNT(c.id)')
-            ->where('c.status = :status')
-            ->setParameter('status', $status)
-            ->getQuery()
-            ->getSingleScalarResult();
-        
-        return $result !== null ? (int) $result : 0;
-    }
+//    public function findOneBySomeField($value): ?Commande
+//    {
+//        return $this->createQueryBuilder('c')
+//            ->andWhere('c.exampleField = :val')
+//            ->setParameter('val', $value)
+//            ->getQuery()
+//            ->getOneOrNullResult()
+//        ;
+//    }
 }

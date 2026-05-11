@@ -16,38 +16,61 @@ class CommandeConfirmeRepository extends ServiceEntityRepository
         parent::__construct($registry, CommandeConfirme::class);
     }
 
+//    /**
+//     * @return CommandeConfirme[] Returns an array of CommandeConfirme objects
+//     */
+//    public function findByExampleField($value): array
+//    {
+//        return $this->createQueryBuilder('c')
+//            ->andWhere('c.exampleField = :val')
+//            ->setParameter('val', $value)
+//            ->orderBy('c.id', 'ASC')
+//            ->setMaxResults(10)
+//            ->getQuery()
+//            ->getResult()
+//        ;
+//    }
+
+//    public function findOneBySomeField($value): ?CommandeConfirme
+//    {
+//        return $this->createQueryBuilder('c')
+//            ->andWhere('c.exampleField = :val')
+//            ->setParameter('val', $value)
+//            ->getQuery()
+//            ->getOneOrNullResult()
+//        ;
+//    }
+
     /**
-     * Get statistics of orders by product - Optimized with GROUP BY
-     * @return array<int, mixed>
+     * Get statistics of orders by product
+     * Returns array with product name, total quantity sold, total revenue
      */
     public function getStatisticsByProduct(): array
     {
         return $this->createQueryBuilder('cc')
-            ->select('p.id as productId', 'p.nom as productName', 'SUM(cc.quantite) as totalQuantity', 'SUM(cc.prixTotal) as totalRevenue')
+            ->select('p.id as productId', 'p.nom as productName', 'SUM(cc.quantite) as totalQuantity', 'SUM(cc.prixTotal * cc.quantite) as totalRevenue')
             ->innerJoin('cc.produit', 'p')
             ->innerJoin('cc.commande', 'c')
             ->where('c.status = :confirmed')
-            ->setParameter('confirmed', 'confirmed')
+            ->setParameter('confirmed', 'CONFIRMED')
             ->groupBy('p.id', 'p.nom')
             ->orderBy('totalQuantity', 'DESC')
             ->getQuery()
             ->getResult();
     }
 
-    /**
+/**
      * Get statistics by month for a specific product
-     * Note: Grouping is done in PHP due to DQL limitations with date functions
-     * @return array<int, array{month: int, year: int, totalQuantity: int, totalRevenue: float|int}>
      */
     public function getStatisticsByMonthForProduct(int $productId): array
     {
-        // Fetch all confirmed orders for this product
+        // Fetch all confirmed orders for this product and process in PHP
         $results = $this->createQueryBuilder('cc')
             ->innerJoin('cc.commande', 'c')
             ->innerJoin('cc.produit', 'p')
             ->where('c.status = :confirmed')
             ->andWhere('p.id = :productId')
-            ->setParameter('confirmed', 'confirmed')
+            ->setParameter('confirmed', 'CONFIRMED')
             ->setParameter('productId', $productId)
             ->getQuery()
             ->getResult();
@@ -56,7 +79,6 @@ class CommandeConfirmeRepository extends ServiceEntityRepository
         $grouped = [];
         foreach ($results as $result) {
             $date = $result->getCommande()->getDate();
-            if ($date === null) continue;
             $key = $date->format('Y-n'); // Year-Month key
             if (!isset($grouped[$key])) {
                 $grouped[$key] = [
@@ -67,7 +89,7 @@ class CommandeConfirmeRepository extends ServiceEntityRepository
                 ];
             }
             $grouped[$key]['totalQuantity'] += $result->getQuantite();
-            $grouped[$key]['totalRevenue'] += $result->getPrixTotal();
+            $grouped[$key]['totalRevenue'] += (float) $result->getPrixTotal();
         }
         
         // Sort by year then month
@@ -83,16 +105,14 @@ class CommandeConfirmeRepository extends ServiceEntityRepository
 
     /**
      * Get monthly statistics for all products
-     * Note: Grouping is done in PHP due to DQL limitations with date functions
-     * @return array<int, array{month: int, year: int, totalQuantity: int, totalRevenue: float|int}>
      */
     public function getMonthlyStatistics(): array
     {
-        // Fetch all confirmed orders
+        // Fetch all confirmed orders and process in PHP
         $results = $this->createQueryBuilder('cc')
             ->innerJoin('cc.commande', 'c')
             ->where('c.status = :confirmed')
-            ->setParameter('confirmed', 'confirmed')
+            ->setParameter('confirmed', 'CONFIRMED')
             ->getQuery()
             ->getResult();
         
@@ -100,7 +120,6 @@ class CommandeConfirmeRepository extends ServiceEntityRepository
         $grouped = [];
         foreach ($results as $result) {
             $date = $result->getCommande()->getDate();
-            if ($date === null) continue;
             $key = $date->format('Y-n'); // Year-Month key
             if (!isset($grouped[$key])) {
                 $grouped[$key] = [
@@ -111,7 +130,7 @@ class CommandeConfirmeRepository extends ServiceEntityRepository
                 ];
             }
             $grouped[$key]['totalQuantity'] += $result->getQuantite();
-            $grouped[$key]['totalRevenue'] += $result->getPrixTotal();
+            $grouped[$key]['totalRevenue'] += (float) $result->getPrixTotal();
         }
         
         // Sort by year then month
@@ -123,20 +142,5 @@ class CommandeConfirmeRepository extends ServiceEntityRepository
         });
         
         return $grouped;
-    }
-
-    /**
-     * Find cart items with eager loading - avoids N+1 query problem
-     * @return CommandeConfirme[]
-     */
-    public function findCartItemsWithDetails(int $commandeId): array
-    {
-        return $this->createQueryBuilder('cc')
-            ->leftJoin('cc.produit', 'p')
-            ->addSelect('p')
-            ->where('cc.commande = :commandeId')
-            ->setParameter('commandeId', $commandeId)
-            ->getQuery()
-            ->getResult();
     }
 }

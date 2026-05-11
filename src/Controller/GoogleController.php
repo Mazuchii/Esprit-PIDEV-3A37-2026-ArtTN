@@ -5,25 +5,28 @@ namespace App\Controller;
 use App\Entity\User;
 use App\Form\CompleteProfileFormType;
 use App\Repository\UserRepository;
+use App\Security\JavaBcryptHasher;
 use Doctrine\ORM\EntityManagerInterface;
 use KnpU\OAuth2ClientBundle\Client\ClientRegistry;
 use KnpU\OAuth2ClientBundle\Client\Provider\GoogleClient;
 use League\OAuth2\Client\Provider\GoogleUser;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInterface;
 use Symfony\Component\Security\Core\Authentication\Token\UsernamePasswordToken;
-use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
+use Symfony\Component\Security\Http\Authentication\UserAuthenticatorInterface;
 
 class GoogleController extends AbstractController
 {
     public function __construct(
-        private readonly EntityManagerInterface $entityManager,
-        private readonly UserRepository $userRepository,
-        private readonly UserPasswordHasherInterface $passwordHasher,
-        private readonly TokenStorageInterface $tokenStorage
+        private EntityManagerInterface $entityManager,
+        private UserRepository $userRepository,
+        private JavaBcryptHasher $javaBcryptHasher,
+        private UserAuthenticatorInterface $userAuthenticator,
+        private TokenStorageInterface $tokenStorage
     ) {}
 
     #[Route('/connect/google', name: 'connect_google_start')]
@@ -49,32 +52,24 @@ class GoogleController extends AbstractController
             /** @var GoogleUser $googleUser */
             $googleUser = $client->fetchUser();
             
-            $email = $googleUser->getEmail();
-            if ($email === null) {
-                throw new \Exception('Email non fourni par Google');
-            }
-
-            // Vérifier si l'utilisateur existe déjà
+            // Vأ©rifier si l'utilisateur existe dأ©jأ 
             $existingUser = $this->userRepository->findOneBy([
-                'email' => $email
+                'email' => $googleUser->getEmail()
             ]);
 
-            if ($existingUser instanceof User) {
-                // Vérifier si le profil est complet
-                if ($this->isProfileIncomplete($existingUser)) {
-                    // Rediriger vers la page de complétion du profil
+            if ($existingUser) {
+                // Vأ©rifier si le profil est complet
+                if (!$existingUser->getNom() || !$existingUser->getPrenom()) {
+                    // Rediriger vers la page de complأ©tion du profil
                     $request->getSession()->set('google_user_id', $existingUser->getId());
                     return $this->redirectToRoute('app_complete_profile');
                 }
                 // Connecter l'utilisateur existant
                 $user = $existingUser;
             } else {
-                // Créer un nouvel utilisateur
-                $user = $this->createGoogleUser($googleUser, $email);
-                if (!$user instanceof User) {
-                    throw new \Exception('Erreur lors de la création de l\'utilisateur');
-                }
-                // Rediriger vers la page de complétion du profil
+                // Crأ©er un nouvel utilisateur
+                $user = $this->createGoogleUser($googleUser);
+                // Rediriger vers la page de complأ©tion du profil
                 $request->getSession()->set('google_user_id', $user->getId());
                 return $this->redirectToRoute('app_complete_profile');
             }
@@ -82,8 +77,8 @@ class GoogleController extends AbstractController
             // Authentifier l'utilisateur manuellement avec persistance de la session
             $this->authenticateUser($user, $request);
 
-            // Rediriger selon le rôle
-            if (in_array('ROLE_ADMIN', $user->getRoles(), true)) {
+            // Rediriger selon le rأ´le
+            if (in_array('ROLE_ADMIN', $user->getRoles())) {
                 return $this->redirectToRoute('app_dashboard');
             }
 
@@ -99,12 +94,12 @@ class GoogleController extends AbstractController
     public function completeProfile(Request $request): Response
     {
         $userId = $request->getSession()->get('google_user_id');
-        if (!is_int($userId) && !is_string($userId)) {
+        if (!$userId) {
             return $this->redirectToRoute('app_login');
         }
 
         $user = $this->userRepository->find($userId);
-        if (!$user instanceof User) {
+        if (!$user) {
             return $this->redirectToRoute('app_login');
         }
 
@@ -112,6 +107,12 @@ class GoogleController extends AbstractController
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
+            /** @var UploadedFile|null $profilePictureFile */
+            $profilePictureFile = $form->get('profilePictureFile')->getData();
+            if ($profilePictureFile instanceof UploadedFile) {
+                $user->setProfilePicture($this->uploadProfilePicture($profilePictureFile));
+            }
+
             $this->entityManager->flush();
 
             // Supprimer l'ID de session
@@ -120,8 +121,8 @@ class GoogleController extends AbstractController
             // Authentifier l'utilisateur avec persistance de la session
             $this->authenticateUser($user, $request);
 
-            // Rediriger selon le rôle
-            if (in_array('ROLE_ADMIN', $user->getRoles(), true)) {
+            // Rediriger selon le rأ´le
+            if (in_array('ROLE_ADMIN', $user->getRoles())) {
                 return $this->redirectToRoute('app_dashboard');
             }
 
@@ -138,7 +139,7 @@ class GoogleController extends AbstractController
      */
     private function authenticateUser(User $user, Request $request): void
     {
-        // Créer le token d'authentification
+        // Crأ©er le token d'authentification
         $token = new UsernamePasswordToken(
             $user,
             'main',
@@ -148,27 +149,25 @@ class GoogleController extends AbstractController
         // Stocker le token dans le token storage
         $this->tokenStorage->setToken($token);
 
-        // Persister le token dans la session avec la bonne clé
+        // Persister le token dans la session avec la bonne clأ©
         $request->getSession()->set('_security_main', serialize($token));
     }
 
-    private function createGoogleUser(GoogleUser $googleUser, string $email): User
+    private function createGoogleUser(GoogleUser $googleUser): User
     {
         $user = new User();
 
-        // Informations de base avec gestion des valeurs null
-        $user->setEmail($email);
-        $user->setNom($googleUser->getLastName() ?? '');
-        $user->setPrenom($googleUser->getFirstName() ?? '');
-        $user->setTelephone(''); // Valeur par défaut string vide
-        $user->setDateNaissance(null); // Valeur par défaut null (si DateTime|null est accepté)
+        // Informations de base
+        $user->setEmail($googleUser->getEmail());
+        $user->setNom($googleUser->getLastName() ?? null);
+        $user->setPrenom($googleUser->getFirstName() ?? null);
 
-        // Générer un mot de passe aléatoire sécurisé
+        // Gأ©nأ©rer un mot de passe alأ©atoire sأ©curisأ©
         $randomPassword = bin2hex(random_bytes(16));
-        $hashedPassword = $this->passwordHasher->hashPassword($user, $randomPassword);
+        $hashedPassword = $this->javaBcryptHasher->hash($randomPassword);
         $user->setPassword($hashedPassword);
 
-        // Ajouter le rôle utilisateur par défaut
+        // Ajouter le rأ´le utilisateur par dأ©faut
         $user->setRoles(['ROLE_USER']);
 
         $this->entityManager->persist($user);
@@ -177,17 +176,21 @@ class GoogleController extends AbstractController
         return $user;
     }
 
-    /**
-     * Vérifie si le profil de l'utilisateur est incomplet
-     */
-    private function isProfileIncomplete(User $user): bool
+    private function uploadProfilePicture(UploadedFile $file): string
     {
-        return $user->getNom() === null 
-            || $user->getNom() === ''
-            || $user->getPrenom() === null 
-            || $user->getPrenom() === ''
-            || $user->getTelephone() === null 
-            || $user->getTelephone() === ''
-            || $user->getDateNaissance() === null;
+        $uploadDirectory = $this->getParameter('kernel.project_dir') . '/public/uploads/profile_pictures';
+        if (!is_dir($uploadDirectory) && !mkdir($uploadDirectory, 0775, true) && !is_dir($uploadDirectory)) {
+            throw new \RuntimeException(sprintf('Impossible de creer le dossier: %s', $uploadDirectory));
+        }
+
+        $originalName = pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME);
+        $safeName = trim((string) preg_replace('/[^a-zA-Z0-9]+/', '-', $originalName), '-');
+        $safeName = $safeName !== '' ? strtolower($safeName) : 'profile';
+        $extension = $file->guessExtension() ?: 'bin';
+        $fileName = sprintf('%s-%s.%s', $safeName, uniqid('', true), $extension);
+
+        $file->move($uploadDirectory, $fileName);
+
+        return 'uploads/profile_pictures/' . $fileName;
     }
 }

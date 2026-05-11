@@ -2,166 +2,265 @@
 
 {% block title %}Mon Profil{% endblock %}
 
+{% block nav %}
+    {% include 'shared/_front_nav.html.twig' %}
+    {% include 'produit/_cart_modal_shell.html.twig' %}
+{% endblock %}
+
 {% block body %}
 <style>
-.profile-container {
-    margin-top: 50px;
-}
-
-.profile-header {
-    text-align: center;
-    margin-bottom: 40px;
-}
-
-.profile-title {
-    font-family: 'Playfair Display', serif;
-    font-style: italic;
-    color: white;
-    text-shadow: 3px 3px 12px rgba(0,0,0,0.7);
-    font-size: 3rem;
-    margin-bottom: 10px;
-}
-
-.profile-subtitle {
-    color: white;
-    font-size: 1.1rem;
-    opacity: 0.9;
-}
-
-.profile-form-container {
-    background: rgba(255, 255, 255, 0.95);
-    backdrop-filter: blur(15px);
-    border-radius: 20px;
-    padding: 40px;
-    box-shadow: 0 15px 35px rgba(0,0,0,0.1);
-    border: 1px solid rgba(255, 255, 255, 0.4);
-    max-width: 600px;
-    margin: 0 auto;
-}
-
-.profile-form-title {
-    font-family: 'Playfair Display', serif;
-    font-style: italic;
-    color: var(--marron);
-    font-size: 2.2rem;
-    margin-bottom: 30px;
-    text-align: center;
-}
-
-.form-group {
-    margin-bottom: 25px;
-}
-
-.form-label {
-    display: block;
-    margin-bottom: 8px;
-    font-weight: 600;
-    color: var(--marron);
-    font-size: 0.95rem;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
-}
-
-.form-control {
-    width: 100%;
-    padding: 16px 20px;
-    border: 2px solid var(--border-color);
-    border-radius: 12px;
-    font-size: 1rem;
-    transition: all 0.3s ease;
-    background: rgba(255, 255, 255, 0.9);
-    backdrop-filter: blur(10px);
-}
-
-.form-control:focus {
-    outline: none;
-    border-color: var(--marron);
-    background: white;
-    box-shadow: 0 0 0 3px rgba(79, 46, 20, 0.1);
-}
-
-.btn-primary {
-    width: 100%;
-    padding: 18px;
-    background: linear-gradient(135deg, var(--marron) 0%, #3D2210 100%);
-    color: white;
-    border: none;
-    border-radius: 12px;
-    font-size: 1.1rem;
-    font-weight: 600;
-    cursor: pointer;
-    transition: all 0.3s ease;
-    margin-top: 10px;
-    letter-spacing: 0.5px;
-    text-transform: uppercase;
-    box-shadow: 0 4px 15px rgba(79, 46, 20, 0.2);
-}
-
-.btn-primary:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 10px 20px rgba(79, 46, 20, 0.3);
-}
-
-.alert {
-    background: #d4edda;
-    color: #155724;
-    padding: 12px;
-    border-radius: 8px;
-    margin-bottom: 20px;
-    border-left: 4px solid #28a745;
-}
-
-.alert-error {
-    background: #f8d7da;
-    color: #721c24;
-    border-left-color: #dc3545;
-}
-
-@media (max-width: 768px) {
-    .profile-form-container {
-        padding: 30px 20px;
+    body {
+        background: #f4f4f4 !important;
+        color: #111827;
     }
 
-    .profile-title {
-        font-size: 2.5rem;
+    body::before {
+        display: none;
     }
 
-    .form-control {
-        padding: 14px 16px;
+    body > .page-container {
+        max-width: none;
+        padding: 0;
     }
-}
+
+    .user-profile-page {
+        min-height: calc(100vh - 148px);
+        padding: 54px 28px 28px;
+        background: #f4f4f4;
+    }
+
+    .user-profile-page::before {
+        content: "Gerez vos informations personnelles";
+        display: block;
+        margin: -42px 0 28px;
+        color: #fff;
+        font-size: 0.95rem;
+    }
+
+    .user-profile-card {
+        min-height: 762px;
+        background: #fff;
+        border-radius: 18px;
+        box-shadow: 0 14px 28px rgba(15, 23, 42, 0.14);
+        padding: 38px;
+    }
+
+    .user-profile-card form {
+        min-height: 686px;
+        display: grid;
+        grid-template-columns: 1fr minmax(320px, 440px) 1fr;
+        row-gap: 14px;
+        align-items: center;
+        position: relative;
+    }
+
+    .user-profile-card form > * {
+        grid-column: 2;
+    }
+
+    .user-photo-zone {
+        grid-column: 1 / -1;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 32px;
+        padding: 0 0 32px;
+        margin: 0 28px 54px;
+        border-bottom: 1px solid #eadfcb;
+    }
+
+    .user-photo-controls {
+        display: grid;
+        gap: 12px;
+        align-content: center;
+        min-width: 260px;
+    }
+
+    .user-avatar-preview {
+        width: 138px;
+        height: 138px;
+        border-radius: 50%;
+        border: 4px solid #d8b32e;
+        object-fit: cover;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        color: #d8b32e;
+        background: #fff;
+        font-size: 3rem;
+    }
+
+    .user-profile-card label {
+        display: none;
+    }
+
+    .user-profile-card .form-control {
+        width: 100%;
+        min-height: 24px;
+        height: 24px;
+        border: 1px solid #cfd6e5;
+        border-radius: 12px;
+        padding: 0 16px;
+        background: #fff;
+        color: #111827;
+    }
+
+    .user-profile-card .form-control:focus {
+        border-color: #d8b32e;
+        box-shadow: 0 0 0 3px rgba(216, 179, 46, 0.16);
+        outline: none;
+    }
+
+    .user-file-row {
+        margin: 0;
+    }
+
+    .user-file-row label {
+        display: inline-flex;
+        width: fit-content;
+        min-height: 43px;
+        align-items: center;
+        justify-content: center;
+        padding: 0 26px;
+        border-radius: 16px;
+        background: #d8b32e;
+        color: #111827;
+        font-weight: 900;
+        cursor: pointer;
+    }
+
+    .user-file-row label::before {
+        content: "\f030";
+        margin-right: 8px;
+        font-family: "Font Awesome 6 Free";
+        font-weight: 900;
+    }
+
+    .user-file-row input[type="file"] {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        opacity: 0;
+        pointer-events: none;
+    }
+
+    .user-file-row small {
+        display: block;
+        margin-top: 12px;
+        color: #8b95a1 !important;
+    }
+
+    .user-password-zone {
+        grid-column: 1 / -1;
+        display: grid;
+        grid-template-columns: 1fr minmax(320px, 440px) 1fr;
+        padding-top: 34px;
+        margin: 20px 28px 72px;
+        border-top: 1px solid #eadfcb;
+    }
+
+    .user-password-zone > * {
+        grid-column: 2;
+    }
+
+    .user-actions {
+        position: absolute;
+        left: 0;
+        bottom: 0;
+        display: flex;
+        gap: 18px;
+        align-items: center;
+        grid-column: 1 / -1 !important;
+        justify-self: start;
+    }
+
+    .user-cancel-btn,
+    .user-profile-card .btn-primary {
+        min-width: 103px;
+        min-height: 45px;
+        border-radius: 9px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 900;
+        text-decoration: none;
+        border: 1px solid #d8dde8;
+    }
+
+    .user-cancel-btn {
+        background: #fff;
+        color: #4b5563;
+    }
+
+    .user-profile-card .btn-primary {
+        background: #27ae60;
+        border-color: #27ae60;
+        color: #fff;
+        padding: 0 22px;
+    }
+
+    .user-profile-card .btn-primary::before {
+        content: "\f0c7";
+        margin-right: 8px;
+        font-family: "Font Awesome 6 Free";
+        font-weight: 900;
+    }
+
+    @media (max-width: 720px) {
+        .user-profile-card form,
+        .user-password-zone {
+            grid-template-columns: 1fr;
+        }
+
+        .user-profile-card form > *,
+        .user-password-zone > * {
+            grid-column: 1;
+        }
+
+        .user-photo-zone {
+            flex-direction: column;
+        }
+    }
 </style>
 
-<div class="profile-container">
-    <a href="{{ path('app_home') }}" title="Bienvenue sur Art.tn" style="position: absolute; top: 20px; left: 20px; color: #8B4513; font-size: 1.5rem; background: #8B4513; color: white; padding: 10px; border-radius: 5px; text-decoration: none;"><i class="fas fa-arrow-left"></i> Bienvenue sur Art.tn</a>
-    <div class="profile-header">
-        <h1 class="profile-title">Mon Profil</h1>
-        <p class="profile-subtitle">Modifiez vos informations personnelles</p>
-    </div>
-
-    <div class="profile-form-container">
-        <h2 class="profile-form-title">Modifier le Profil</h2>
-
+<main class="user-profile-page">
+    <section class="user-profile-card">
         {% for message in app.flashes('success') %}
-            <a href="{{ path('app_user_home') }}"title="Retour à l'accueil" style="position: absolute; top: 20px; left: 20px; color: var(--marron); font-size: 1.5rem;"><i class="fas fa-arrow-left"></i></a>
+            <div class="alert alert-success">{{ message }}</div>
         {% endfor %}
 
         {% for message in app.flashes('error') %}
-            <div class="alert alert-error">
-                {{ message }}
-            </div>
+            <div class="alert alert-danger">{{ message }}</div>
         {% endfor %}
 
         {{ form_start(profileForm, {'attr': {'class': 'modern-form'}}) }}
-            {{ form_row(profileForm.email) }}
-            {{ form_row(profileForm.nom) }}
-            {{ form_row(profileForm.prenom) }}
-            {{ form_row(profileForm.dateNaissance) }}
-            {{ form_row(profileForm.telephone) }}
-            {{ form_row(profileForm.adresse) }}
-            {{ form_row(profileForm.plainPassword) }}
+            <div class="user-photo-zone">
+                {% if app.user.profilePicture %}
+                    <img src="{{ asset(app.user.profilePicture) }}" alt="Photo de profil" class="user-avatar-preview">
+                {% else %}
+                    <div class="user-avatar-preview"><i class="fas fa-user"></i></div>
+                {% endif %}
+                <div class="user-photo-controls">
+                    <div class="user-file-row">
+                        {{ form_row(profileForm.profilePictureFile, {'label': 'Changer la photo'}) }}
+                        <small class="text-muted">Formats: PNG, JPG, JPEG (max 5MB)</small>
+                    </div>
+                </div>
+            </div>
 
-            {{ form_row(profileForm.save) }}
+            {{ form_row(profileForm.prenom) }}
+            {{ form_row(profileForm.nom) }}
+            {{ form_row(profileForm.email) }}
+
+            <div class="user-password-zone">
+                {{ form_row(profileForm.plainPassword) }}
+            </div>
+
+            <div class="user-actions">
+                <a href="{{ path('app_user_home') }}" class="user-cancel-btn">Annuler</a>
+                {{ form_row(profileForm.save, {'label': 'Enregistrer'}) }}
+            </div>
         {{ form_end(profileForm) }}
-    </div>
+    </section>
+</main>
 {% endblock %}

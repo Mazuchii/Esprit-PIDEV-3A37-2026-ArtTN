@@ -10,116 +10,101 @@ use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity(repositoryClass: EvenementRepository::class)]
+#[ORM\Table(name: 'events')]
 class Evenement
 {
+    public const DEFAULT_CAPACITY = 80;
+
+    public const CATEGORIES = [
+        'EXPOSITION',
+        'CONFERENCE',
+        'ATELIER',
+        'VISITE_GUIDEE',
+        'SPECTACLE',
+    ];
+
     #[ORM\Id]
     #[ORM\GeneratedValue]
-    #[ORM\Column]
+    #[ORM\Column(name: 'id', type: 'integer')]
     private ?int $id = null;
 
-    #[ORM\Column(length: 255)]
+    #[ORM\Column(name: 'title', length: 200)]
     #[Assert\NotBlank(message: 'Le titre est obligatoire.')]
     #[Assert\Length(
         min: 3,
-        max: 255,
+        max: 200,
         minMessage: 'Le titre doit contenir au minimum 3 caractères.',
-        maxMessage: 'Le titre ne peut pas dépasser 255 caractères.'
+        maxMessage: 'Le titre ne peut pas dépasser 200 caractères.'
     )]
     private ?string $titre = null;
 
-    #[ORM\Column(type: Types::TEXT)]
-    #[Assert\NotBlank(message: 'La description est obligatoire.')]
+    #[ORM\Column(name: 'description', type: Types::TEXT, nullable: true)]
     #[Assert\Length(
-        min: 10,
         max: 5000,
-        minMessage: 'La description doit contenir au minimum 10 caractères.',
         maxMessage: 'La description ne peut pas dépasser 5000 caractères.'
     )]
     private ?string $description = null;
 
-    #[ORM\Column(name: "date_evenement")]
+    #[ORM\Column(name: 'event_date', type: Types::DATE_MUTABLE)]
     #[Assert\NotBlank(message: 'La date est obligatoire.')]
-    #[Assert\GreaterThan(
-        value: 'now',
-        message: 'La date doit être dans le futur.'
-    )]
-    private ?\DateTimeImmutable $date_evenement = null;
+    private ?\DateTimeInterface $dateEvenement = null;
 
-    #[ORM\Column]
-    #[Assert\NotBlank(message: 'Le prix est obligatoire.')]
-    #[Assert\Positive(message: 'Le prix doit être positif.')]
-    #[Assert\Range(
-        min: 0.01,
-        max: 10000,
-        notInRangeMessage: 'Le prix doit être entre 0.01 et 10000.'
-    )]
-    private ?float $prix = null;
+    #[ORM\Column(name: 'event_time', type: Types::TIME_MUTABLE, nullable: true)]
+    private ?\DateTimeInterface $eventTime = null;
 
-    #[ORM\Column]
-    #[Assert\NotBlank(message: 'Le nombre de places est obligatoire.')]
-    #[Assert\Positive(message: 'Le nombre de places doit être supérieur à 0.')]
-    #[Assert\Range(
-        min: 1,
-        max: 100000,
-        notInRangeMessage: 'Le nombre de places doit être entre 1 et 100 000.'
-    )]
-    private ?int $nbPlaces = null;
-
-    #[ORM\Column(length: 255)]
-    private ?string $image = null;
-
-    #[ORM\Column(length: 255)]
-    #[Assert\NotBlank(message: 'La catégorie est obligatoire.')]
+    #[ORM\Column(name: 'location', length: 200, nullable: true)]
     #[Assert\Length(
-        min: 2,
-        max: 100,
-        minMessage: 'La catégorie doit contenir au minimum 2 caractères.',
-        maxMessage: 'La catégorie ne peut pas dépasser 100 caractères.'
-    )]
-    private ?string $categorie = null;
-
-    #[ORM\Column(length: 255)]
-    #[Assert\NotBlank(message: 'Le lieu est obligatoire.')]
-    #[Assert\Length(
-        min: 3,
-        max: 255,
-        minMessage: 'Le lieu doit contenir au minimum 3 caractères.',
-        maxMessage: 'Le lieu ne peut pas dépasser 255 caractères.'
+        max: 200,
+        maxMessage: 'Le lieu ne peut pas dépasser 200 caractères.'
     )]
     private ?string $lieu = null;
 
-    #[ORM\Column(type: Types::TEXT, nullable: true)]
-    #[Assert\Length(
-        max: 500,
-        maxMessage: 'Les mots-clés ne peuvent pas dépasser 500 caractères.'
-    )]
+    #[ORM\Column(name: 'max_capacity', type: 'integer', nullable: true)]
+    #[Assert\Positive(message: 'La capacité maximale doit être supérieure à 0.')]
+    private ?int $maxCapacity = null;
+
+    #[ORM\Column(name: 'current_capacity', type: 'integer', options: ['default' => 0])]
+    private ?int $currentCapacity = 0;
+
+    #[ORM\Column(name: 'price', type: 'decimal', precision: 10, scale: 2, nullable: true)]
+    #[Assert\PositiveOrZero(message: 'Le prix doit être positif ou zéro.')]
+    private ?string $prix = null;
+
+    #[ORM\Column(name: 'image_url', length: 255, nullable: true)]
+    private ?string $image = null;
+
+    #[ORM\Column(name: 'category', length: 100, nullable: true)]
+    private ?string $categorie = null;
+
+    #[ORM\Column(name: 'status', length: 50, options: ['default' => 'UPCOMING'])]
+    private ?string $status = 'UPCOMING';
+
+    #[ORM\Column(name: 'created_at', type: Types::DATETIME_MUTABLE, options: ['default' => 'CURRENT_TIMESTAMP'])]
+    private ?\DateTimeInterface $createdAt = null;
+
+    #[ORM\Column(name: 'updated_at', type: Types::DATETIME_MUTABLE, nullable: true, columnDefinition: 'DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP')]
+    private ?\DateTimeInterface $updatedAt = null;
+
+    #[ORM\Transient]
+    private ?float $lat = null;
+
+    #[ORM\Transient]
+    private ?float $lng = null;
+
+    #[ORM\Transient]
+    private ?string $adresse = null;
+
+    #[ORM\Transient]
     private ?string $motsCles = null;
+
+    #[ORM\Transient]
+    private ?User $createdBy = null;
 
     /**
      * @var Collection<int, Reservation>
      */
     #[ORM\OneToMany(targetEntity: Reservation::class, mappedBy: 'evenement', orphanRemoval: true)]
     private Collection $reservations;
-
-    // AJOUT : Relation avec l'admin créateur
-    #[ORM\ManyToOne(targetEntity: User::class)]
-    #[ORM\JoinColumn(name: 'created_by_id', referencedColumnName: 'id', nullable: false, options: ['default' => 1])]
-    private ?User $createdBy = null;
-
-    /**
-     * @var Collection<int, Siege>
-     */
-    #[ORM\OneToMany(targetEntity: Siege::class, mappedBy: 'evenement')]
-    private Collection $reservation;
-
-    #[ORM\Column]
-    private ?float $lat = null;
-
-    #[ORM\Column]
-    private ?float $lng = null;
-
-    #[ORM\Column(length: 255)]
-    private ?string $adresse = null;
 
     /**
      * @var Collection<int, Pack>
@@ -130,8 +115,11 @@ class Evenement
     public function __construct()
     {
         $this->reservations = new ArrayCollection();
-        $this->reservation = new ArrayCollection();
         $this->packs = new ArrayCollection();
+        $this->createdAt = new \DateTime();
+        $this->maxCapacity = self::DEFAULT_CAPACITY;
+        $this->currentCapacity = 0;
+        $this->status = 'UPCOMING';
     }
 
     public function getId(): ?int
@@ -147,7 +135,6 @@ class Evenement
     public function setTitre(string $titre): static
     {
         $this->titre = $titre;
-
         return $this;
     }
 
@@ -156,70 +143,36 @@ class Evenement
         return $this->description;
     }
 
-    public function setDescription(string $description): static
+    public function setDescription(?string $description): static
     {
         $this->description = $description;
-
         return $this;
     }
 
-    public function getDateEvenement(): ?\DateTimeImmutable
+    public function getDateEvenement(): ?\DateTimeInterface
     {
-        return $this->date_evenement;
+        return $this->dateEvenement;
     }
 
-    public function setDateEvenement(\DateTimeImmutable $dateEvenement): static
+    public function setDateEvenement(\DateTimeInterface $dateEvenement): static
     {
-        $this->date_evenement = $dateEvenement;
+        $dateMutable = $dateEvenement instanceof \DateTimeImmutable
+            ? \DateTime::createFromImmutable($dateEvenement)
+            : $dateEvenement;
 
+        $this->dateEvenement = $dateMutable;
+        $this->eventTime = $dateMutable;
         return $this;
     }
 
-    public function getPrix(): ?float
+    public function getEventTime(): ?\DateTimeInterface
     {
-        return $this->prix;
+        return $this->eventTime;
     }
 
-    public function setPrix(float $prix): static
+    public function setEventTime(?\DateTimeInterface $eventTime): static
     {
-        $this->prix = $prix;
-
-        return $this;
-    }
-
-    public function getNbPlaces(): ?int
-    {
-        return $this->nbPlaces;
-    }
-
-    public function setNbPlaces(int $nbPlaces): static
-    {
-        $this->nbPlaces = $nbPlaces;
-
-        return $this;
-    }
-
-    public function getImage(): ?string
-    {
-        return $this->image;
-    }
-
-    public function setImage(string $image): static
-    {
-        $this->image = $image;
-
-        return $this;
-    }
-
-    public function getCategorie(): ?string
-    {
-        return $this->categorie;
-    }
-
-    public function setCategorie(string $categorie): static
-    {
-        $this->categorie = $categorie;
-
+        $this->eventTime = $eventTime;
         return $this;
     }
 
@@ -228,10 +181,142 @@ class Evenement
         return $this->lieu;
     }
 
-    public function setLieu(string $lieu): static
+    public function setLieu(?string $lieu): static
     {
         $this->lieu = $lieu;
+        return $this;
+    }
 
+    public function getMaxCapacity(): ?int
+    {
+        return $this->maxCapacity;
+    }
+
+    public function setMaxCapacity(?int $maxCapacity): static
+    {
+        $this->maxCapacity = $maxCapacity;
+        return $this;
+    }
+
+    public function getCurrentCapacity(): ?int
+    {
+        return $this->currentCapacity;
+    }
+
+    public function setCurrentCapacity(int $currentCapacity): static
+    {
+        $this->currentCapacity = $currentCapacity;
+        return $this;
+    }
+
+    // Alias pour compatibilité
+    public function getNbPlaces(): ?int
+    {
+        return self::DEFAULT_CAPACITY;
+    }
+
+    public function setNbPlaces(?int $nbPlaces): static
+    {
+        $this->maxCapacity = self::DEFAULT_CAPACITY;
+        return $this;
+    }
+
+    public function getPrix(): ?string
+    {
+        return $this->prix;
+    }
+
+    public function setPrix(?string $prix): static
+    {
+        $this->prix = $prix;
+        return $this;
+    }
+
+    public function getImage(): ?string
+    {
+        return $this->image;
+    }
+
+    public function setImage(?string $image): static
+    {
+        $this->image = $image;
+        return $this;
+    }
+
+    public function getCategorie(): ?string
+    {
+        return $this->categorie;
+    }
+
+    public function setCategorie(?string $categorie): static
+    {
+        $this->categorie = $categorie;
+        return $this;
+    }
+
+    public function getStatus(): ?string
+    {
+        return $this->status;
+    }
+
+    public function setStatus(string $status): static
+    {
+        $this->status = $status;
+        return $this;
+    }
+
+    public function getCreatedAt(): ?\DateTimeInterface
+    {
+        return $this->createdAt;
+    }
+
+    public function setCreatedAt(\DateTimeInterface $createdAt): static
+    {
+        $this->createdAt = $createdAt;
+        return $this;
+    }
+
+    public function getUpdatedAt(): ?\DateTimeInterface
+    {
+        return $this->updatedAt;
+    }
+
+    public function setUpdatedAt(?\DateTimeInterface $updatedAt): static
+    {
+        $this->updatedAt = $updatedAt;
+        return $this;
+    }
+
+    public function getLat(): ?float
+    {
+        return $this->lat;
+    }
+
+    public function setLat(?float $lat): static
+    {
+        $this->lat = $lat;
+        return $this;
+    }
+
+    public function getLng(): ?float
+    {
+        return $this->lng;
+    }
+
+    public function setLng(?float $lng): static
+    {
+        $this->lng = $lng;
+        return $this;
+    }
+
+    public function getAdresse(): ?string
+    {
+        return $this->adresse;
+    }
+
+    public function setAdresse(?string $adresse): static
+    {
+        $this->adresse = $adresse;
         return $this;
     }
 
@@ -243,7 +328,17 @@ class Evenement
     public function setMotsCles(?string $motsCles): static
     {
         $this->motsCles = $motsCles;
+        return $this;
+    }
 
+    public function getCreatedBy(): ?User
+    {
+        return $this->createdBy;
+    }
+
+    public function setCreatedBy(?User $createdBy): static
+    {
+        $this->createdBy = $createdBy;
         return $this;
     }
 
@@ -261,80 +356,16 @@ class Evenement
             $this->reservations->add($reservation);
             $reservation->setEvenement($this);
         }
-
         return $this;
     }
 
     public function removeReservation(Reservation $reservation): static
     {
         if ($this->reservations->removeElement($reservation)) {
-            // set the owning side to null (unless already changed)
             if ($reservation->getEvenement() === $this) {
                 $reservation->setEvenement(null);
             }
         }
-
-        return $this;
-    }
-
-    // AJOUT : Getters/setters pour createdBy
-    public function getCreatedBy(): ?User
-    {
-        return $this->createdBy;
-    }
-
-    public function setCreatedBy(?User $createdBy): static
-    {
-        $this->createdBy = $createdBy;
-        return $this;
-    }
-
-    public function isCreatedByAdmin(): bool
-    {
-        return $this->createdBy && $this->createdBy->getEmail() === 'yesminechourou@gmail.com';
-    }
-
-    /**
-     * @return Collection<int, Siege>
-     */
-    public function getReservation(): Collection
-    {
-        return $this->reservation;
-    }
-
-    public function getLat(): ?float
-    {
-        return $this->lat;
-    }
-
-    public function setLat(float $lat): static
-    {
-        $this->lat = $lat;
-
-        return $this;
-    }
-
-    public function getLng(): ?float
-    {
-        return $this->lng;
-    }
-
-    public function setLng(float $lng): static
-    {
-        $this->lng = $lng;
-
-        return $this;
-    }
-
-    public function getAdresse(): ?string
-    {
-        return $this->adresse;
-    }
-
-    public function setAdresse(string $adresse): static
-    {
-        $this->adresse = $adresse;
-
         return $this;
     }
 
@@ -352,7 +383,6 @@ class Evenement
             $this->packs->add($pack);
             $pack->setEvenement($this);
         }
-
         return $this;
     }
 
@@ -363,7 +393,11 @@ class Evenement
                 $pack->setEvenement(null);
             }
         }
-
         return $this;
+    }
+
+    public function __toString(): string
+    {
+        return $this->titre ?? '';
     }
 }
