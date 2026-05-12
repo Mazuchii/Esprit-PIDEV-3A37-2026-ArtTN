@@ -1,0 +1,1339 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Gestion des offres - Art.tn{% endblock %}
+
+{% block nav %}
+    {% if not is_granted('ROLE_ADMIN') %}
+        {{ parent() }}
+    {% endif %}
+{% endblock %}
+
+{% block body %}
+{% if is_granted('ROLE_ADMIN') %}
+<link rel="stylesheet" href="{{ asset('css/java-user.css') }}">
+<script>document.body.classList.add('java-dashboard-page', 'offers-dashboard-page');</script>
+
+{% include 'dashboard/_sidebar.html.twig' with {'active_section': 'offers'} %}
+
+<style>
+    html,
+    body {
+        min-height: 100%;
+    }
+
+    body.offers-dashboard-page {
+        padding-top: 0 !important;
+        background: #dfe9f0 !important;
+        background-image: none !important;
+        color: #10233b;
+        font-family: 'Poppins', sans-serif;
+    }
+
+    body.offers-dashboard-page::before,
+    body.offers-dashboard-page .main-navbar,
+    body.offers-dashboard-page .front-main-nav,
+    body.offers-dashboard-page [data-cart-modal-trigger] {
+        display: none !important;
+    }
+
+    body.offers-dashboard-page > .page-container {
+        max-width: none !important;
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+
+    .offers-admin-shell {
+        min-height: 100vh;
+        margin-left: 323px;
+        padding: 28px 38px 46px 30px;
+        background: #dfe9f0;
+    }
+
+    .offers-admin-topbar {
+        min-height: 56px;
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        margin-bottom: 28px;
+    }
+
+    .offers-admin-user {
+        display: grid;
+        grid-template-columns: auto 48px;
+        align-items: center;
+        gap: 14px;
+        text-align: right;
+    }
+
+    .offers-admin-user strong {
+        display: block;
+        color: #10233b;
+        font-size: 1.06rem;
+        font-weight: 900;
+    }
+
+    .offers-admin-user span {
+        color: #77869a;
+        font-size: 0.82rem;
+    }
+
+    .offers-admin-avatar {
+        width: 48px;
+        height: 48px;
+        border-radius: 50%;
+        background: #e1b727;
+    }
+
+    .offers-stats {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(180px, 1fr));
+        gap: 24px;
+        margin-bottom: 24px;
+    }
+
+    .offers-stat-card {
+        min-height: 128px;
+        padding: 26px 20px;
+        border: 0;
+        border-radius: 14px;
+        background: #ffffff;
+        box-shadow: 0 9px 13px rgba(15, 23, 42, 0.08);
+    }
+
+    .offers-stat-card span {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        margin-bottom: 10px;
+        color: #6d7e8d;
+        font-size: 1rem;
+        font-weight: 900;
+    }
+
+    .offers-stat-card strong {
+        color: #10233b;
+        font-size: 1.92rem;
+        line-height: 1;
+        font-weight: 900;
+    }
+
+    .offers-stat-arrow {
+        display: block;
+        color: #f07a00;
+        font-size: 2rem;
+        line-height: 1;
+        font-weight: 600;
+    }
+
+    .offers-management-panel,
+    .offers-table-panel {
+        border-radius: 16px;
+        background: #ffffff;
+        box-shadow: 0 9px 13px rgba(15, 23, 42, 0.06);
+    }
+
+    .offers-management-panel {
+        padding: 28px 24px 45px;
+        margin-bottom: 34px;
+    }
+
+    .offers-section-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 20px;
+        margin-bottom: 22px;
+    }
+
+    .offers-section-head h1 {
+        margin: 0;
+        color: #173656;
+        font-size: 1.58rem;
+        font-weight: 900;
+    }
+
+    .offers-head-actions {
+        display: flex;
+        align-items: center;
+        gap: 18px;
+        flex-wrap: wrap;
+    }
+
+    .offers-search-row {
+        display: grid;
+        grid-template-columns: 180px minmax(240px, 1fr);
+        align-items: center;
+        gap: 16px;
+    }
+
+    .offers-search-form {
+        display: grid;
+        grid-template-columns: minmax(240px, 1fr) 56px;
+    }
+
+    .offers-search {
+        width: 100%;
+        height: 47px;
+        padding: 0 20px;
+        border: 1px solid #d5dce8;
+        border-radius: 12px 0 0 12px;
+        color: #66768d;
+        font-size: 0.98rem;
+    }
+
+    .offers-search:focus {
+        border-color: #e3bd2f;
+        outline: none;
+    }
+
+    .offers-btn,
+    .offers-search-btn {
+        min-height: 47px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 9px;
+        padding: 0 22px;
+        border: 0;
+        border-radius: 8px;
+        font-size: 0.9rem;
+        font-weight: 900;
+        text-decoration: none;
+        white-space: nowrap;
+        cursor: pointer;
+    }
+
+    .offers-btn.gold,
+    .offers-search-btn,
+    .offer-action-delete {
+        background: #e3bd2f;
+        color: #071323;
+    }
+
+    .offers-btn.dark,
+    .offer-action-link {
+        background: #263a5f;
+        color: #ffffff;
+    }
+
+    .offers-btn.blue {
+        background: #0f75bd;
+        color: #071323;
+    }
+
+    .offers-search-btn {
+        width: 56px;
+        padding: 0;
+        border-radius: 0 12px 12px 0;
+        font-size: 1.05rem;
+    }
+
+    .offers-table-panel {
+        padding: 14px 26px 24px;
+    }
+
+    .offers-table-wrap {
+        max-height: 470px;
+        overflow: auto;
+        border-radius: 7px;
+    }
+
+    .offers-table {
+        width: 100%;
+        min-width: 1080px;
+        border-collapse: collapse;
+        table-layout: fixed;
+        font-size: 0.9rem;
+    }
+
+    .offers-table th {
+        height: 57px;
+        padding: 0 12px;
+        border: 1px solid #263a5f;
+        background: #263a5f;
+        color: #ffffff;
+        font-weight: 900;
+        text-align: left;
+    }
+
+    .offers-table td {
+        min-height: 84px;
+        padding: 14px 12px;
+        border: 1px solid #e2e8f0;
+        color: #10233b;
+        vertical-align: middle;
+        background: #fff3b8;
+    }
+
+    .offers-table tbody tr:nth-child(even) {
+        background: #ffffff;
+    }
+
+    .offers-table tbody tr:nth-child(even) td {
+        background: #ffffff;
+    }
+
+    .offers-table-id { width: 16%; }
+    .offers-table-title { width: 16%; }
+    .offers-table-salary { width: 16%; }
+    .offers-table-candidates { width: 16%; }
+    .offers-table-desc { width: 16%; }
+    .offers-table-action { width: 16%; }
+
+    .offer-title-cell,
+    .offer-salary-cell,
+    .offer-candidates-cell {
+        font-weight: 900;
+    }
+
+    .offer-description-cell {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .offer-actions-stack {
+        display: grid;
+        gap: 8px;
+    }
+
+    .offer-actions-stack form {
+        margin: 0;
+    }
+
+    .offer-action-link,
+    .offer-action-delete {
+        width: 100%;
+        min-height: 38px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        padding: 0 12px;
+        border: 0;
+        border-radius: 8px;
+        font-size: 0.86rem;
+        font-weight: 900;
+        text-decoration: none;
+        cursor: pointer;
+    }
+
+    .offers-empty {
+        padding: 38px;
+        color: #49617f;
+        text-align: center;
+        font-weight: 700;
+    }
+
+    .offer-stats-modal {
+        position: fixed;
+        inset: 0;
+        z-index: 3000;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        padding: 24px;
+        background: rgba(15, 23, 42, 0.34);
+    }
+
+    .offer-stats-modal.is-open {
+        display: flex;
+    }
+
+    .offer-stats-window {
+        width: 590px;
+        max-width: calc(100vw - 32px);
+        min-height: 481px;
+        background: #f4f4f4;
+        border: 1px solid #cfd3d8;
+        box-shadow: 0 18px 45px rgba(15, 23, 42, 0.28);
+    }
+
+    .offer-stats-titlebar {
+        height: 30px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 10px 0 5px;
+        color: #1f1f1f;
+        font-family: Arial, sans-serif;
+        font-size: 12px;
+        line-height: 1;
+        user-select: none;
+    }
+
+    .offer-stats-titlebar span:first-child {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .offer-stats-window-controls {
+        display: flex;
+        align-items: center;
+        gap: 24px;
+        color: #2c3137;
+        font-size: 16px;
+    }
+
+    .offer-stats-close {
+        border: 0;
+        background: transparent;
+        color: #2c3137;
+        font: inherit;
+        cursor: pointer;
+    }
+
+    .offer-stats-chart {
+        width: 468px;
+        height: 380px;
+        display: grid;
+        grid-template-columns: 54px 1fr;
+        grid-template-rows: 140px 175px 44px;
+        margin: 39px auto 0;
+        font-family: Arial, sans-serif;
+    }
+
+    .offer-stats-axis {
+        grid-row: 1 / 2;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        padding: 0 7px 0 0;
+        color: #777777;
+        font-size: 10px;
+        text-align: right;
+    }
+
+    .offer-stats-plot {
+        position: relative;
+        grid-column: 2;
+        grid-row: 1 / 2;
+        display: flex;
+        align-items: end;
+        gap: 21px;
+        padding: 0 13px;
+        border-left: 1px solid #b8b8b8;
+        border-bottom: 1px solid #777777;
+        background:
+            repeating-linear-gradient(to right, transparent 0, transparent 33px, #dddddd 34px, transparent 35px),
+            repeating-linear-gradient(to bottom, transparent 0, transparent 34px, #dddddd 35px, transparent 36px);
+    }
+
+    .offer-stats-bar {
+        width: 18px;
+        min-height: 1px;
+        background: #f45b24;
+    }
+
+    .offer-stats-labels {
+        grid-column: 2;
+        grid-row: 2;
+        display: flex;
+        align-items: start;
+        gap: 21px;
+        padding: 8px 13px 0;
+    }
+
+    .offer-stats-label {
+        width: 18px;
+        height: 165px;
+        color: #6b6b6b;
+        font-size: 10px;
+        line-height: 1.2;
+        writing-mode: vertical-rl;
+        text-orientation: mixed;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .offer-stats-legend {
+        grid-column: 1 / 3;
+        grid-row: 3;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+    }
+
+    .offer-stats-legend-box {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        padding: 7px 8px;
+        border: 1px solid #dadada;
+        border-radius: 3px;
+        background: #ffffff;
+        color: #555555;
+        font-size: 12px;
+    }
+
+    .offer-stats-legend-color {
+        width: 16px;
+        height: 16px;
+        background: #f45b24;
+    }
+
+    .offer-stats-empty {
+        grid-column: 1 / 3;
+        color: #777777;
+        text-align: center;
+        font-size: 13px;
+    }
+
+    .offer-edit-modal {
+        position: fixed;
+        inset: 0;
+        z-index: 3100;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        padding: 24px;
+        background: rgba(15, 23, 42, 0.18);
+        backdrop-filter: blur(5px);
+    }
+
+    .offer-edit-modal.is-open {
+        display: flex;
+    }
+
+    .offer-edit-window {
+        width: 534px;
+        max-width: calc(100vw - 28px);
+        overflow: hidden;
+        border: 2px solid #d8ae2a;
+        border-radius: 8px;
+        background: #ffffff;
+        box-shadow: 0 28px 60px rgba(15, 23, 42, 0.28);
+    }
+
+    .offer-edit-titlebar {
+        height: 30px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 12px 0 8px;
+        border-bottom: 1px solid #e5e7eb;
+        background: #f3f4f6;
+        color: #262626;
+        font-family: Arial, sans-serif;
+        font-size: 12px;
+        line-height: 1;
+    }
+
+    .offer-edit-titlebar span:first-child {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .offer-edit-window-controls {
+        display: flex;
+        align-items: center;
+        gap: 28px;
+        font-size: 16px;
+    }
+
+    .offer-edit-close {
+        border: 0;
+        background: transparent;
+        color: #2c3137;
+        font: inherit;
+        cursor: pointer;
+    }
+
+    .offer-edit-form {
+        padding: 28px 25px 27px;
+    }
+
+    .offer-edit-heading {
+        margin: 0 0 18px;
+        padding-bottom: 17px;
+        border-bottom: 1px solid #d5d5d5;
+        color: #d19000;
+        font-size: 1rem;
+        font-weight: 900;
+    }
+
+    .offer-edit-field {
+        margin-bottom: 16px;
+    }
+
+    .offer-edit-field label {
+        display: block;
+        margin-bottom: 7px;
+        color: #172234;
+        font-size: 0.78rem;
+        font-weight: 900;
+    }
+
+    .offer-edit-input,
+    .offer-edit-textarea {
+        width: 100%;
+        border: 1px solid #d8dfe8;
+        border-radius: 8px;
+        background: #ffffff;
+        color: #172234;
+        font-size: 0.78rem;
+        font-family: Arial, sans-serif;
+        box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.04);
+    }
+
+    .offer-edit-input {
+        height: 18px;
+        padding: 0 10px;
+    }
+
+    .offer-edit-input:focus,
+    .offer-edit-textarea:focus {
+        border-color: #d8ae2a;
+        outline: none;
+        box-shadow: 0 0 0 1px rgba(216, 174, 42, 0.28);
+    }
+
+    .offer-edit-textarea {
+        min-height: 118px;
+        resize: vertical;
+        padding: 8px;
+        line-height: 1.3;
+    }
+
+    .offer-edit-description {
+        min-height: 178px;
+    }
+
+    .offer-edit-ai {
+        min-height: 33px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0 16px;
+        border: 0;
+        border-radius: 7px;
+        background: #d8ae2a;
+        color: #071323;
+        font-size: 0.78rem;
+        font-weight: 900;
+        cursor: pointer;
+    }
+
+    .offer-edit-ai:disabled {
+        opacity: 0.72;
+        cursor: wait;
+    }
+
+    .offer-edit-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 15px;
+        margin-top: 26px;
+    }
+
+    .offer-edit-cancel,
+    .offer-edit-save {
+        min-width: 80px;
+        min-height: 35px;
+        border-radius: 8px;
+        font-size: 0.78rem;
+        font-weight: 900;
+        cursor: pointer;
+    }
+
+    .offer-edit-cancel {
+        border: 1px solid #d8dfe8;
+        background: #ffffff;
+        color: #243653;
+    }
+
+    .offer-edit-save {
+        border: 0;
+        background: #d8ae2a;
+        color: #071323;
+    }
+
+    @media (max-width: 1100px) {
+        body.offers-dashboard-page .sidebar {
+            display: none !important;
+        }
+
+        .offers-admin-shell {
+            margin-left: 0;
+            padding: 20px 14px 36px;
+        }
+
+        .offers-stats,
+        .offers-search-row {
+            grid-template-columns: 1fr;
+        }
+
+        .offers-section-head {
+            align-items: flex-start;
+            flex-direction: column;
+        }
+
+        .offers-search,
+        .offers-search-btn {
+            border-radius: 8px;
+        }
+    }
+</style>
+
+<main class="offers-admin-shell">
+    <header class="offers-admin-topbar">
+        <div class="offers-admin-user">
+            <div>
+                <strong>{{ app.user ? app.user.prenom|default(app.user.email) : 'Guellouz' }}</strong>
+                <span>Administrator</span>
+            </div>
+            <span class="offers-admin-avatar" aria-hidden="true"></span>
+        </div>
+    </header>
+
+    <div class="offers-stats">
+        <article class="offers-stat-card">
+            <span><i class="fas fa-briefcase" aria-hidden="true"></i> Offres</span>
+            <strong>{{ total_offers|default(offer_jobs|length) }}</strong>
+        </article>
+        <article class="offers-stat-card">
+            <span><i class="fas fa-list" aria-hidden="true"></i> Candidatures</span>
+            <strong>{{ total_candidatures|default(0) }}</strong>
+        </article>
+        <article class="offers-stat-card">
+            <span><i class="fas fa-dollar-sign" aria-hidden="true"></i> Salaire (tri)</span>
+            <span class="offers-stat-arrow">{{ salary_sort|default('desc') == 'asc' ? '↓' : '↑' }}</span>
+        </article>
+    </div>
+
+    <section class="offers-management-panel">
+        <div class="offers-section-head">
+            <h1><i class="fas fa-chart-line" aria-hidden="true"></i> Gestion des Offres</h1>
+            <div class="offers-head-actions">
+                <button class="offers-btn gold" type="button" data-offer-create-open data-create-action="{{ path('app_offer_job_new') }}"><i class="fas fa-plus" aria-hidden="true"></i> Ajouter une offre</button>
+                <a class="offers-btn dark" href="{{ path('app_offer_job_index') }}"><i class="fas fa-sync-alt" aria-hidden="true"></i> Actualiser</a>
+                <button class="offers-btn blue" type="button" data-offer-stats-open><i class="fas fa-chart-bar" aria-hidden="true"></i> Statistiques</button>
+            </div>
+        </div>
+
+        <div class="offers-search-row">
+            <a class="offers-btn gold" href="{{ path('app_offer_job_index', {'q': offer_search|default(''), 'salary_sort': salary_sort|default('desc') == 'asc' ? 'desc' : 'asc'}) }}">
+                <i class="fas fa-sort-amount-down-alt" aria-hidden="true"></i>
+                Salaire {{ salary_sort|default('desc') == 'asc' ? 'Asc' : 'Desc' }}
+            </a>
+            <form class="offers-search-form" method="get" action="{{ path('app_offer_job_index') }}">
+                <input type="hidden" name="salary_sort" value="{{ salary_sort|default('desc') }}">
+                <input class="offers-search" name="q" value="{{ offer_search|default('') }}" type="search" placeholder="Rechercher par titre ou description..." aria-label="Rechercher par titre ou description">
+                <button class="offers-search-btn" type="submit" aria-label="Rechercher"><i class="fas fa-search" aria-hidden="true"></i></button>
+            </form>
+        </div>
+    </section>
+
+    <section class="offers-table-panel">
+        <div class="offers-table-wrap">
+            <table class="offers-table">
+                <thead>
+                    <tr>
+                        <th class="offers-table-id">ID</th>
+                        <th class="offers-table-title">Titre</th>
+                        <th class="offers-table-salary">Salaire</th>
+                        <th class="offers-table-candidates">Candidatures</th>
+                        <th class="offers-table-desc">Description</th>
+                        <th class="offers-table-action">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                {% for offer_job in offer_jobs %}
+                    <tr>
+                        <td>{{ offer_job.id }}</td>
+                        <td class="offer-title-cell">{{ offer_job.titre }}</td>
+                        <td class="offer-salary-cell">
+                            {% if offer_job.salaire %}
+                                {{ offer_job.salaire|number_format(0, '.', ' ') }}<br>DT
+                            {% else %}
+                                A negocier
+                            {% endif %}
+                        </td>
+                        <td class="offer-candidates-cell">{{ offer_job.demandeJobs|length }}</td>
+                        <td class="offer-description-cell" title="{{ offer_job.description|default('Aucune description') }}">
+                            {{ offer_job.description|default('Aucune description') }}
+                        </td>
+                        <td>
+                            <div class="offer-actions-stack">
+                                <a href="{{ path('app_offer_job_show', {'id': offer_job.id}) }}" class="offer-action-link">
+                                    <i class="fas fa-eye" aria-hidden="true"></i> Details
+                                </a>
+                                <button type="button" class="offer-action-link" data-offer-edit-open data-offer-id="{{ offer_job.id }}">
+                                    <i class="fas fa-pen" aria-hidden="true"></i> Modifier
+                                </button>
+                                <form method="post" action="{{ path('app_offer_job_delete', {'id': offer_job.id}) }}" onsubmit="return confirm('Supprimer cette offre ?');">
+                                    <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ offer_job.id) }}">
+                                    <button type="submit" class="offer-action-delete">
+                                        <i class="fas fa-trash" aria-hidden="true"></i> Supprimer
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                {% else %}
+                    <tr>
+                        <td colspan="6" class="offers-empty">Aucune offre publiee pour le moment.</td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+</main>
+
+<div class="offer-stats-modal" id="offer-stats-modal" aria-hidden="true">
+    <div class="offer-stats-window" role="dialog" aria-modal="true" aria-labelledby="offer-stats-title">
+        <div class="offer-stats-titlebar">
+            <span id="offer-stats-title"><span aria-hidden="true">▣</span> Statistiques des Offres</span>
+            <span class="offer-stats-window-controls" aria-hidden="true">
+                <span>-</span>
+                <span>□</span>
+                <button class="offer-stats-close" type="button" data-offer-stats-close aria-label="Fermer">&times;</button>
+            </span>
+        </div>
+
+        <section class="offer-stats-chart" aria-label="Salaire par offre">
+            {% if salary_stats is empty %}
+                <p class="offer-stats-empty">Aucune offre disponible.</p>
+            {% else %}
+                <div class="offer-stats-axis" aria-hidden="true">
+                    {% for tick in axis_ticks %}
+                        <span>{{ tick|number_format(0, ',', ',') }}</span>
+                    {% endfor %}
+                </div>
+
+                <div class="offer-stats-plot">
+                    {% for stat in salary_stats %}
+                        <div class="offer-stats-bar"
+                             title="{{ stat.title }} : {{ stat.salary|number_format(0, '.', ' ') }} DT"
+                             style="height: {{ axis_max > 0 ? ((stat.salary * 100) / axis_max)|round(2) : 0 }}%;"></div>
+                    {% endfor %}
+                </div>
+
+                <div class="offer-stats-labels" aria-hidden="true">
+                    {% for stat in salary_stats %}
+                        <div class="offer-stats-label">{{ stat.title }}</div>
+                    {% endfor %}
+                </div>
+
+                <div class="offer-stats-legend">
+                    <span class="offer-stats-legend-box">
+                        <span class="offer-stats-legend-color" aria-hidden="true"></span>
+                        Salaire par Offre (DT)
+                    </span>
+                </div>
+            {% endif %}
+        </section>
+    </div>
+</div>
+
+<div class="offer-edit-modal" id="offer-edit-modal" aria-hidden="true">
+    <div class="offer-edit-window" role="dialog" aria-modal="true" aria-labelledby="offer-edit-title">
+        <div class="offer-edit-titlebar">
+            <span><span aria-hidden="true">▣</span> <span id="offer-edit-window-title">Modifier l'offre</span></span>
+            <span class="offer-edit-window-controls" aria-hidden="true">
+                <span>-</span>
+                <span>□</span>
+                <button class="offer-edit-close" type="button" data-offer-edit-close aria-label="Fermer">&times;</button>
+            </span>
+        </div>
+
+        <form class="offer-edit-form" id="offer-edit-form" method="post">
+            <h2 class="offer-edit-heading" id="offer-edit-title">Gestion de l'Offre Artistique</h2>
+            <input type="hidden" name="offer_job[_token]" value="{{ csrf_token('offer_job') }}">
+
+            <div class="offer-edit-field">
+                <label for="offer-edit-titre">Titre de la mission</label>
+                <input class="offer-edit-input" id="offer-edit-titre" name="offer_job[titre]" type="text" required>
+            </div>
+
+            <div class="offer-edit-field">
+                <label for="offer-edit-prompt">Prompt IA</label>
+                <textarea class="offer-edit-textarea" id="offer-edit-prompt" placeholder="Ex: Genere une offre claire pour un developpeur Java backend senior avec Spring Boot, SQL, microservices, API REST, Git, tests unitaires, travail en equipe, autonomie et communication."></textarea>
+            </div>
+
+            <div class="offer-edit-field">
+                <button class="offer-edit-ai" type="button" id="offer-edit-ai-button" data-generate-url="{{ path('app_offer_job_generate_description') }}" data-generate-token="{{ csrf_token('offer_ai_generate') }}">Generer l'offre avec IA</button>
+            </div>
+
+            <div class="offer-edit-field">
+                <label for="offer-edit-description">Description generee</label>
+                <textarea class="offer-edit-textarea offer-edit-description" id="offer-edit-description" name="offer_job[description]" placeholder="Le contenu genere apparaitra ici..." required></textarea>
+            </div>
+
+            <div class="offer-edit-field">
+                <label for="offer-edit-salaire">Salaire (DT)</label>
+                <input class="offer-edit-input" id="offer-edit-salaire" name="offer_job[salaire]" type="number" min="0" step="0.01" placeholder="Ex: 1500">
+            </div>
+
+            <div class="offer-edit-actions">
+                <button class="offer-edit-cancel" type="button" data-offer-edit-close>Annuler</button>
+                <button class="offer-edit-save" type="submit">Enregistrer</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const modal = document.getElementById('offer-stats-modal');
+        const openButton = document.querySelector('[data-offer-stats-open]');
+        const closeButton = document.querySelector('[data-offer-stats-close]');
+
+        if (!modal || !openButton || !closeButton) {
+            return;
+        }
+
+        function openModal() {
+            modal.classList.add('is-open');
+            modal.setAttribute('aria-hidden', 'false');
+            closeButton.focus();
+        }
+
+        function closeModal() {
+            modal.classList.remove('is-open');
+            modal.setAttribute('aria-hidden', 'true');
+            openButton.focus();
+        }
+
+        openButton.addEventListener('click', openModal);
+        closeButton.addEventListener('click', closeModal);
+        modal.addEventListener('click', function (event) {
+            if (event.target === modal) {
+                closeModal();
+            }
+        });
+        document.addEventListener('keydown', function (event) {
+            if (event.key === 'Escape' && modal.classList.contains('is-open')) {
+                closeModal();
+            }
+        });
+    });
+</script>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const modal = document.getElementById('offer-edit-modal');
+        const form = document.getElementById('offer-edit-form');
+        const titleInput = document.getElementById('offer-edit-titre');
+        const windowTitle = document.getElementById('offer-edit-window-title');
+        const promptInput = document.getElementById('offer-edit-prompt');
+        const descriptionInput = document.getElementById('offer-edit-description');
+        const salaryInput = document.getElementById('offer-edit-salaire');
+        const generateButton = document.getElementById('offer-edit-ai-button');
+        const openButtons = document.querySelectorAll('[data-offer-edit-open]');
+        const createButton = document.querySelector('[data-offer-create-open]');
+        const closeButtons = document.querySelectorAll('[data-offer-edit-close]');
+        const offers = {{ offer_jobs|map(offer_job => {
+            id: offer_job.id,
+            title: offer_job.titre,
+            description: offer_job.description,
+            salary: offer_job.salaire,
+            action: path('app_offer_job_edit', {'id': offer_job.id})
+        })|json_encode|raw }};
+
+        if (!modal || !form || !titleInput || !descriptionInput || !salaryInput || !generateButton || !windowTitle) {
+            return;
+        }
+
+        function findOffer(id) {
+            return offers.find((offer) => String(offer.id) === String(id));
+        }
+
+        function openEditModal(offer) {
+            windowTitle.textContent = "Modifier l'offre";
+            form.action = offer.action;
+            titleInput.value = offer.title || '';
+            promptInput.value = '';
+            descriptionInput.value = offer.description || '';
+            salaryInput.value = offer.salary !== null && offer.salary !== undefined ? offer.salary : '';
+            modal.classList.add('is-open');
+            modal.setAttribute('aria-hidden', 'false');
+            titleInput.focus();
+            titleInput.select();
+        }
+
+        function openCreateModal() {
+            windowTitle.textContent = 'Nouvelle Offre';
+            form.action = createButton.dataset.createAction;
+            titleInput.value = '';
+            promptInput.value = '';
+            descriptionInput.value = '';
+            salaryInput.value = '';
+            modal.classList.add('is-open');
+            modal.setAttribute('aria-hidden', 'false');
+            titleInput.focus();
+        }
+
+        function closeModal() {
+            modal.classList.remove('is-open');
+            modal.setAttribute('aria-hidden', 'true');
+        }
+
+        openButtons.forEach((button) => {
+            button.addEventListener('click', function () {
+                const offer = findOffer(button.dataset.offerId);
+                if (offer) {
+                    openEditModal(offer);
+                }
+            });
+        });
+
+        if (createButton) {
+            createButton.addEventListener('click', openCreateModal);
+        }
+
+        closeButtons.forEach((button) => button.addEventListener('click', closeModal));
+
+        modal.addEventListener('click', function (event) {
+            if (event.target === modal) {
+                closeModal();
+            }
+        });
+
+        document.addEventListener('keydown', function (event) {
+            if (event.key === 'Escape' && modal.classList.contains('is-open')) {
+                closeModal();
+            }
+        });
+
+        function cleanWords(value) {
+            return value
+                .split(/[,;\n]+/)
+                .map((word) => word.trim())
+                .filter((word) => word.length > 1);
+        }
+
+        function uniqueWords(words) {
+            const seen = new Set();
+            return words.filter((word) => {
+                const key = word.toLowerCase();
+                if (seen.has(key)) {
+                    return false;
+                }
+                seen.add(key);
+                return true;
+            });
+        }
+
+        function sentenceList(items, fallback) {
+            const values = uniqueWords(items).slice(0, 8);
+            if (values.length === 0) {
+                return fallback;
+            }
+            if (values.length === 1) {
+                return values[0];
+            }
+            return values.slice(0, -1).join(', ') + ' et ' + values[values.length - 1];
+        }
+
+        function detectSeniority(text) {
+            const source = text.toLowerCase();
+            if (source.includes('senior') || source.includes('experimente') || source.includes('expert')) {
+                return 'experimente';
+            }
+            if (source.includes('junior') || source.includes('debutant')) {
+                return 'junior';
+            }
+            return 'confirme';
+        }
+
+        function buildRichDescription(title, prompt) {
+            const source = (title + ' ' + prompt).trim();
+            const words = cleanWords(prompt);
+            const seniority = detectSeniority(source);
+            const technicalHints = words.filter((word) => /php|symfony|java|spring|sql|api|rest|git|figma|ux|ui|design|photoshop|illustrator|react|angular|vue|node|python|laravel|seo|marketing|vente|museographie|curation|communication|microservice|test/i.test(word));
+            const softHints = words.filter((word) => /equipe|autonomie|communication|rigueur|creativite|organisation|leadership|analyse|adaptation|initiative/i.test(word));
+            const technicalSkills = sentenceList(technicalHints, 'les outils et methodes lies au poste');
+            const softSkills = sentenceList(softHints, 'la rigueur, l autonomie, la communication et l esprit d equipe');
+            const context = prompt || 'participer au developpement et au rayonnement des projets culturels du musee';
+
+            return [
+                'Nous recherchons un profil ' + seniority + ' pour le poste de ' + title + '. Vous rejoindrez une equipe dynamique au sein de Museum Digital afin de contribuer a des projets culturels ambitieux, visibles et utiles aux visiteurs comme aux equipes internes.',
+                '',
+                'Votre mission consistera a transformer les besoins exprimes en solutions concretes, fiables et bien structurees. Vous interviendrez sur la conception, la realisation, l amelioration continue et le suivi des livrables, avec une attention particuliere portee a la qualite, aux delais et a l experience utilisateur.',
+                '',
+                'Missions principales :',
+                '- Analyser le besoin et proposer des solutions adaptees au contexte du musee.',
+                '- Produire un travail clair, maintenable et coherent avec les objectifs du projet.',
+                '- Collaborer avec les equipes metier, techniques et creatives.',
+                '- Participer aux tests, aux corrections et a l optimisation des resultats.',
+                '- Documenter les choix importants et assurer un suivi regulier de l avancement.',
+                '',
+                'Profil recherche :',
+                '- Bonne maitrise de ' + technicalSkills + '.',
+                '- Capacite a comprendre rapidement un besoin et a le traduire en actions concretes.',
+                '- Sens du detail, methode et envie de produire un travail de qualite.',
+                '- Qualites humaines attendues : ' + softSkills + '.',
+                '',
+                'Contexte du besoin : ' + context,
+                '',
+                'Nous offrons un environnement professionnel stimulant, une mission valorisante dans le domaine culturel, et la possibilite de contribuer directement a des experiences numeriques et artistiques de qualite.'
+            ].join('\n');
+        }
+
+        generateButton.addEventListener('click', async function () {
+            const title = titleInput.value.trim() || 'ce poste';
+            const prompt = promptInput.value.trim();
+            const originalText = generateButton.textContent;
+
+            generateButton.disabled = true;
+            generateButton.textContent = 'Generation en cours...';
+
+            try {
+                const response = await fetch(generateButton.dataset.generateUrl, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        title,
+                        prompt,
+                        _token: generateButton.dataset.generateToken,
+                    }),
+                });
+                const data = await response.json();
+
+                if (response.ok && data.success && data.description) {
+                    descriptionInput.value = data.description;
+                } else {
+                    descriptionInput.value = buildRichDescription(title, prompt);
+                }
+            } catch (error) {
+                descriptionInput.value = buildRichDescription(title, prompt);
+            } finally {
+                generateButton.disabled = false;
+                generateButton.textContent = originalText;
+                descriptionInput.focus();
+            }
+        });
+    });
+</script>
+{% else %}
+<style>
+body {
+    background: #f6f2ec !important;
+    color: #17172a;
+}
+
+body::before {
+    display: none !important;
+}
+
+body > .page-container {
+    max-width: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+}
+
+.main-page-title {
+    display: none !important;
+}
+
+.glass-section-card {
+    width: 100%;
+    min-height: calc(100vh - 148px);
+    margin: 0 !important;
+    padding: 48px 56px 96px !important;
+    background: #f6f2ec !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+}
+
+.offer-topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    flex-wrap: wrap;
+    margin-bottom: 36px;
+    padding-bottom: 18px;
+    border-bottom: 1px solid #e7e0d4;
+}
+
+.offer-topbar h2 {
+    margin: 0 !important;
+    color: #17172a !important;
+    font-family: 'Poppins', sans-serif !important;
+    font-size: 1.9rem;
+    font-weight: 900;
+}
+
+.offer-subtitle {
+    margin: 4px 0 0;
+    color: #5f6f86;
+}
+
+.offer-user-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.offer-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(240px, 1fr));
+    gap: 28px;
+    max-width: 1485px;
+}
+
+.offer-card {
+    min-height: 244px;
+    display: flex;
+    flex-direction: column;
+    background: #fff;
+    border: 1px solid #d7a928;
+    border-radius: 11px;
+    padding: 24px 25px;
+    box-shadow: 0 8px 16px rgba(15, 23, 42, 0.09);
+}
+
+.offer-title {
+    margin: 0;
+    color: #172234;
+    font-size: 1.22rem;
+    line-height: 1.3;
+    font-weight: 900;
+}
+
+.offer-meta {
+    margin-top: 12px;
+}
+
+.offer-pill {
+    display: block;
+    width: fit-content;
+    color: #cf8900;
+    font-size: 0.93rem;
+    font-weight: 900;
+}
+
+.offer-actions {
+    margin-top: auto;
+    display: flex;
+    gap: 13px;
+    flex-wrap: wrap;
+}
+
+.action-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 45px;
+    min-width: 143px;
+    padding: 0 18px;
+    border-radius: 8px;
+    background: #d8b32e;
+    color: #070b22;
+    font-size: 0.94rem;
+    font-weight: 900;
+    text-decoration: none;
+    border: 0;
+    cursor: pointer;
+    font-family: inherit;
+}
+
+.action-btn.favorite-active {
+    background: #17172a;
+    color: #fff;
+}
+
+.action-btn.is-disabled {
+    background: #e8eaf0;
+    color: #8a91a0;
+    cursor: not-allowed;
+    pointer-events: none;
+}
+
+.already-applied-msg {
+    width: 100%;
+    color: #1f6f4a;
+    font-size: 0.82rem;
+    font-weight: 900;
+}
+
+.favorite-form {
+    margin: 0;
+}
+
+@media (max-width: 1220px) {
+    .offer-grid { grid-template-columns: repeat(3, minmax(240px, 1fr)); }
+}
+
+@media (max-width: 900px) {
+    .glass-section-card { padding: 34px 22px 80px !important; }
+    .offer-grid { grid-template-columns: repeat(2, minmax(220px, 1fr)); }
+}
+
+@media (max-width: 620px) {
+    .offer-grid { grid-template-columns: 1fr; }
+}
+</style>
+
+<h1 class="main-page-title">Espace Recrutement</h1>
+
+<div class="glass-section-card">
+    <div class="offer-topbar">
+        <div>
+            <h2>{{ show_favorites|default(false) ? 'Mes favoris' : "Offres d'emploi" }}</h2>
+            <p class="offer-subtitle">{{ offer_jobs|length }} offre(s) {{ show_favorites|default(false) ? 'favorite(s)' : 'disponible(s)' }}</p>
+        </div>
+        <div class="offer-user-actions">
+            {% if show_favorites|default(false) %}
+                <a href="{{ path('app_offer_job_index') }}" class="action-btn"><i class="fas fa-briefcase" aria-hidden="true"></i> Toutes les offres</a>
+            {% else %}
+                <a href="{{ path('app_offer_job_favorites') }}" class="action-btn"><i class="fas fa-star" aria-hidden="true"></i> Mes favoris</a>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="offer-grid">
+        {% for offer_job in offer_jobs %}
+            <article class="offer-card">
+                {% set alreadyApplied = offer_job.id in applied_offer_ids|default([]) %}
+                <h3 class="offer-title">{{ offer_job.titre }}</h3>
+                <div class="offer-meta">
+                    <span class="offer-pill">Salaire: {{ offer_job.salaire ? offer_job.salaire ~ ' DT' : 'A negocier' }}</span>
+                </div>
+                <div style="margin-top: 26px; color: #4e596a; line-height: 1.42;">
+                    {{ offer_job.description|default('Aucune description')|slice(0, 180) }}{% if offer_job.description and offer_job.description|length > 180 %}...{% endif %}
+                </div>
+                <div class="offer-actions">
+                    {% if alreadyApplied %}
+                        <span class="action-btn is-disabled">Deja postule</span>
+                        <span class="already-applied-msg">Vous avez deja postule a cette offre.</span>
+                    {% else %}
+                        <a href="{{ path('app_demande_job_new', {'offre_id': offer_job.id}) }}" class="action-btn">Postuler</a>
+                    {% endif %}
+                    {% if app.user %}
+                        {% set isFavorite = offer_job.id in favorite_offer_ids|default([]) %}
+                        <form method="post" action="{{ path('app_offer_job_toggle_favorite', {'id': offer_job.id}) }}" class="favorite-form">
+                            <input type="hidden" name="_token" value="{{ csrf_token('favorite_offer' ~ offer_job.id) }}">
+                            {% if show_favorites|default(false) %}
+                                <input type="hidden" name="redirect_to" value="favorites">
+                            {% endif %}
+                            <button type="submit" class="action-btn {{ isFavorite ? 'favorite-active' : '' }}">
+                                <i class="fas fa-star" aria-hidden="true"></i>
+                                {{ isFavorite ? 'Retirer favori' : 'Ajouter fav...' }}
+                            </button>
+                        </form>
+                    {% else %}
+                        <a href="{{ path('app_login') }}" class="action-btn"><i class="fas fa-star" aria-hidden="true"></i> Ajouter fav...</a>
+                    {% endif %}
+                </div>
+            </article>
+        {% else %}
+            <div style="text-align: center; padding: 35px 20px; color: #6d5842;">
+                <p style="margin: 0; font-style: italic;">{{ show_favorites|default(false) ? 'Aucune offre favorite pour le moment.' : 'Aucune offre publiee pour le moment.' }}</p>
+            </div>
+        {% endfor %}
+    </div>
+</div>
+{% endif %}
+{% endblock %}

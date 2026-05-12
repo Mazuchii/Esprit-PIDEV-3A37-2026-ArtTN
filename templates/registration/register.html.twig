@@ -1,0 +1,55 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Inscription{% endblock %}
+
+{% block nav %}{% endblock %}
+
+{% block body %}
+<link rel="stylesheet" href="{{ asset('css/java-user.css') }}">
+<script>document.body.classList.add('java-auth-page');</script>
+
+<a href="{{ path('app_home') }}" class="java-back-link" title="Retour a l'accueil"><i class="fas fa-arrow-left"></i></a>
+
+<div class="java-auth-shell">
+    <section class="java-auth-visual is-cover">
+        <div class="java-auth-poster">
+            <img src="{{ asset('images/background.jpg') }}" alt="Musee Digital">
+            <div class="java-auth-caption">
+                <strong>Explorez les profondeurs de l'histoire.</strong>
+                <span>Bienvenue sur le Portail National des Musees.</span>
+            </div>
+        </div>
+    </section>
+
+    <section class="java-auth-panel is-warm">
+        <div class="java-auth-card">
+            <div class="java-auth-brand">
+                <i class="fas fa-landmark"></i>
+                MUSEUM DIGITAL
+            </div>
+            <h1 class="java-auth-title" style="font-size: 1.55rem;">Create your account</h1>
+
+            {{ form_start(registrationForm, {'attr': {'class': 'modern-form'}}) }}
+                <div class="java-photo-zone">
+                    <div class="java-avatar-preview"><i class="fas fa-user"></i></div>
+                </div>
+
+                {{ form_row(registrationForm.nom) }}
+                {{ form_row(registrationForm.prenom) }}
+                {{ form_row(registrationForm.email) }}
+                {{ form_row(registrationForm.plainPassword) }}
+                <div class="java-file-row">
+                    {{ form_row(registrationForm.profilePictureFile) }}
+                </div>
+
+                <button type="submit" class="java-gold-button" style="margin-top: 38px;">Sign Up</button>
+
+                <div class="java-auth-footer">
+                    Already have an account?
+                    <a href="{{ path('app_login') }}" class="java-auth-link">Log In</a>
+                </div>
+            {{ form_end(registrationForm) }}
+        </div>
+    </section>
+</div>
+{% endblock %}

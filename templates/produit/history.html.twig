@@ -1,0 +1,79 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Historique des Commandes - Art.tn{% endblock %}
+
+{% block body %}
+<div class="glass-section-card">
+    <h1 class="category-section-title">Historique de mes Commandes</h1>
+
+    {% for message in app.flashes('error') %}
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    {% endfor %}
+
+    {% if confirmedOrders|length > 0 %}
+        {% for commande in confirmedOrders %}
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5>{{ commande.date|date('d/m/Y H:i') }}</h5>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-info">
+                        <i class="fas fa-truck"></i>
+                        {% if commande.status == 'PENDING_PAYMENT' %}
+                            Cette commande attend le paiement.
+                        {% elseif commande.status == 'CANCELLED' %}
+                            Cette commande a été annulée.
+                        {% else %}
+                            Cette commande est en cours de livraison.
+                        {% endif %}
+                    </div>
+                    <table class="table table-sm">
+                        <thead>
+                            <tr>
+                                <th>Produit</th>
+                                <th>Quantité</th>
+                                <th>Prix Unitaire</th>
+                                <th>Sous-total</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% set total = 0 %}
+                            {% for cc in commande.commandeConfirmes %}
+                                <tr>
+                                    <td>{{ cc.produit.nom }}</td>
+                                    <td>{{ cc.quantite }}</td>
+                                    <td>{{ cc.produit.prix }} TND</td>
+                                    <td>{{ cc.prixTotal }} TND</td>
+                                </tr>
+                                {% set total = total + cc.prixTotal %}
+                            {% endfor %}
+                        </tbody>
+                        <tfoot>
+                            <tr>
+                                <th colspan="3">Total</th>
+                                <th>{{ total }} TND</th>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            </div>
+        {% endfor %}
+    {% else %}
+        <div class="text-center py-5">
+            <div style="font-size: 5rem; color: var(--beige); margin-bottom: 20px;">
+                <i class="fas fa-history"></i>
+            </div>
+            <h3 style="color: var(--marron);">Aucune commande confirmée</h3>
+            <p style="color: var(--marron);">Vous n'avez pas encore confirmé de commandes.</p>
+            <a href="{{ path('produits_front') }}" class="btn btn-art">Voir les Produits</a>
+        </div>
+    {% endif %}
+
+    <div class="text-center mt-4">
+        <a href="{{ path('produits_front') }}" class="btn btn-art">Retour aux Produits</a>
+    </div>
+</div>
+{% endblock %}

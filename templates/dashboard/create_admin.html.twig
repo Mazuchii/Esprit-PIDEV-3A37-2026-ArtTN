@@ -1,0 +1,50 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Creer un Administrateur{% endblock %}
+
+{% block nav %}{% endblock %}
+
+{% block body %}
+<link rel="stylesheet" href="{{ asset('css/java-user.css') }}">
+<script>document.body.classList.add('java-dashboard-page', 'java-admin-form-page');</script>
+
+{% include 'dashboard/_sidebar.html.twig' with {'active_section': 'users'} %}
+
+<div class="dashboard-container">
+    <section class="java-admin-card">
+        <div class="java-admin-card-header">
+            <a href="{{ path('app_dashboard', {'section': 'users'}) }}"><i class="fas fa-arrow-left"></i> Retour au Dashboard</a>
+        </div>
+
+        <div class="java-admin-brand">
+            <i class="fas fa-landmark"></i>
+            <span>ART.TN</span>
+        </div>
+
+        <div class="java-admin-card-intro">
+            <h1><i class="fas fa-user-plus"></i> Creer un Administrateur</h1>
+            <p>Remplissez les informations du nouveau compte administrateur.</p>
+        </div>
+
+        {% for message in app.flashes('success') %}
+            <div class="alert alert-success">{{ message }}</div>
+        {% endfor %}
+
+        {% for message in app.flashes('error') %}
+            <div class="alert alert-danger">{{ message }}</div>
+        {% endfor %}
+
+        {{ form_start(adminForm, {'attr': {'class': 'modern-form java-admin-form'}}) }}
+            {{ form_row(adminForm.nom) }}
+            {{ form_row(adminForm.prenom) }}
+            {{ form_row(adminForm.email) }}
+            {{ form_row(adminForm.plainPassword) }}
+
+            <div class="java-admin-form-actions">
+                <a href="{{ path('app_dashboard', {'section': 'users'}) }}" class="btn btn-secondary">Annuler</a>
+                {{ form_row(adminForm.save) }}
+            </div>
+        {{ form_end(adminForm) }}
+    </section>
+</div>
+{% endblock %}

@@ -1,0 +1,14 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Nouveau Produit{% endblock %}
+
+{% block nav %}{% endblock %}
+
+{% block body %}
+{% include 'produit/_admin_form_shell.html.twig' with {
+    page_title: 'Ajouter un produit',
+    page_icon: 'fas fa-plus',
+    form_template: 'produit/_form.html.twig',
+    form_context: {'produit': produit, 'form': form}
+} %}
+{% endblock %}

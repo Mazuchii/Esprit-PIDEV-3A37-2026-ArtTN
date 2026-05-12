@@ -1,0 +1,866 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Boutique - Museum Digital{% endblock %}
+
+{% block nav %}
+    {% include 'shared/_museum_chrome.html.twig' with {active_section: 'shop', search_value: searchQuery|default('')} %}
+{% if false %}
+<style>
+    html,
+    body {
+        height: 100%;
+        overflow: hidden !important;
+    }
+
+    body {
+        padding-top: 0 !important;
+        background: #faf7f2 !important;
+    }
+
+    body::before {
+        display: none !important;
+    }
+
+    .page-container {
+        max-width: none !important;
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+
+    .museum-chrome {
+        position: fixed;
+        inset: 0 0 auto;
+        z-index: 2000;
+    }
+
+    .museum-topbar {
+        height: 66px;
+        background: #171929;
+        color: #fff;
+        display: grid;
+        grid-template-columns: 1fr minmax(260px, 438px) 1fr;
+        align-items: center;
+        gap: 24px;
+        padding: 0 36px;
+        box-shadow: 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+
+    .museum-brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        color: #fff;
+        font-size: 1.42rem;
+        font-weight: 900;
+        text-decoration: none;
+        letter-spacing: 0;
+    }
+
+    .museum-global-search {
+        height: 44px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 0 22px;
+        border: 2px solid #d7a928;
+        border-radius: 13px;
+        background: #fff;
+        color: #111827;
+        box-shadow: 0 0 8px rgba(255, 255, 255, 0.22);
+    }
+
+    .museum-global-search input {
+        width: 100%;
+        border: 0;
+        outline: 0;
+        color: #132c4c;
+        background: transparent;
+    }
+
+    .museum-top-icons {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 34px;
+    }
+
+    .museum-top-icons a,
+    .museum-top-icons span {
+        color: #fff;
+        text-decoration: none;
+    }
+
+    .museum-avatar {
+        width: 48px;
+        height: 48px;
+        border: 3px solid #d7b528;
+        border-radius: 50%;
+        background: #fff;
+    }
+
+    .museum-navline {
+        min-height: 74px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 24px;
+        padding: 0 54px;
+        background: #ffffff;
+        border-bottom: 1px solid #e7e2db;
+        box-shadow: 0 4px 13px rgba(15, 23, 42, 0.08);
+    }
+
+    .museum-links {
+        display: flex;
+        align-items: center;
+        gap: 18px;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+        flex-wrap: wrap;
+    }
+
+    .museum-links a {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        min-height: 36px;
+        padding: 0 10px;
+        border-radius: 8px;
+        color: #b9bfce;
+        text-decoration: none;
+        font-weight: 700;
+        font-size: 0.85rem;
+        transition: background 180ms ease, color 180ms ease, transform 180ms ease;
+    }
+
+    .museum-links a:hover,
+    .museum-links a.active {
+        background: #d9af27;
+        color: #101525;
+        padding: 0 14px;
+        transform: translateY(-1px);
+    }
+
+    .museum-session {
+        display: flex;
+        align-items: center;
+        gap: 18px;
+        white-space: nowrap;
+    }
+
+    .museum-lang {
+        min-width: 182px;
+        min-height: 32px;
+        padding: 0 15px;
+        border: 1px solid #d7a928;
+        border-radius: 8px;
+        background: #fff;
+        color: #101525;
+        font-size: 0.85rem;
+        text-align: center;
+    }
+
+    .museum-logout {
+        color: #ff3030;
+        text-decoration: none;
+        font-weight: 900;
+        font-size: 0.88rem;
+    }
+
+    .museum-footer {
+        position: fixed;
+        left: 22px;
+        right: 22px;
+        bottom: 0;
+        z-index: 2000;
+        height: 18px;
+        display: grid;
+        place-items: center;
+        border-radius: 13px 13px 0 0;
+        background: #17172a;
+        color: #fff;
+        font-size: 0.82rem;
+    }
+
+    @media (max-width: 860px) {
+        .museum-topbar {
+            grid-template-columns: 1fr auto;
+        }
+
+        .museum-global-search {
+            display: none;
+        }
+
+        .museum-navline {
+            align-items: flex-start;
+            flex-direction: column;
+            padding: 12px 18px;
+        }
+
+        .museum-session {
+            width: 100%;
+            justify-content: space-between;
+        }
+    }
+</style>
+
+<header class="museum-chrome">
+    <div class="museum-topbar">
+        <a class="museum-brand" href="{{ path('app_home') }}"><i class="fas fa-landmark" aria-hidden="true"></i> MUSEUM DIGITAL</a>
+        <form class="museum-global-search" action="{{ path('produits_front') }}" method="GET">
+            <i class="fas fa-search" aria-hidden="true"></i>
+            <input type="text" name="q" placeholder="Rechercher..." value="{{ searchQuery|default('') }}">
+        </form>
+        <div class="museum-top-icons">
+            <a href="{{ path('app_produit_cart') }}" title="Panier"><i class="fas fa-shopping-cart" aria-hidden="true"></i></a>
+            <span title="Boutique"><i class="fas fa-shopping-bag" aria-hidden="true"></i></span>
+            <span class="museum-avatar" aria-hidden="true"></span>
+        </div>
+    </div>
+    <nav class="museum-navline" aria-label="Navigation principale">
+        <ul class="museum-links">
+            <li><a href="{{ path('app_home') }}"><i class="fas fa-home" aria-hidden="true"></i> Accueil</a></li>
+            <li><a class="active" href="{{ path('produits_front') }}"><i class="fas fa-store" aria-hidden="true"></i> Boutique</a></li>
+            <li><a href="{{ path('app_forum') }}"><i class="fas fa-comment" aria-hidden="true"></i> Forum</a></li>
+            <li><a href="{{ path('app_offer_job_index') }}"><i class="fas fa-briefcase" aria-hidden="true"></i> Offres d'Emploi</a></li>
+            <li><a href="{{ path('app_evenement_front') }}"><i class="fas fa-theater-masks" aria-hidden="true"></i> Evénements</a></li>
+            {% if app.user %}
+                <li><a href="{{ path('app_user_candidatures') }}"><i class="fas fa-clipboard" aria-hidden="true"></i> Mes Candidatures</a></li>
+            {% endif %}
+        </ul>
+        <div class="museum-session">
+            <select class="museum-lang" aria-label="Langue"><option>FR Français</option></select>
+            {% if app.user %}
+                <a class="museum-logout" href="{{ path('app_logout') }}"><i class="fas fa-door-open" aria-hidden="true"></i> Déconnexion</a>
+            {% else %}
+                <a class="museum-logout" href="{{ path('app_login') }}"><i class="fas fa-door-open" aria-hidden="true"></i> Connexion</a>
+            {% endif %}
+        </div>
+    </nav>
+</header>
+<footer class="museum-footer">© 2026 Museum Digital Corporation. L'excellence au service de la culture.</footer>
+{% endif %}
+{% endblock %}
+{% block body %}
+<style>
+    :root {
+        --shop-ink: #15172a;
+        --shop-blue: #132c4c;
+        --shop-gold: #d9af27;
+        --shop-gold-dark: #bd9519;
+        --shop-muted: #6e7686;
+        --shop-line: #e6e9ef;
+        --shop-paper: rgba(255, 255, 255, 0.86);
+        --shop-bg: #f3f4f6;
+    }
+
+    .shop-java-page {
+        position: fixed;
+        top: 140px;
+        right: 11.4vw;
+        bottom: 18px;
+        left: 11.4vw;
+        z-index: 1;
+        overflow: hidden;
+        padding: 14px 46px 0;
+        background: #faf7f2;
+        box-shadow: none;
+        backdrop-filter: none;
+        color: var(--shop-blue);
+    }
+
+    .shop-java-shell {
+        height: 100%;
+        max-width: 1120px;
+        margin: 0 auto;
+        display: grid;
+        grid-template-rows: auto auto minmax(0, 1fr);
+    }
+
+    .shop-java-title {
+        margin: 0 0 18px;
+        font-size: 2.65rem;
+        line-height: 1;
+        font-weight: 900;
+        color: var(--shop-blue);
+        letter-spacing: 0;
+    }
+
+    .shop-toolbar {
+        display: grid;
+        grid-template-columns: minmax(320px, 1fr) auto;
+        gap: 18px;
+        align-items: center;
+        max-width: 700px;
+        margin: 0 auto 20px;
+    }
+
+    .shop-search,
+    .shop-sort {
+        position: relative;
+    }
+
+    .shop-search i,
+    .shop-sort label {
+        position: absolute;
+        left: 14px;
+        top: 50%;
+        transform: translateY(-50%);
+        z-index: 2;
+        color: #fff;
+        font-weight: 800;
+        font-size: 0.86rem;
+    }
+
+    .shop-search input,
+    .shop-sort select {
+        width: 100%;
+        height: 40px;
+        border: 1px solid #cfd7e4;
+        border-radius: 12px;
+        background: #ffffff;
+        color: var(--shop-blue);
+        outline: none;
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 10px 24px rgba(19, 44, 76, 0.07);
+        transition: border-color 180ms ease, box-shadow 180ms ease, transform 180ms ease;
+    }
+
+    .shop-search input {
+        padding: 0 52px 0 44px;
+        font-size: 0.95rem;
+    }
+
+    .shop-search button {
+        position: absolute;
+        right: 5px;
+        top: 50%;
+        width: 32px;
+        height: 32px;
+        transform: translateY(-50%);
+        border: 0;
+        border-radius: 10px;
+        background: var(--shop-gold);
+        color: var(--shop-ink);
+        cursor: pointer;
+        display: inline-grid;
+        place-items: center;
+        transition: background 180ms ease, box-shadow 180ms ease;
+    }
+
+    .shop-search button:hover {
+        background: var(--shop-gold-dark);
+        box-shadow: 0 8px 18px rgba(217, 175, 39, 0.24);
+    }
+
+    .shop-search input:focus,
+    .shop-sort select:focus {
+        border-color: var(--shop-gold);
+        box-shadow: 0 0 0 4px rgba(217, 175, 39, 0.16), 0 14px 30px rgba(19, 44, 76, 0.1);
+    }
+
+    .shop-sort {
+        display: grid;
+        grid-template-columns: auto 174px;
+        gap: 10px;
+        align-items: center;
+    }
+
+    .shop-sort label {
+        position: static;
+        transform: none;
+        color: var(--shop-blue);
+        text-shadow: none;
+    }
+
+    .shop-sort select {
+        padding: 0 38px 0 16px;
+        appearance: none;
+        cursor: pointer;
+    }
+
+    .shop-sort::after {
+        content: "\f078";
+        font-family: "Font Awesome 5 Free";
+        font-weight: 900;
+        position: absolute;
+        right: 14px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #555d6b;
+        pointer-events: none;
+        font-size: 0.75rem;
+    }
+
+    .suggestions-dropdown {
+        position: absolute;
+        top: calc(100% + 7px);
+        left: 20px;
+        right: 20px;
+        z-index: 20;
+        display: none;
+        overflow: hidden;
+        border: 1px solid rgba(19, 44, 76, 0.12);
+        border-radius: 10px;
+        background: rgba(255, 255, 255, 0.96);
+        box-shadow: 0 20px 45px rgba(19, 44, 76, 0.16);
+        backdrop-filter: blur(18px);
+    }
+
+    .suggestions-dropdown.show {
+        display: block;
+    }
+
+    .suggestion-item {
+        padding: 10px 14px;
+        cursor: pointer;
+        color: var(--shop-blue);
+        font-size: 0.92rem;
+    }
+
+    .suggestion-item:hover {
+        background: rgba(217, 175, 39, 0.16);
+    }
+
+    .shop-grid-scroll {
+        min-height: 0;
+        overflow-y: auto;
+        overflow-x: hidden;
+        padding: 9px 7px 26px;
+        scrollbar-width: thin;
+        scrollbar-color: #c7cbd3 rgba(255, 255, 255, 0.48);
+    }
+
+    .shop-grid-scroll::-webkit-scrollbar {
+        width: 10px;
+    }
+
+    .shop-grid-scroll::-webkit-scrollbar-track {
+        background: rgba(255, 255, 255, 0.54);
+        border-radius: 20px;
+    }
+
+    .shop-grid-scroll::-webkit-scrollbar-thumb {
+        background: #c7cbd3;
+        border-radius: 20px;
+        border: 2px solid rgba(255, 255, 255, 0.72);
+    }
+
+    .shop-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 22px;
+        align-items: stretch;
+    }
+
+    .shop-product-card {
+        display: flex;
+        min-height: 444px;
+        flex-direction: column;
+        border: 1px solid rgba(255, 255, 255, 0.82);
+        border-radius: 12px;
+        background: var(--shop-paper);
+        box-shadow: 0 16px 32px rgba(19, 44, 76, 0.1);
+        backdrop-filter: blur(18px);
+        overflow: hidden;
+        transform: translateY(0);
+        transition: transform 220ms ease, box-shadow 220ms ease, border-color 220ms ease;
+        animation: productEnter 420ms ease both;
+    }
+
+    .shop-product-card:hover {
+        transform: translateY(-8px);
+        border-color: rgba(217, 175, 39, 0.55);
+        box-shadow: 0 26px 48px rgba(19, 44, 76, 0.18);
+    }
+
+    .shop-product-media {
+        width: calc(100% - 34px);
+        height: 178px;
+        margin: 18px auto 0;
+        border-radius: 8px;
+        overflow: hidden;
+        background: #e8ebef;
+    }
+
+    .shop-product-media img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+        transition: transform 520ms ease, filter 520ms ease;
+    }
+
+    .shop-product-card:hover .shop-product-media img {
+        transform: scale(1.1);
+        filter: saturate(1.08) contrast(1.04);
+    }
+
+    .shop-product-body {
+        display: flex;
+        flex: 1;
+        flex-direction: column;
+        padding: 15px 16px 16px;
+        text-align: center;
+    }
+
+    .shop-product-title {
+        min-height: 31px;
+        margin: 0;
+        color: #0d2440;
+        font-size: 0.92rem;
+        line-height: 1.18;
+        font-weight: 900;
+        text-transform: uppercase;
+    }
+
+    .shop-product-category {
+        margin: 5px 0 14px;
+        color: #7d7180;
+        font-size: 0.82rem;
+    }
+
+    .shop-product-description {
+        min-height: 56px;
+        margin: 0;
+        color: #334158;
+        font-size: 0.82rem;
+        line-height: 1.28;
+        text-align: left;
+        display: -webkit-box;
+        -webkit-line-clamp: 4;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+    }
+
+    .shop-product-price {
+        margin: 16px 0 7px;
+        color: var(--shop-gold);
+        font-size: 1.28rem;
+        font-weight: 900;
+    }
+
+    .shop-product-stock {
+        margin-bottom: 12px;
+        color: #061a31;
+        font-size: 0.86rem;
+        font-weight: 900;
+    }
+
+    .shop-card-actions {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 10px;
+        margin-top: auto;
+    }
+
+    .shop-qty {
+        width: 70px;
+        height: 24px;
+        border: 1px solid #cfd5dd;
+        border-radius: 7px;
+        color: var(--shop-blue);
+        text-align: center;
+        background: rgba(255, 255, 255, 0.92);
+    }
+
+    .shop-add-btn,
+    .shop-more-link {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        border: 0;
+        cursor: pointer;
+        text-decoration: none;
+        font-weight: 900;
+        transition: transform 180ms ease, background 180ms ease, box-shadow 180ms ease;
+    }
+
+    .shop-add-btn {
+        min-width: 96px;
+        height: 36px;
+        padding: 0 17px;
+        border-radius: 999px;
+        background: var(--shop-gold);
+        color: #09172a;
+        box-shadow: 0 8px 18px rgba(217, 175, 39, 0.28);
+    }
+
+    .shop-add-btn:hover,
+    .shop-more-link:hover {
+        transform: translateY(-2px);
+    }
+
+    .shop-add-btn.added {
+        background: #22a06b;
+        color: #fff;
+    }
+
+    .shop-more-link {
+        margin: 15px auto 0;
+        color: #05070f;
+        font-size: 0.82rem;
+        text-decoration: underline;
+        text-underline-offset: 3px;
+    }
+
+    .shop-empty {
+        padding: 70px 20px;
+        border: 1px dashed rgba(19, 44, 76, 0.18);
+        border-radius: 14px;
+        background: rgba(255, 255, 255, 0.62);
+        text-align: center;
+    }
+
+    .shop-pagination {
+        display: flex;
+        justify-content: center;
+        gap: 9px;
+        margin-top: 26px;
+    }
+
+    .shop-pagination a {
+        display: grid;
+        width: 36px;
+        height: 36px;
+        place-items: center;
+        border-radius: 10px;
+        color: var(--shop-blue);
+        background: rgba(255, 255, 255, 0.78);
+        text-decoration: none;
+        font-weight: 900;
+        box-shadow: 0 8px 18px rgba(19, 44, 76, 0.08);
+    }
+
+    .shop-pagination a.active,
+    .shop-pagination a:hover {
+        background: var(--shop-gold);
+        color: #09172a;
+    }
+
+    @keyframes productEnter {
+        from { opacity: 0; transform: translateY(14px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (max-width: 980px) {
+        .shop-java-page {
+            left: 18px;
+            right: 18px;
+            padding: 16px 28px 0;
+        }
+
+        .shop-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+    }
+
+    @media (max-width: 680px) {
+        .shop-java-page {
+            top: 214px;
+            left: 0;
+            right: 0;
+            padding: 18px 14px 0;
+        }
+
+        .shop-toolbar {
+            grid-template-columns: 1fr;
+        }
+
+        .shop-sort {
+            grid-template-columns: 86px 1fr;
+        }
+
+        .shop-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+
+<section class="shop-java-page">
+    <div class="shop-java-shell">
+        <h1 class="shop-java-title">Notre Boutique</h1>
+
+        <div class="shop-toolbar" aria-label="Recherche et tri des produits">
+            <form method="GET" action="{{ path('produits_front') }}" class="shop-search">
+                <i class="fas fa-search" aria-hidden="true"></i>
+                <input type="text" name="q" value="{{ searchQuery }}" placeholder="Rechercher un produit..." id="search-input" autocomplete="off">
+                <input type="hidden" name="category" value="{{ category|default('') }}">
+                <button type="submit" aria-label="Rechercher"><i class="fas fa-arrow-right" aria-hidden="true"></i></button>
+                <div class="suggestions-dropdown" id="suggestions-dropdown"></div>
+            </form>
+
+            <form method="GET" action="{{ path('produits_front') }}" class="shop-sort">
+                <label for="shop-sort-select">Catégorie:</label>
+                <input type="hidden" name="q" value="{{ searchQuery }}">
+                <select id="shop-sort-select" name="category" onchange="this.form.submit()">
+                    <option value="" {% if category|default('') == '' %}selected{% endif %}>Tous</option>
+                    <option value="coffrets" {% if category|default('') == 'coffrets' %}selected{% endif %}>Coffrets</option>
+                    <option value="livres" {% if category|default('') == 'livres' %}selected{% endif %}>Livres</option>
+                    <option value="decorations" {% if category|default('') == 'decorations' %}selected{% endif %}>Decorations</option>
+                    <option value="accessoires" {% if category|default('') == 'accessoires' %}selected{% endif %}>Accessoires</option>
+                    <option value="numerique" {% if category|default('') == 'numerique' %}selected{% endif %}>Numerique</option>
+                </select>
+            </form>
+        </div>
+
+        <div class="shop-grid-scroll">
+            {% if produits|length > 0 %}
+                <div class="shop-grid">
+                    {% for produit in produits %}
+                        {% set imageSrc = produit.image ? (produit.image starts with 'http://' or produit.image starts with 'https://' ? produit.image : asset('images/' ~ produit.image)) : null %}
+                        <article class="shop-product-card" style="animation-delay: {{ loop.index0 * 70 }}ms">
+                            <div class="shop-product-media">
+                                {% if imageSrc %}
+                                    <img src="{{ imageSrc }}" alt="{{ produit.nom }}">
+                                {% else %}
+                                    <div class="shop-empty-media"><i class="fas fa-image"></i></div>
+                                {% endif %}
+                            </div>
+
+                            <div class="shop-product-body">
+                                <h2 class="shop-product-title">{{ produit.nom }}</h2>
+                                <div class="shop-product-category">{{ produit.category ?: 'Decorations' }}</div>
+                                <p class="shop-product-description">{{ produit.description ?: 'Aucune description disponible pour ce produit.' }}</p>
+                                <div class="shop-product-price">{{ produit.prix|number_format(2, ',', ' ') }} D</div>
+                                <div class="shop-product-stock">Stock: {{ produit.stock ?? 0 }}</div>
+
+                                <div class="shop-card-actions">
+                                    <input class="shop-qty" type="number" value="1" min="1" max="{{ produit.stock ?? 99 }}" aria-label="Quantité {{ produit.nom }}">
+                                    <button type="button" class="shop-add-btn add-to-cart" data-produit-id="{{ produit.id }}">
+                                        <i class="fas fa-shopping-cart" aria-hidden="true"></i>
+                                        <span class="btn-text">Ajouter</span>
+                                    </button>
+                                </div>
+
+                                <a class="shop-more-link" href="{{ path('app_produit_show', {'id': produit.id}) }}">
+                                    <i class="fas fa-search" aria-hidden="true"></i> Voir plus
+                                </a>
+                            </div>
+                        </article>
+                    {% endfor %}
+                </div>
+
+                {% if totalPages > 1 %}
+                    <nav class="shop-pagination" aria-label="Pagination boutique">
+                        {% for i in 1..totalPages %}
+                            <a class="{{ i == currentPage ? 'active' : '' }}" href="{{ path('produits_front', {'page': i, 'q': searchQuery, 'category': category|default('')}) }}">{{ i }}</a>
+                        {% endfor %}
+                    </nav>
+                {% endif %}
+            {% else %}
+                <div class="shop-empty">
+                    <h2>Galerie vide</h2>
+                    <p>Aucun produit n'est disponible pour le moment.</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block javascripts %}
+{{ parent() }}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const addToCartButtons = document.querySelectorAll('.add-to-cart');
+    let isAdding = false;
+
+    addToCartButtons.forEach(button => {
+        button.addEventListener('click', function(event) {
+            if (isAdding) return;
+            event.preventDefault();
+
+            isAdding = true;
+            const produitId = this.getAttribute('data-produit-id');
+            const btnText = this.querySelector('.btn-text');
+
+            this.disabled = true;
+            btnText.textContent = 'Ajout...';
+
+            fetch('/produit/add-to-cart/' + produitId, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-Requested-With': 'XMLHttpRequest'
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    btnText.textContent = 'Ajouté';
+                    this.classList.add('added');
+                    setTimeout(() => {
+                        isAdding = false;
+                        this.disabled = false;
+                        btnText.textContent = 'Ajouter';
+                        this.classList.remove('added');
+                    }, 1700);
+                } else {
+                    alert('Erreur lors de l\'ajout au panier: ' + data.message);
+                    isAdding = false;
+                    this.disabled = false;
+                    btnText.textContent = 'Ajouter';
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Erreur lors de l\'ajout au panier.');
+                isAdding = false;
+                this.disabled = false;
+                btnText.textContent = 'Ajouter';
+            });
+        });
+    });
+
+    const searchInput = document.getElementById('search-input');
+    const suggestionsDropdown = document.getElementById('suggestions-dropdown');
+    let debounceTimer;
+
+    if (searchInput && suggestionsDropdown) {
+        searchInput.addEventListener('input', function() {
+            clearTimeout(debounceTimer);
+            const query = this.value.trim();
+            if (query.length === 0) {
+                suggestionsDropdown.classList.remove('show');
+                suggestionsDropdown.innerHTML = '';
+                return;
+            }
+            debounceTimer = setTimeout(() => {
+                fetch('/produit/suggestions?q=' + encodeURIComponent(query))
+                    .then(response => response.json())
+                    .then(suggestions => {
+                        suggestionsDropdown.innerHTML = '';
+                        if (suggestions.length > 0) {
+                            suggestions.forEach(suggestion => {
+                                const item = document.createElement('div');
+                                item.className = 'suggestion-item';
+                                item.textContent = suggestion;
+                                item.addEventListener('click', () => {
+                                    searchInput.value = suggestion;
+                                    suggestionsDropdown.classList.remove('show');
+                                    suggestionsDropdown.innerHTML = '';
+                                });
+                                suggestionsDropdown.appendChild(item);
+                            });
+                            suggestionsDropdown.classList.add('show');
+                        } else {
+                            suggestionsDropdown.classList.remove('show');
+                        }
+                    })
+                    .catch(() => suggestionsDropdown.classList.remove('show'));
+            }, 260);
+        });
+
+        document.addEventListener('click', function(event) {
+            if (!searchInput.contains(event.target) && !suggestionsDropdown.contains(event.target)) {
+                suggestionsDropdown.classList.remove('show');
+                suggestionsDropdown.innerHTML = '';
+            }
+        });
+    }
+});
+</script>
+{% endblock %}

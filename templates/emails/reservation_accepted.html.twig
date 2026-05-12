@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Reservation acceptee</title>
+</head>
+<body style="margin:0; padding:0; background:#f4f6f8; font-family:Arial, sans-serif; color:#152238;">
+    <div style="max-width:640px; margin:0 auto; padding:28px 16px;">
+        <div style="background:#ffffff; border-radius:14px; overflow:hidden; border:1px solid #e4e8ef;">
+            <div style="background:#18192a; color:#ffffff; padding:24px 28px;">
+                <h1 style="margin:0; font-size:24px;">Reservation acceptee</h1>
+                <p style="margin:8px 0 0; color:#ddb92d; font-weight:bold;">Art.tn</p>
+            </div>
+
+            <div style="padding:28px;">
+                <p>Bonjour {{ reservation.clientName ?: 'cher client' }},</p>
+
+                <p>
+                    Votre reservation pour l'evenement
+                    <strong>{{ evenement ? evenement.titre : 'Art.tn' }}</strong>
+                    a ete acceptee.
+                </p>
+
+                <div style="background:#f7f9fb; border:1px solid #e4e8ef; border-radius:10px; padding:16px; margin:22px 0;">
+                    <p style="margin:0 0 8px;"><strong>Reservation :</strong> #{{ reservation.id }}</p>
+                    {% if evenement %}
+                        <p style="margin:0 0 8px;"><strong>Lieu :</strong> {{ evenement.lieu }}</p>
+                        <p style="margin:0 0 8px;"><strong>Date :</strong> {{ evenement.dateEvenement ? evenement.dateEvenement|date('d/m/Y H:i') : 'A confirmer' }}</p>
+                    {% endif %}
+                    <p style="margin:0 0 8px;"><strong>Places :</strong> {{ reservation.nbPlaces }}</p>
+                    <p style="margin:0;"><strong>Total :</strong> {{ reservation.prixTotal }} TND</p>
+                </div>
+
+                <p>Merci pour votre confiance.</p>
+                <p style="margin-bottom:0;">L'equipe Art.tn</p>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

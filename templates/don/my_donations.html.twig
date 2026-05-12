@@ -1,0 +1,267 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Mes Donations{% endblock %}
+
+{% block body %}
+<style>
+    .donations-container {
+        max-width: 1000px;
+        margin: 50px auto;
+    }
+
+    .donations-header {
+        text-align: center;
+        margin-bottom: 50px;
+    }
+
+    .donations-title {
+        font-family: 'Playfair Display', serif;
+        font-style: italic;
+        color: white;
+        text-shadow: 3px 3px 12px rgba(0,0,0,0.7);
+        font-size: 3rem;
+        margin-bottom: 10px;
+    }
+
+    .donations-subtitle {
+        color: white;
+        font-size: 1.1rem;
+        opacity: 0.9;
+    }
+
+    .glass-card {
+        background: rgba(255, 255, 255, 0.95);
+        backdrop-filter: blur(15px);
+        border-radius: 20px;
+        padding: 40px;
+        box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+        border: 1px solid rgba(255, 255, 255, 0.4);
+        margin-bottom: 30px;
+    }
+
+    .donation-item {
+        background: white;
+        border-left: 5px solid var(--marron);
+        padding: 20px;
+        margin-bottom: 15px;
+        border-radius: 10px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        transition: all 0.3s ease;
+    }
+
+    .donation-item:hover {
+        box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        transform: translateX(5px);
+    }
+
+    .donation-info {
+        flex: 1;
+    }
+
+    .donation-info h3 {
+        color: var(--marron);
+        margin: 0 0 10px 0;
+        font-size: 1.2rem;
+    }
+
+    .donation-details {
+        font-size: 0.9rem;
+        color: #666;
+        line-height: 1.6;
+    }
+
+    .donation-amount {
+        font-size: 1.5rem;
+        font-weight: bold;
+        color: #28a745;
+        margin: 0 20px;
+    }
+
+    .donation-status {
+        display: inline-block;
+        padding: 5px 12px;
+        border-radius: 20px;
+        font-size: 0.8rem;
+        font-weight: bold;
+        margin: 10px 0 0 0;
+    }
+
+    .status-pending {
+        background: #fff3cd;
+        color: #856404;
+    }
+
+    .status-accepted {
+        background: #d4edda;
+        color: #155724;
+    }
+
+    .status-declined {
+        background: #f8d7da;
+        color: #721c24;
+    }
+
+    .donation-actions {
+        display: flex;
+        gap: 10px;
+    }
+
+    .btn-action {
+        padding: 8px 15px;
+        border-radius: 8px;
+        text-decoration: none;
+        font-size: 0.85rem;
+        font-weight: 600;
+        border: none;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+
+    .btn-show {
+        background: var(--marron);
+        color: white;
+    }
+
+    .btn-show:hover {
+        background: #3D2210;
+    }
+
+    .btn-edit {
+        background: #17a2b8;
+        color: white;
+    }
+
+    .btn-edit:hover {
+        background: #138496;
+    }
+
+    .btn-delete {
+        background: #dc3545;
+        color: white;
+    }
+
+    .btn-delete:hover {
+        background: #c82333;
+    }
+
+    .empty-message {
+        text-align: center;
+        padding: 60px 20px;
+        color: white;
+    }
+
+    .empty-icon {
+        font-size: 3rem;
+        margin-bottom: 20px;
+    }
+
+    .empty-text {
+        font-size: 1.2rem;
+        opacity: 0.9;
+    }
+
+    .btn-back {
+        display: inline-block;
+        padding: 12px 25px;
+        background: var(--marron);
+        color: white;
+        text-decoration: none;
+        border-radius: 8px;
+        font-weight: bold;
+        margin-top: 20px;
+        transition: all 0.3s ease;
+    }
+
+    .btn-back:hover {
+        background: #3D2210;
+        transform: translateY(-2px);
+    }
+
+    @media (max-width: 768px) {
+        .donation-item {
+            flex-direction: column;
+            align-items: flex-start;
+        }
+
+        .donation-amount {
+            margin: 15px 0;
+        }
+
+        .donation-actions {
+            width: 100%;
+            margin-top: 15px;
+        }
+
+        .btn-action {
+            flex: 1;
+            text-align: center;
+        }
+    }
+</style>
+
+<div class="donations-container">
+    <div class="donations-header">
+        <h1 class="donations-title">Mes Donations</h1>
+        <p class="donations-subtitle">Gérez vos contributions à Art.tn</p>
+    </div>
+
+    <div class="glass-card">
+        {% if dons is empty %}
+            <div class="empty-message">
+                <div class="empty-icon">�Y'�</div>
+                <p class="empty-text">Vous n'avez pas encore effectué de donation.</p>
+                <a href="{{ path('app_don_new') }}" class="btn-back">Faire une donation</a>
+            </div>
+        {% else %}
+            {% for don in dons %}
+                <div class="donation-item">
+                    <div class="donation-info">
+                        <h3>{{ don.sponsor.nom }}</h3>
+                        <div class="donation-details">
+                            <p><strong>Date:</strong> {{ don.dateDon|date('d/m/Y') }}</p>
+                            <p><strong>Objet:</strong> {{ don.objetSponsoring ?? 'Non spécifié' }}</p>
+                            <span class="donation-status status-{{ don.status }}">
+                                {{ don.status|capitalize }}
+                            </span>
+                        </div>
+                    </div>
+                    
+                    <div class="donation-amount">
+                        {{ don.montant }} �,�
+                    </div>
+
+                    <div class="donation-actions">
+                        <a href="{{ path('app_don_edit', {'id': don.id}) }}" class="btn-action btn-edit">
+                            �o�️ Modifier
+                        </a>
+                        <form method="post" action="{{ path('app_don_delete', {'id': don.id}) }}" onsubmit="return confirm('�Stes-vous sûr de vouloir supprimer cette donation ?');" style="display: inline;">
+                            <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ don.id) }}">
+                            <button type="submit" class="btn-action btn-delete">
+                                �Y-'️ Supprimer
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            {% endfor %}
+
+            <div style="margin-top: 30px; padding-top: 20px; border-top: 1px solid #ddd;">
+                <p style="text-align: right; color: var(--marron); font-size: 1.1rem;">
+                    <strong>Total donations:</strong> 
+                    {% set total = 0 %}
+                    {% for don in dons %}
+                        {% set total = total + don.montant %}
+                    {% endfor %}
+                    {{ total }} �,�
+                </p>
+            </div>
+        {% endif %}
+    </div>
+
+    <div style="text-align: center;">
+        <a href="{{ path('app_don_index') }}" class="btn-back">�?� Back</a>
+    </div>
+</div>
+
+{% endblock %}

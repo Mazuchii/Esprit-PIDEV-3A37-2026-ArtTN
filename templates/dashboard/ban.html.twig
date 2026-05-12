@@ -1,0 +1,44 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Bannir un utilisateur{% endblock %}
+
+{% block body %}
+<link rel="stylesheet" href="{{ asset('css/java-user.css') }}">
+<script>document.body.classList.add('java-dashboard-page');</script>
+{% include 'dashboard/_sidebar.html.twig' with {'active_section': 'users'} %}
+<div class="dashboard-container">
+    <div class="dashboard-header">
+        <h1 class="dashboard-title">�Ys� Bannir un utilisateur</h1>
+        <p class="dashboard-subtitle">{{ user.email }} - {{ user.nom }} {{ user.prenom }}</p>
+    </div>
+
+    <div class="glass-section-card" style="max-width: 600px; margin: 0 auto;">
+        <div class="alert alert-warning">
+            <strong>�s�️ Attention :</strong> Cette action empêchera l'utilisateur de se connecter pendant la durée choisie.
+        </div>
+
+        {{ form_start(form, {'attr': {'class': 'modern-form'}}) }}
+            
+            <div class="form-group">
+                {{ form_label(form.bannedUntil, 'Fin du bannissement', {'label_attr': {'class': 'form-label'}}) }}
+                {{ form_widget(form.bannedUntil, {'attr': {'class': 'form-control'}}) }}
+                <small class="form-text text-muted">L'utilisateur ne pourra pas se connecter jusqu'à cette date et heure.</small>
+                {{ form_errors(form.bannedUntil) }}
+            </div>
+
+            <div class="form-group">
+                {{ form_label(form.reason, 'Raison du bannissement', {'label_attr': {'class': 'form-label'}}) }}
+                {{ form_widget(form.reason, {'attr': {'class': 'form-control', 'rows': 3}}) }}
+                <small class="form-text text-muted">Cette raison sera visible par l'utilisateur.</small>
+                {{ form_errors(form.reason) }}
+            </div>
+
+            <div class="form-actions" style="display: flex; gap: 15px; margin-top: 30px;">
+                <a href="{{ path('app_dashboard', {'section': 'users'}) }}" class="btn btn-secondary">Annuler</a>
+                {{ form_widget(form.ban, {'attr': {'class': 'btn btn-danger'}}) }}
+            </div>
+
+        {{ form_end(form) }}
+    </div>
+</div>
+{% endblock %}

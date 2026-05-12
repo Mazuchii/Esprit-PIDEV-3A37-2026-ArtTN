@@ -1,0 +1,448 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ is_edit|default(false) ? 'Modifier Pack' : 'Ajouter Pack' }}{% endblock %}
+
+{% block body %}
+<link rel="stylesheet" href="{{ asset('css/java-user.css') }}">
+<script>document.body.classList.add('java-dashboard-page');</script>
+{% include 'dashboard/_sidebar.html.twig' with {'active_section': 'sponsor'} %}
+
+<main class="pack-form-page">
+    <header class="pack-form-admin">
+        <div>
+            <strong>{{ app.user ? app.user.prenom|default(app.user.email) : 'Admin' }}</strong>
+            <span>Administrator</span>
+        </div>
+        <span class="pack-form-avatar" aria-hidden="true"></span>
+    </header>
+
+    <section class="pack-form-window">
+        {# Barre de titre supprimée comme demandé #}
+
+        <div class="pack-form-panel">
+            <h1>{{ is_edit|default(false) ? 'Modifier Pack Sponsoring' : 'Nouveau Pack Sponsoring' }}</h1>
+
+            {% for message in app.flashes('error') %}
+                <div class="pack-alert">{{ message }}</div>
+            {% endfor %}
+
+            {{ form_start(form, {'attr': {'class': 'pack-create-form', 'novalidate': 'novalidate'}}) }}
+                {{ form_errors(form) }}
+
+                <div class="pack-form-row">
+                    {{ form_label(form.nom, null, {'label_attr': {'class': 'pack-form-label'}}) }}
+                    {{ form_widget(form.nom, {'attr': {'class': 'pack-form-input', 'autofocus': 'autofocus'}}) }}
+                    {{ form_errors(form.nom) }}
+                </div>
+
+                <div class="pack-form-row">
+                    {{ form_label(form.montant, null, {'label_attr': {'class': 'pack-form-label'}}) }}
+                    {{ form_widget(form.montant, {'attr': {'class': 'pack-form-input'}}) }}
+                    {{ form_errors(form.montant) }}
+                </div>
+
+                <div class="pack-form-row pack-event-row">
+                    <label for="event_id" class="pack-form-label">Event lie</label>
+                    <select name="event_id" id="event_id" class="pack-event-select" required>
+                        <option value="">Selectionner un evenement</option>
+                        {% for event_item in evenements|default([]) %}
+                            <option value="{{ event_item.id }}" {% if selected_event_id|default(0) == event_item.id %}selected{% endif %}>
+                                {{ event_item.titre }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                    <div class="pack-ai-line">
+                        <button type="button" class="pack-ai-btn" id="btn-ai-generate" disabled>Generer avec IA</button>
+                        <span id="pack-ai-help">Choisissez d'abord un evenement pour activer l'assistant IA.</span>
+                    </div>
+                    <div class="ai-suggestions" id="ai-suggestions" hidden></div>
+                </div>
+
+                <div class="pack-form-row">
+                    {{ form_label(form.avantages, null, {'label_attr': {'class': 'pack-form-label'}}) }}
+                    {{ form_widget(form.avantages, {'attr': {'class': 'pack-form-textarea'}}) }}
+                    {{ form_errors(form.avantages) }}
+                </div>
+
+                <div class="pack-form-actions">
+                    <a href="{{ path('app_dashboard_packs_catalog') }}" class="pack-cancel-btn">Annuler</a>
+                    <button type="submit" class="pack-submit-btn">{{ is_edit|default(false) ? 'Modifier le Pack' : 'Creer le Pack' }}</button>
+                </div>
+            {{ form_end(form) }}
+        </div>
+    </section>
+</main>
+
+<style>
+    .pack-form-page {
+        min-height: 100vh;
+        margin-left: 305px;
+        padding: 38px 12px 84px 10px;
+        background: #eaf1f5;
+        color: #111827;
+        box-sizing: border-box;
+    }
+
+    .pack-form-admin {
+        position: absolute;
+        top: 78px;
+        right: 55px;
+        display: grid;
+        grid-template-columns: auto 48px;
+        align-items: center;
+        gap: 14px;
+        text-align: right;
+    }
+
+    .pack-form-admin strong {
+        display: block;
+        color: #10233b;
+        font-size: 0.9rem;
+        font-weight: 900;
+    }
+
+    .pack-form-admin span {
+        color: #77869a;
+        font-size: 0.8rem;
+    }
+
+    .pack-form-avatar {
+        width: 48px;
+        height: 48px;
+        border-radius: 50%;
+        background: #d8ae2a;
+    }
+
+    .pack-form-window {
+        width: 100%;
+        max-width: none;
+        min-height: 692px;
+        background: #ffffff;
+        border: 1px solid #c5ccd8;
+        border-radius: 8px;
+        box-shadow: 0 18px 40px rgba(15, 23, 42, 0.18);
+        box-sizing: border-box;
+    }
+
+    .pack-window-titlebar {
+        height: 31px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 0 10px;
+        color: #111827;
+        font-size: 0.82rem;
+        background: #f7f4f9;
+        border-radius: 8px 8px 0 0;
+    }
+
+    .pack-window-icon {
+        width: 14px;
+        height: 11px;
+        border: 1px solid #aab4c0;
+        background: linear-gradient(90deg, #79bca4 0 50%, #ffffff 50% 100%);
+    }
+
+    .pack-window-spacer {
+        flex: 1;
+    }
+
+    .pack-window-control {
+        width: 36px;
+        text-align: center;
+        color: #111827;
+        font-size: 0.95rem;
+        line-height: 1;
+    }
+
+    .pack-form-panel {
+        min-height: 660px;
+        padding: 28px 27px 38px;
+        border: 2px solid #d99f13;
+        border-top-width: 2px;
+        border-radius: 8px;
+        background: #ffffff;
+    }
+
+    .pack-form-panel h1 {
+        margin: 0 0 22px;
+        padding-bottom: 17px;
+        border-bottom: 1px solid #dddddd;
+        color: #d09719;
+        font-size: 1.12rem;
+        line-height: 1.2;
+        font-weight: 900;
+    }
+
+    .pack-create-form {
+        display: grid;
+        gap: 17px;
+    }
+
+    .pack-form-row {
+        display: grid;
+        gap: 7px;
+    }
+
+    .pack-form-label {
+        color: #111111;
+        font-size: 0.82rem;
+        font-weight: 900;
+    }
+
+    .pack-form-input,
+    .pack-event-select,
+    .pack-form-textarea {
+        width: 100%;
+        border: 1px solid #c9c9c9;
+        border-radius: 2px;
+        background: #ffffff;
+        color: #111827;
+        font-size: 0.82rem;
+        box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.08);
+    }
+
+    .pack-form-input,
+    .pack-event-select {
+        height: 26px;
+        padding: 2px 8px;
+    }
+
+    .pack-event-select {
+        width: 320px;
+        max-width: 100%;
+    }
+
+    .pack-form-textarea {
+        min-height: 119px;
+        padding: 7px 9px;
+        resize: vertical;
+    }
+
+    .pack-form-input:focus,
+    .pack-event-select:focus,
+    .pack-form-textarea:focus {
+        outline: 1px solid #00a7e5;
+        border-color: #00a7e5;
+        box-shadow: 0 0 2px rgba(0, 167, 229, 0.75);
+    }
+
+    .pack-ai-line {
+        display: flex;
+        align-items: center;
+        gap: 13px;
+    }
+
+    .pack-ai-btn {
+        min-height: 26px;
+        padding: 0 12px;
+        border: 1px solid #e8d7b7;
+        border-radius: 4px;
+        background: #fff6df;
+        color: #b6872b;
+        font-size: 0.75rem;
+        font-weight: 800;
+        cursor: pointer;
+    }
+
+    .pack-ai-btn:disabled {
+        opacity: 0.65;
+        cursor: not-allowed;
+    }
+
+    .pack-ai-line span {
+        color: #9a7f50;
+        font-size: 0.78rem;
+    }
+
+    .ai-suggestions {
+        display: grid;
+        gap: 8px;
+        max-width: 650px;
+    }
+
+    .ai-pack-item {
+        padding: 8px 10px;
+        border: 1px solid #ead5a4;
+        border-radius: 5px;
+        background: #fffaf0;
+        color: #2d4056;
+        font-size: 0.78rem;
+    }
+
+    .ai-pack-title {
+        font-weight: 900;
+        margin-bottom: 4px;
+    }
+
+    .ai-pack-meta {
+        margin-bottom: 5px;
+    }
+
+    .btn-mini-apply {
+        min-height: 24px;
+        border: 1px solid #c5ccd8;
+        border-radius: 4px;
+        background: #eeeeee;
+        color: #111827;
+        font-size: 0.75rem;
+        cursor: pointer;
+    }
+
+    .pack-form-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 14px;
+        margin-top: 10px;
+    }
+
+    .pack-cancel-btn,
+    .pack-submit-btn {
+        min-height: 25px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0 10px;
+        border: 1px solid #bfc3ca;
+        border-radius: 3px;
+        background: #eeeeee;
+        color: #111827;
+        font-size: 0.8rem;
+        text-decoration: none;
+        cursor: pointer;
+    }
+
+    .pack-submit-btn {
+        background: #e9e9e9;
+    }
+
+    .pack-alert {
+        margin: -8px 0 12px;
+        padding: 9px 12px;
+        border: 1px solid #e6c36d;
+        border-radius: 4px;
+        background: #fff8e6;
+        color: #8a6110;
+        font-size: 0.82rem;
+        font-weight: 800;
+    }
+
+    .pack-create-form ul {
+        margin: 4px 0 0;
+        padding-left: 18px;
+        color: #b42318;
+        font-size: 0.78rem;
+    }
+
+    @media (max-width: 1020px) {
+        .pack-form-page {
+            margin-left: 0;
+            padding: 82px 14px 30px;
+        }
+
+        .pack-form-window {
+            width: 100%;
+        }
+
+        .pack-form-admin {
+            position: static;
+            width: 100%;
+            justify-content: end;
+            margin-bottom: 18px;
+        }
+    }
+</style>
+
+<script>
+(() => {
+    const eventSelect = document.getElementById('event_id');
+    const trigger = document.getElementById('btn-ai-generate');
+    const help = document.getElementById('pack-ai-help');
+    const output = document.getElementById('ai-suggestions');
+
+    const nomField = document.getElementById('{{ form.nom.vars.id }}');
+    const montantField = document.getElementById('{{ form.montant.vars.id }}');
+    const avantagesField = document.getElementById('{{ form.avantages.vars.id }}');
+
+    function syncAiState() {
+        const hasEvent = eventSelect && eventSelect.value !== '';
+        if (trigger) trigger.disabled = !hasEvent;
+        if (help) help.textContent = hasEvent ? 'Assistant IA disponible pour cet evenement.' : "Choisissez d'abord un evenement pour activer l'assistant IA.";
+    }
+
+    function applySuggestion(pack) {
+        if (!nomField || !montantField || !avantagesField) return;
+        nomField.value = pack.nom_pack || '';
+        montantField.value = pack.montant_suggere || '';
+        avantagesField.value = (pack.avantages || []).join('\n');
+    }
+
+    function renderSuggestions(packs) {
+        output.innerHTML = '';
+        output.hidden = false;
+
+        packs.forEach((pack, index) => {
+            const item = document.createElement('div');
+            item.className = 'ai-pack-item';
+
+            const title = document.createElement('div');
+            title.className = 'ai-pack-title';
+            title.textContent = pack.nom_pack || ('Pack ' + (index + 1));
+
+            const meta = document.createElement('div');
+            meta.className = 'ai-pack-meta';
+            meta.textContent = 'Montant suggere: ' + pack.montant_suggere + ' DT';
+
+            const details = document.createElement('div');
+            details.className = 'ai-pack-meta';
+            details.textContent = (pack.avantages || []).join(' | ');
+
+            const applyBtn = document.createElement('button');
+            applyBtn.type = 'button';
+            applyBtn.className = 'btn-mini-apply';
+            applyBtn.textContent = 'Utiliser cette suggestion';
+            applyBtn.addEventListener('click', () => applySuggestion(pack));
+
+            item.appendChild(title);
+            item.appendChild(meta);
+            item.appendChild(details);
+            item.appendChild(applyBtn);
+            output.appendChild(item);
+        });
+
+        if (packs.length > 0) {
+            applySuggestion(packs[0]);
+        }
+    }
+
+    if (eventSelect) {
+        eventSelect.addEventListener('change', syncAiState);
+        syncAiState();
+    }
+
+    if (trigger && output) {
+        trigger.addEventListener('click', async () => {
+            if (!eventSelect || !eventSelect.value) return;
+            trigger.disabled = true;
+            trigger.textContent = 'Generation...';
+            output.hidden = true;
+
+            try {
+                const response = await fetch('/dashboard/events/' + eventSelect.value + '/packs/ai-generate?_t=' + Date.now(), { cache: 'no-store' });
+                const data = await response.json();
+                if (!data.success) {
+                    alert(data.error || 'Generation IA indisponible.');
+                    return;
+                }
+                renderSuggestions(data.packs || []);
+            } catch (e) {
+                alert('Erreur reseau pendant la generation IA.');
+            } finally {
+                trigger.textContent = 'Generer avec IA';
+                syncAiState();
+            }
+        });
+    }
+})();
+</script>
+{% endblock %}

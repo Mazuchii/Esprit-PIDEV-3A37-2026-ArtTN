@@ -1,0 +1,111 @@
+<div class="cart-window-panel history-window-panel" data-cart-panel>
+    <div class="cart-window-title">
+        <i class="fas fa-clipboard-list" aria-hidden="true"></i>
+        <span>Historique des commandes</span>
+    </div>
+
+    <div class="cart-window-tabs" role="tablist" aria-label="Panier et historique">
+        <button type="button" class="cart-window-tab" data-cart-modal-tab="cart">
+            <i class="fas fa-shopping-basket" aria-hidden="true"></i>
+            Panier
+        </button>
+        <button type="button" class="cart-window-tab active" data-cart-modal-tab="history">
+            <i class="fas fa-history" aria-hidden="true"></i>
+            Historique
+        </button>
+    </div>
+
+    {% if requiresLogin|default(false) %}
+        <div class="cart-window-empty">
+            <i class="fas fa-lock" aria-hidden="true"></i>
+            <h3>Connexion requise</h3>
+            <p>Connectez-vous pour consulter votre historique.</p>
+            <a class="cart-window-primary" href="{{ path('app_login') }}">Se connecter</a>
+        </div>
+    {% elseif confirmedOrders|length > 0 %}
+        <div class="cart-window-actions">
+            <button type="button" class="cart-window-soft" data-cart-modal-tab="history">
+                <i class="fas fa-sync-alt" aria-hidden="true"></i>
+                Actualiser
+            </button>
+        </div>
+        <div class="cart-window-table-wrap">
+            <table class="cart-window-table">
+                <thead>
+                    <tr>
+                        <th>N° Commande</th>
+                        <th>Date</th>
+                        <th>Total</th>
+                        <th>Statut</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for commande in confirmedOrders %}
+                        {% set total = 0 %}
+                        {% for cc in commande.commandeConfirmes %}
+                            {% set total = total + cc.prixTotal %}
+                        {% endfor %}
+                        <tr class="history-row" data-history-target="history-order-{{ commande.id }}">
+                            <td>{{ commande.id }}</td>
+                            <td>{{ commande.date|date('Y-m-d H:i:s') }}</td>
+                            <td>{{ total|number_format(2, '.', ' ') }}</td>
+                            <td>
+                                {% if commande.status == 'CONFIRMED' %}
+                                    Confirmée
+                                {% elseif commande.status == 'PENDING_PAYMENT' %}
+                                    En attente de paiement
+                                {% elseif commande.status == 'CANCELLED' %}
+                                    Annulée
+                                {% else %}
+                                    {{ commande.status }}
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        <div class="cart-window-line"></div>
+        <div class="cart-window-section-title">Details de la commande :</div>
+        <div class="cart-window-details">
+            {% for commande in confirmedOrders %}
+                <div class="history-detail" id="history-order-{{ commande.id }}">
+                    {% for cc in commande.commandeConfirmes %}
+                        <div class="history-detail-line">
+                            <span>{{ cc.produit.nom }} x {{ cc.quantite }}</span>
+                            <strong>{{ cc.prixTotal }} TND</strong>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="cart-window-actions">
+            <button type="button" class="cart-window-soft" data-cart-modal-tab="history">
+                <i class="fas fa-sync-alt" aria-hidden="true"></i>
+                Actualiser
+            </button>
+        </div>
+        <div class="cart-window-table-wrap empty-history-table">
+            <table class="cart-window-table">
+                <thead>
+                    <tr>
+                        <th>N° Commande</th>
+                        <th>Date</th>
+                        <th>Total</th>
+                        <th>Statut</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr><td colspan="4"></td></tr>
+                    <tr><td colspan="4"></td></tr>
+                    <tr><td colspan="4"></td></tr>
+                    <tr><td colspan="4"></td></tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="cart-window-line"></div>
+        <div class="cart-window-section-title">Details de la commande :</div>
+        <div class="cart-window-empty-box"></div>
+    {% endif %}
+</div>

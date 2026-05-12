@@ -1,0 +1,341 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Accueil - Museum Digital{% endblock %}
+
+{% block body %}
+<style>
+    body {
+        background: #f6f2ec !important;
+        color: #090d28;
+    }
+
+    body::before {
+        display: none;
+    }
+
+    body > .page-container {
+        max-width: none;
+        padding: 0;
+    }
+
+    .front-home {
+        min-height: 100vh;
+        background: #f6f2ec;
+        overflow: hidden;
+    }
+
+    .front-hero {
+        min-height: 475px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        color: #fff;
+        background:
+            linear-gradient(rgba(9, 13, 40, 0.45), rgba(9, 13, 40, 0.76)),
+            url("{{ asset('images/background.jpg') }}") center / cover no-repeat;
+    }
+
+    .front-hero h1 {
+        margin: 0 0 20px;
+        color: #fff;
+        font-size: clamp(2.4rem, 4vw, 3.8rem);
+        line-height: 1.05;
+        font-weight: 900;
+        text-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+    }
+
+    .front-hero p {
+        margin: 0 0 24px;
+        font-size: clamp(1.05rem, 1.6vw, 1.45rem);
+    }
+
+    .front-hero-actions {
+        display: flex;
+        justify-content: center;
+        gap: 18px;
+        flex-wrap: wrap;
+    }
+
+    .front-primary-btn,
+    .front-outline-btn,
+    .front-small-btn {
+        min-height: 48px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 24px;
+        padding: 0 30px;
+        font-weight: 900;
+        text-decoration: none;
+    }
+
+    .front-primary-btn,
+    .front-small-btn {
+        background: #d8b32e;
+        color: #080c24;
+    }
+
+    .front-outline-btn {
+        border: 2px solid #fff;
+        color: #fff;
+    }
+
+    .front-stats {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 20px;
+        padding: 30px 8%;
+        background: #17172a;
+        color: #c7ccd8;
+        text-align: center;
+    }
+
+    .front-stat strong {
+        display: block;
+        color: #d8b32e;
+        font-size: 2.3rem;
+        line-height: 1;
+        margin-bottom: 8px;
+    }
+
+    .front-section {
+        padding: 48px 8% 58px;
+        background: #f6f2ec;
+    }
+
+    .front-section.is-shop {
+        background: #fff;
+    }
+
+    .front-section-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 24px;
+        margin-bottom: 28px;
+    }
+
+    .front-section-title {
+        margin: 0 0 8px;
+        color: #090d28;
+        font-size: clamp(1.7rem, 2.4vw, 2.2rem);
+        font-weight: 900;
+    }
+
+    .front-section-subtitle {
+        margin: 0;
+        color: #718287;
+    }
+
+    .front-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 26px;
+    }
+
+    .front-card {
+        background: #fff;
+        border: 1px solid #ece8df;
+        border-radius: 8px;
+        overflow: hidden;
+        box-shadow: 0 10px 22px rgba(9, 13, 40, 0.1);
+    }
+
+    .front-card img {
+        width: 100%;
+        height: 176px;
+        object-fit: cover;
+        display: block;
+    }
+
+    .front-card-body {
+        padding: 18px;
+    }
+
+    .front-card-kicker {
+        display: block;
+        margin-bottom: 8px;
+        color: #7b8494;
+        font-size: 0.72rem;
+        font-weight: 900;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+    }
+
+    .front-card h3 {
+        margin: 0 0 10px;
+        color: #090d28;
+        font-size: 1.05rem;
+        font-weight: 900;
+    }
+
+    .front-card p {
+        min-height: 42px;
+        margin: 0 0 12px;
+        color: #667280;
+        font-size: 0.92rem;
+    }
+
+    .front-price {
+        display: block;
+        margin-bottom: 12px;
+        color: #d8a900;
+        font-size: 1.1rem;
+        font-weight: 900;
+    }
+
+    .front-empty {
+        grid-column: 1 / -1;
+        margin: 0;
+        padding: 28px;
+        color: #718287;
+        background: #fff;
+        border: 1px dashed #d8b32e;
+        border-radius: 8px;
+    }
+
+    .front-about {
+        display: grid;
+        grid-template-columns: 1.7fr 1fr;
+        background: #17172a;
+        color: #fff;
+    }
+
+    .front-about-info,
+    .front-contact {
+        padding: 52px 8%;
+    }
+
+    .front-contact {
+        background: #16213d;
+    }
+
+    .front-about h2,
+    .front-contact h2 {
+        margin: 0 0 22px;
+        color: #d8b32e;
+        font-weight: 900;
+    }
+
+    .front-contact p,
+    .front-about p {
+        color: #e6e8ef;
+    }
+
+    @media (max-width: 920px) {
+        .front-stats,
+        .front-grid,
+        .front-about {
+            grid-template-columns: 1fr 1fr;
+        }
+    }
+
+    @media (max-width: 640px) {
+        .front-stats,
+        .front-grid,
+        .front-about {
+            grid-template-columns: 1fr;
+        }
+
+        .front-section-head {
+            align-items: flex-start;
+            flex-direction: column;
+        }
+    }
+</style>
+
+<main class="front-home">
+    {% for message in app.flashes('success') %}
+        <div class="alert alert-success">{{ message }}</div>
+    {% endfor %}
+    {% for message in app.flashes('error') %}
+        <div class="alert alert-danger">{{ message }}</div>
+    {% endfor %}
+
+    <section class="front-hero">
+        <div>
+            <h1>Bienvenue, {{ app.user.prenom }}!</h1>
+            <p>Decouvrez les tresors du patrimoine national</p>
+            <div class="front-hero-actions">
+                <a class="front-primary-btn" href="{{ path('app_evenement_front') }}"><i class="fas fa-theater-masks"></i>&nbsp; Voir les Evenements</a>
+                <a class="front-outline-btn" href="{{ path('produits_front') }}"><i class="fas fa-store"></i>&nbsp; Explorer la Boutique</a>
+            </div>
+        </div>
+    </section>
+
+    <section class="front-stats" aria-label="Statistiques">
+        <div class="front-stat"><strong>{{ totalEvenements }}</strong><span>Evenements a venir</span></div>
+        <div class="front-stat"><strong>{{ totalProduits }}</strong><span>Produits disponibles</span></div>
+        <div class="front-stat"><strong>3</strong><span>Musees partenaires</span></div>
+        <div class="front-stat"><strong>100%</strong><span>Patrimoine numerique</span></div>
+    </section>
+
+    <section class="front-section">
+        <div class="front-section-head">
+            <div>
+                <h2 class="front-section-title"><i class="fas fa-theater-masks"></i> Evenements a Venir</h2>
+                <p class="front-section-subtitle">Reservez votre place pour nos prochains evenements culturels</p>
+            </div>
+            <a class="front-small-btn" href="{{ path('app_evenement_front') }}">Voir tous -></a>
+        </div>
+        <div class="front-grid">
+            {% for evenement in evenements %}
+                {% set eventImage = evenement.image ? asset('uploads/evenements/' ~ evenement.image) : asset('images/background.jpg') %}
+                <article class="front-card">
+                    <img src="{{ eventImage }}" alt="{{ evenement.titre }}">
+                    <div class="front-card-body">
+                        <span class="front-card-kicker">{{ evenement.categorie|default('Evenement') }}</span>
+                        <h3>{{ evenement.titre }}</h3>
+                        <p>{{ evenement.lieu }}{% if evenement.dateEvenement %} - {{ evenement.dateEvenement|date('d/m/Y') }}{% endif %}</p>
+                        <span class="front-price">{{ evenement.prix|number_format(2, ',', ' ') }} DT</span>
+                        <a class="front-small-btn" href="{{ path('app_evenement_details', {'id': evenement.id}) }}">Voir l'evenement -></a>
+                    </div>
+                </article>
+            {% else %}
+                <p class="front-empty">Aucun evenement disponible pour le moment.</p>
+            {% endfor %}
+        </div>
+    </section>
+
+    <section class="front-section is-shop">
+        <div class="front-section-head">
+            <div>
+                <h2 class="front-section-title"><i class="fas fa-store"></i> Notre Boutique</h2>
+                <p class="front-section-subtitle">Souvenirs, livres et objets d'art du patrimoine tunisien</p>
+            </div>
+            <a class="front-small-btn" href="{{ path('produits_front') }}">Voir tous -></a>
+        </div>
+        <div class="front-grid">
+            {% for produit in produits %}
+                {% set productImage = produit.image ? (produit.image starts with 'http://' or produit.image starts with 'https://' ? produit.image : asset('images/' ~ produit.image)) : asset('images/background.jpg') %}
+                <article class="front-card">
+                    <img src="{{ productImage }}" alt="{{ produit.nom }}">
+                    <div class="front-card-body">
+                        <span class="front-card-kicker">{{ produit.category ?: 'Decorations' }}</span>
+                        <h3>{{ produit.nom }}</h3>
+                        <p>{{ produit.description|default('Produit du patrimoine culturel.')|slice(0, 88) }}</p>
+                        <span class="front-price">{{ produit.prix|number_format(2, ',', ' ') }} DT</span>
+                        <a class="front-small-btn" href="{{ path('app_produit_show', {'id': produit.id}) }}">Voir la boutique -></a>
+                    </div>
+                </article>
+            {% else %}
+                <p class="front-empty">Aucun produit disponible pour le moment.</p>
+            {% endfor %}
+        </div>
+    </section>
+
+    <section class="front-about">
+        <div class="front-about-info">
+            <h2>A propos de Museum Digital</h2>
+            <p>Museum Digital est la plateforme nationale dediee a la valorisation du patrimoine culturel tunisien.</p>
+        </div>
+        <div class="front-contact">
+            <h2>Nous contacter</h2>
+            <p><i class="fas fa-envelope"></i> contact@museumdigital.tn</p>
+            <p><i class="fas fa-phone"></i> +216 71 000 000</p>
+            <p><i class="fas fa-map-marker-alt"></i> Tunis, Tunisie</p>
+        </div>
+    </section>
+</main>
+{% endblock %}

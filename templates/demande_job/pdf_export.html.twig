@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Export Candidatures - Art.tn</title>
+    <style>
+        body {
+            font-family: 'Helvetica', 'Arial', sans-serif;
+            color: #333;
+            font-size: 12px;
+        }
+        .header {
+            text-align: center;
+            border-bottom: 2px solid #D4AF37; /* Couleur Gold */
+            padding-bottom: 20px;
+            margin-bottom: 30px;
+        }
+        h1 {
+            color: #5D4037; /* Couleur Marron Art.tn */
+            margin: 0;
+            text-transform: uppercase;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        th {
+            background-color: #f8f8f8;
+            color: #5D4037;
+            padding: 10px;
+            border: 1px solid #ddd;
+            text-align: left;
+        }
+        td {
+            padding: 10px;
+            border: 1px solid #ddd;
+            vertical-align: top;
+        }
+        .footer {
+            margin-top: 50px;
+            text-align: center;
+            font-size: 10px;
+            color: #999;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>Rapport des Candidatures Reçues</h1>
+        <p>Plateforme Art.tn - Extrait du {{ "now"|date("d/m/Y H:i") }}</p>
+    </div>
+
+        <table>
+        <thead>
+            <tr>
+                <th style="width: 10%;">ID Candidat</th>
+                <th style="width: 20%;">Poste Visé</th>
+                <th style="width: 40%;">Lettre de Motivation</th>
+                <th style="width: 30%;">CV</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for d in demandes %}
+            <tr>
+                <td><strong>#{{ d.candidatId }}</strong></td>
+                <td>{{ d.offre ? d.offre.titre : 'Non spécifié' }}</td>
+                <td style="white-space: pre-wrap;">
+                    {{ d.lettreMotivation|nl2br }}
+                </td>
+                <td>
+                    {% if d.cvUrl %}
+                        {{ d.cvUrl }}
+                    {% else %}
+                        Aucun CV fourni
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <div class="footer">
+        <p>&copy; 2026 Art.tn - Systeme de gestion de base de donnees esprit_museum</p>
+    </div>
+</body>
+</html>

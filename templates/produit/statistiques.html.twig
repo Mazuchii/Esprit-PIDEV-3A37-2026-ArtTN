@@ -1,0 +1,469 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Statistiques des Commandes{% endblock %}
+
+{% block nav %}{% endblock %}
+
+{% block body %}
+<style>
+    html,
+    body {
+        height: 100%;
+        overflow: hidden !important;
+    }
+
+    body {
+        padding-top: 0 !important;
+        background: #dce4ea !important;
+        background-image: none !important;
+        font-family: 'Poppins', sans-serif;
+    }
+
+    body::before,
+    .main-navbar {
+        display: none !important;
+    }
+
+    .page-container {
+        max-width: none !important;
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+
+    .java-admin-sidebar {
+        position: fixed;
+        inset: 0 auto 0 0;
+        width: 260px;
+        padding: 38px 15px 18px;
+        background: #171929;
+        color: #ffffff;
+        overflow: hidden;
+        z-index: 1000;
+    }
+
+    .java-admin-brand {
+        margin-bottom: 38px;
+        text-align: center;
+        color: #ffffff;
+        font-weight: 900;
+        line-height: 1.6;
+    }
+
+    .java-admin-brand i {
+        display: block;
+        color: #dfb82f;
+        font-size: 30px;
+    }
+
+    .java-admin-menu {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+    }
+
+    .java-admin-menu li {
+        margin: 12px 0;
+    }
+
+    .java-admin-menu a {
+        display: block;
+        padding: 13px 14px;
+        border-radius: 8px;
+        color: #eef2f7;
+        font-size: 0.84rem;
+        font-weight: 900;
+        text-decoration: none;
+    }
+
+    .java-admin-menu a.active,
+    .java-admin-menu a:hover {
+        background: #dfbd33;
+        color: #111827;
+        box-shadow: 0 10px 20px rgba(0, 0, 0, 0.22);
+    }
+
+    .java-admin-main {
+        height: 100vh;
+        margin-left: 260px;
+        padding: 14px 18px 22px;
+        overflow-y: auto;
+        overflow-x: hidden;
+        background: #dce4ea;
+        color: #102a43;
+    }
+
+    .java-product-topbar {
+        display: flex;
+        justify-content: flex-end;
+        align-items: center;
+        gap: 14px;
+        min-height: 42px;
+        margin-bottom: 8px;
+    }
+
+    .java-product-admin {
+        text-align: right;
+        line-height: 1.2;
+    }
+
+    .java-product-admin strong {
+        display: block;
+        color: #14223a;
+        font-weight: 900;
+    }
+
+    .java-product-admin span {
+        color: #6b7d88;
+        font-size: 0.78rem;
+    }
+
+    .java-product-avatar {
+        width: 39px;
+        height: 39px;
+        border-radius: 50%;
+        background: #d9ad29;
+    }
+
+    .java-product-kpis {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(190px, 1fr));
+        gap: 14px;
+        margin-bottom: 14px;
+    }
+
+    .java-product-kpi {
+        min-height: 74px;
+        padding: 13px 16px;
+        background: #ffffff;
+        border-radius: 13px;
+        box-shadow: 0 6px 18px rgba(22, 34, 48, 0.08);
+    }
+
+    .java-product-kpi span {
+        display: block;
+        color: #687987;
+        font-size: 0.88rem;
+        font-weight: 900;
+    }
+
+    .java-product-kpi strong {
+        display: block;
+        margin-top: 3px;
+        color: #162b45;
+        font-size: 1.35rem;
+        font-weight: 900;
+    }
+
+    .java-product-panel {
+        margin-bottom: 14px;
+        padding: 14px;
+        background: #ffffff;
+        border-radius: 13px;
+        box-shadow: 0 6px 18px rgba(22, 34, 48, 0.08);
+    }
+
+    .java-product-controls {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 18px;
+        flex-wrap: wrap;
+        margin-bottom: 10px;
+    }
+
+    .java-product-title {
+        margin: 0;
+        color: #173656;
+        font-size: 1.14rem;
+        font-weight: 900;
+    }
+
+    .java-product-btn {
+        min-height: 38px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        padding: 0 18px;
+        border-radius: 7px;
+        background: #dfbd33;
+        color: #111827;
+        font-size: 0.84rem;
+        font-weight: 900;
+        text-decoration: none;
+    }
+
+    .java-product-btn.dark {
+        background: #233454;
+        color: #ffffff;
+    }
+
+    .java-product-star {
+        min-height: 64px;
+        display: grid;
+        grid-template-columns: 58px 1fr;
+        align-items: center;
+        gap: 12px;
+        padding: 10px 12px;
+        border-radius: 8px;
+        background: #f8fafc;
+    }
+
+    .java-product-star-icon {
+        display: grid;
+        place-items: center;
+        height: 44px;
+        color: #ffffff;
+        background: #edf1f5;
+        border-radius: 7px;
+        font-size: 1.25rem;
+    }
+
+    .java-product-star small {
+        display: block;
+        color: #7b8b98;
+        font-weight: 700;
+    }
+
+    .java-product-star strong {
+        display: block;
+        color: #173656;
+        font-size: 1.06rem;
+        font-weight: 900;
+    }
+
+    .java-product-star span {
+        color: #00a36c;
+        font-size: 0.88rem;
+    }
+
+    .java-chart-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 14px;
+    }
+
+    .java-chart-card {
+        height: 238px;
+        min-height: 0;
+        padding: 12px;
+        background: #ffffff;
+        border: 1px solid #d7dde6;
+        border-radius: 8px;
+    }
+
+    .java-chart-card.wide {
+        grid-column: 1 / -1;
+        height: 210px;
+    }
+
+    .java-chart-title {
+        margin: 0 0 8px;
+        color: #173656;
+        font-size: 0.92rem;
+        font-weight: 900;
+    }
+
+    .java-chart-card canvas {
+        display: block;
+        width: 100% !important;
+        height: calc(100% - 28px) !important;
+        max-height: 190px;
+    }
+
+    .java-chart-card.wide canvas {
+        max-height: 162px;
+    }
+
+    .java-table-wrap {
+        overflow-x: auto;
+        background: #ffffff;
+        border: 1px solid #d7dde6;
+        border-radius: 7px;
+    }
+
+    .java-table {
+        width: 100%;
+        min-width: 760px;
+        border-collapse: collapse;
+        font-size: 0.84rem;
+    }
+
+    .java-table th {
+        padding: 8px 9px;
+        background: #233454;
+        color: #ffffff;
+        border: 1px solid #233454;
+        font-weight: 900;
+    }
+
+    .java-table td {
+        padding: 7px 9px;
+        border: 1px solid #e6ebf0;
+        color: #102a43;
+    }
+
+    .java-table tbody tr:nth-child(even) td {
+        background: #fbfcfe;
+    }
+
+    @media (max-width: 1100px) {
+        .java-admin-sidebar {
+            display: none;
+        }
+
+        .java-admin-main {
+            margin-left: 0;
+        }
+
+        .java-product-kpis,
+        .java-chart-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+
+{% set totalQuantity = productStats|reduce((carry, p) => carry + p.totalQuantity)|default(0) %}
+{% set totalRevenue = productStats|reduce((carry, p) => carry + p.totalRevenue, 0) %}
+{% set bestSale = productStats|first %}
+
+<aside class="java-admin-sidebar">
+    <div class="java-admin-brand"><i class="fas fa-landmark"></i>MUSEUM DIGITAL</div>
+    <ul class="java-admin-menu">
+        <li><a href="{{ path('app_dashboard') }}"><i class="fas fa-bars"></i> Dashboard</a></li>
+        <li><a href="{{ path('app_dashboard', {'section': 'users'}) }}">Utilisateurs</a></li>
+        <li><a href="{{ path('app_dashboard', {'section': 'produit'}) }}" class="active">Produits</a></li>
+        <li><a href="{{ path('app_dashboard', {'section': 'events'}) }}">Evénements</a></li>
+        <li><a href="{{ path('app_dashboard', {'section': 'forum'}) }}">Forum</a></li>
+    </ul>
+</aside>
+
+<main class="java-admin-main">
+    <div class="java-product-topbar">
+        <div class="java-product-admin">
+            <strong>{{ app.user ? app.user.prenom|default(app.user.email) : 'admin' }}</strong>
+            <span>Administrator</span>
+        </div>
+        <span class="java-product-avatar" aria-hidden="true"></span>
+    </div>
+
+    <div class="java-product-kpis">
+        <div class="java-product-kpi"><span><i class="fas fa-box-open"></i> Produits commandés</span><strong>{{ productStats|length }}</strong></div>
+        <div class="java-product-kpi"><span><i class="fas fa-cubes"></i> Unités vendues</span><strong>{{ totalQuantity }}</strong></div>
+        <div class="java-product-kpi"><span><i class="fas fa-coins"></i> Revenu total</span><strong>{{ totalRevenue|number_format(2, ',', ' ') }} D</strong></div>
+    </div>
+
+    <section class="java-product-panel">
+        <div class="java-product-controls">
+            <h1 class="java-product-title"><i class="fas fa-chart-bar"></i> Statistiques des ventes</h1>
+            <div>
+                <a href="{{ path('app_dashboard', {'section': 'produit'}) }}" class="java-product-btn">Retour</a>
+                <a href="{{ path('app_produit_pdf') }}" class="java-product-btn dark" target="_blank"><i class="fas fa-file"></i> Exporter PDF</a>
+            </div>
+        </div>
+        <div class="java-product-star">
+            <div class="java-product-star-icon"><i class="fas fa-trophy"></i></div>
+            <div>
+                <small>Meilleure vente de la période :</small>
+                <strong>{{ bestSale ? bestSale.productName : 'Aucune vente' }}</strong>
+                <span>{{ bestSale ? bestSale.totalQuantity ~ ' unités' : '0 unité' }}</span>
+            </div>
+        </div>
+    </section>
+
+    <section class="java-product-panel">
+        <h2 class="java-product-title"><i class="fas fa-book"></i> Classement des meilleures ventes</h2>
+        <div class="java-table-wrap">
+            <table class="java-table">
+                <thead>
+                    <tr>
+                        <th>Produit</th>
+                        <th>Quantité vendue</th>
+                        <th>Chiffre d'affaires</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for stat in productStats %}
+                        <tr>
+                            <td>{{ stat.productName }}</td>
+                            <td>{{ stat.totalQuantity }}</td>
+                            <td>{{ stat.totalRevenue|number_format(2, ',', ' ') }} D</td>
+                        </tr>
+                    {% else %}
+                        <tr><td colspan="3">Aucune vente enregistrée.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="java-chart-grid">
+        <div class="java-chart-card">
+            <h2 class="java-chart-title">Quantités vendues par produit</h2>
+            <canvas id="productChart"></canvas>
+        </div>
+        <div class="java-chart-card">
+            <h2 class="java-chart-title">Revenus par produit</h2>
+            <canvas id="revenueChart"></canvas>
+        </div>
+        <div class="java-chart-card wide">
+            <h2 class="java-chart-title">Statistiques mensuelles</h2>
+            <canvas id="monthlyChart"></canvas>
+        </div>
+    </section>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    const productStats = {{ productStats|json_encode|raw }};
+    const productNames = productStats.map(p => p.productName);
+    const productQuantities = productStats.map(p => p.totalQuantity);
+    const productRevenues = productStats.map(p => p.totalRevenue);
+    const chartOptions = {
+        responsive: true,
+        maintainAspectRatio: false,
+        layout: { padding: 0 },
+        plugins: {
+            legend: {
+                labels: {
+                    color: '#173656',
+                    boxWidth: 28,
+                    font: { size: 10, weight: 'bold' }
+                }
+            }
+        },
+        scales: {
+            x: { ticks: { color: '#173656', maxRotation: 0, font: { size: 10 } }, grid: { color: '#edf1f5' } },
+            y: { beginAtZero: true, ticks: { color: '#173656', font: { size: 10 } }, grid: { color: '#edf1f5' } }
+        }
+    };
+
+    new Chart(document.getElementById('productChart').getContext('2d'), {
+        type: 'bar',
+        data: { labels: productNames, datasets: [{ label: 'Quantité vendue', data: productQuantities, backgroundColor: '#dfbd33', borderRadius: 5 }] },
+        options: chartOptions
+    });
+
+    new Chart(document.getElementById('revenueChart').getContext('2d'), {
+        type: 'bar',
+        data: { labels: productNames, datasets: [{ label: 'Revenu (D)', data: productRevenues, backgroundColor: '#233454', borderRadius: 5 }] },
+        options: chartOptions
+    });
+
+    const monthlyStats = {{ monthlyStats|json_encode|raw }};
+    const monthNames = ['Janvier', 'Février', 'Mars', 'Avril', 'Mai', 'Juin', 'Juillet', 'Août', 'Septembre', 'Octobre', 'Novembre', 'Décembre'];
+    const monthlyLabels = monthlyStats.map(m => monthNames[m.month - 1] + ' ' + m.year);
+
+    new Chart(document.getElementById('monthlyChart').getContext('2d'), {
+        type: 'line',
+        data: {
+            labels: monthlyLabels,
+            datasets: [
+                { label: 'Quantité vendue', data: monthlyStats.map(m => m.totalQuantity), borderColor: '#dfbd33', backgroundColor: 'rgba(223, 189, 51, 0.15)', fill: true, tension: 0.35 },
+                { label: 'Revenu (D)', data: monthlyStats.map(m => m.totalRevenue), borderColor: '#233454', backgroundColor: 'rgba(35, 52, 84, 0.12)', fill: true, tension: 0.35 }
+            ]
+        },
+        options: chartOptions
+    });
+</script>
+{% endblock %}

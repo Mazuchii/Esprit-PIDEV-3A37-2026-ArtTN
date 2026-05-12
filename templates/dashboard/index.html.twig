@@ -1,0 +1,5598 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Tableau de Bord{% endblock %}
+
+{% block body %}
+<link rel="stylesheet" href="{{ asset('css/java-user.css') }}">
+<script>document.body.classList.add('java-dashboard-page'{% if section == 'candidatures' %}, 'candidatures-dashboard-page'{% endif %});</script>
+
+{% include 'dashboard/_sidebar.html.twig' with {'active_section': section} %}
+
+<!-- Custom Navbar -->
+<nav class="dashboard-navbar">
+    <a href="/" class="nav-logo">Art<span>.tn</span></a>
+    <ul class="dashboard-nav-links">
+        {% if app.user %}
+            <li><span class="nav-link">Bienvenue, {{ app.user.prenom }}</span></li>
+        {% endif %}
+    </ul>
+</nav>
+
+<style>
+/* Sidebar Styles */
+.sidebar {
+    position: fixed;
+    left: 0;
+    top: 80px;
+    height: calc(100vh - 80px);
+    width: 200px;
+    background: linear-gradient(135deg, var(--marron) 0%, #3D2210 100%);
+    color: white;
+    padding: 20px 0;
+    box-shadow: 2px 0 10px rgba(0,0,0,0.1);
+    z-index: 999;
+}
+
+.sidebar-menu {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.sidebar-menu li {
+    margin: 10px 0;
+}
+
+.sidebar-menu a {
+    display: block;
+    padding: 15px 25px;
+    color: white;
+    text-decoration: none;
+    font-size: 1rem;
+    font-weight: 600;
+    transition: all 0.3s ease;
+    border-left: 4px solid transparent;
+}
+
+.sidebar-menu a:hover, .sidebar-menu a.active {
+    background: rgba(255, 255, 255, 0.1);
+    border-left-color: var(--creme);
+    color: var(--creme);
+}
+
+.sidebar-menu a i {
+    margin-right: 10px;
+    font-size: 1.2rem;
+}
+
+.table-header-flex {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 25px;
+}
+
+.btn-new {
+    background: #3d2410;
+    color: white;
+    padding: 12px 25px;
+    border-radius: 10px;
+    text-decoration: none;
+    font-weight: bold;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    transition: 0.3s;
+}
+
+.btn-new:hover {
+    background: #5d3a1a;
+    transform: translateY(-2px);
+    color: white;
+}
+
+.modal-overlay {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.65);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 10000;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.25s ease, visibility 0.25s ease;
+    padding: 20px;
+    box-sizing: border-box;
+}
+
+.modal-overlay.show {
+    opacity: 1;
+    visibility: visible;
+}
+
+.modal-content {
+    background: #fff;
+    border-radius: 12px;
+    padding: 24px;
+    width: min(700px, 100%);
+    max-height: 90vh;
+    overflow-y: auto;
+    position: relative;
+    transform: scale(0.96);
+    transition: transform 0.25s ease;
+    box-shadow: 0 20px 45px rgba(0, 0, 0, 0.3);
+}
+
+.modal-overlay.show .modal-content {
+    transform: scale(1);
+}
+
+.modal-close {
+    position: absolute;
+    top: 12px;
+    right: 14px;
+    z-index: 2;
+    background: none;
+    border: 0;
+    color: #666;
+    cursor: pointer;
+    font-size: 2rem;
+    line-height: 1;
+}
+
+.custom-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.95rem;
+}
+
+.custom-table th {
+    background: linear-gradient(135deg, var(--marron) 0%, #3D2210 100%);
+    color: white;
+    padding: 18px 15px;
+    text-align: left;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    border: none;
+}
+
+.custom-table td {
+    padding: 16px 15px;
+    border-bottom: 1px solid rgba(0,0,0,0.05);
+    color: var(--marron);
+}
+
+.custom-table tbody tr {
+    transition: all 0.3s ease;
+}
+
+.custom-table tbody tr:hover {
+    background: rgba(208, 212, 136, 0.1);
+}
+
+.custom-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.img-preview {
+    width: 80px;
+    height: 50px;
+    object-fit: cover;
+    border-radius: 8px;
+    border: 1px solid #ddd;
+}
+
+.btn-action {
+    padding: 8px 15px;
+    border-radius: 8px;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 0.8rem;
+    border: none;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    transition: 0.2s;
+}
+
+.btn-edit {
+    background: #3d2410;
+    color: white;
+    margin-right: 5px;
+}
+
+.btn-edit:hover {
+    background: #5d3a1a;
+}
+
+.btn-delete {
+    background: #3d2410;
+    color: white;
+}
+
+.btn-delete:hover {
+    background: #5d3a1a;
+}
+
+.btn-ai {
+    background: #3d2410;
+    color: white;
+    padding: 8px 20px;
+    border-radius: 8px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    text-decoration: none;
+    display: inline-block;
+    white-space: nowrap;
+    margin-left: 10px;
+    transition: all 0.3s ease;
+}
+
+.btn-ai:hover {
+    background: #5d3a1a;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 15px rgba(79, 46, 20, 0.3);
+}
+
+.product-toolbar {
+    display: flex;
+    align-items: stretch;
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+.product-toolbar .search-form {
+    min-width: 0;
+}
+
+.product-summary-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+}
+
+.product-actions-top {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.product-table-wrap {
+    overflow-x: auto;
+    padding: 24px;
+}
+
+.product-table {
+    table-layout: fixed;
+}
+
+.product-table th,
+.product-table td {
+    vertical-align: middle;
+}
+
+.product-table th:nth-child(1),
+.product-table td:nth-child(1) {
+    width: 54px;
+    text-align: center;
+}
+
+.product-table th:nth-child(2),
+.product-table td:nth-child(2) {
+    width: 150px;
+}
+
+.product-table th:nth-child(3),
+.product-table td:nth-child(3),
+.product-table th:nth-child(4),
+.product-table td:nth-child(4) {
+    width: 88px;
+}
+
+.product-table th:nth-child(5),
+.product-table td:nth-child(5) {
+    width: 125px;
+}
+
+.product-table th:nth-child(6),
+.product-table td:nth-child(6) {
+    width: 140px;
+}
+
+.product-table th:nth-child(7),
+.product-table td:nth-child(7) {
+    width: 170px;
+}
+
+.product-table th:nth-child(8),
+.product-table td:nth-child(8) {
+    width: 92px;
+}
+
+.product-table th:nth-child(9),
+.product-table td:nth-child(9) {
+    width: 185px;
+}
+
+.product-name {
+    font-weight: 800;
+    color: #3d2410;
+    line-height: 1.35;
+    text-transform: uppercase;
+}
+
+.product-description {
+    max-width: 180px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.product-row-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+}
+
+.product-row-actions form {
+    margin: 0;
+}
+
+.product-row-actions .btn-action {
+    min-width: 0;
+    justify-content: center;
+    margin: 0;
+    padding: 8px 10px;
+    font-size: 0.76rem;
+}
+
+.product-predict-link {
+    width: 100%;
+    margin: 0;
+    justify-content: center;
+    text-align: center;
+    white-space: normal;
+    line-height: 1.25;
+}
+
+.btn-new.product-create-button {
+    border: 0;
+    cursor: pointer;
+    background: linear-gradient(135deg, #3d2410 0%, #6f421f 100%);
+}
+
+.product-glass-card {
+    width: min(100%, 1480px);
+    margin: 0 auto;
+    padding: clamp(30px, 4vw, 58px);
+    border-radius: 30px;
+    background: linear-gradient(135deg, rgba(255,255,255,0.88), rgba(255,255,255,0.62));
+    border: 1px solid rgba(255,255,255,0.74);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    box-shadow: 0 32px 90px rgba(35, 22, 13, 0.3);
+    overflow: hidden;
+    position: relative;
+}
+
+.product-glass-card::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: rgba(255,255,255,0.2);
+    pointer-events: none;
+}
+
+.product-glass-card > * {
+    position: relative;
+    z-index: 1;
+}
+
+.product-glass-card .management-title {
+    margin-bottom: 24px;
+    font-size: clamp(2rem, 3vw, 3rem);
+    text-shadow: 0 2px 12px rgba(255,255,255,0.45);
+}
+
+.product-toolbar {
+    background: rgba(255,255,255,0.62);
+    border: 1px solid rgba(255,255,255,0.7);
+    border-radius: 20px;
+    padding: 14px;
+    box-shadow: 0 14px 35px rgba(61, 36, 16, 0.12);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+}
+
+.product-toolbar .sort-button-left {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-width: 165px;
+    border-radius: 14px;
+    background: linear-gradient(135deg, #f3d86e 0%, #e7b93f 100%);
+    box-shadow: 0 10px 24px rgba(194, 146, 41, 0.28);
+}
+
+.product-toolbar .search-input {
+    border-radius: 14px 0 0 14px;
+    border-color: rgba(61, 36, 16, 0.12);
+    background: rgba(255,255,255,0.92);
+}
+
+.product-toolbar .search-button {
+    border-radius: 0 14px 14px 0;
+}
+
+.product-count-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 14px;
+    border-radius: 999px;
+    background: rgba(61, 36, 16, 0.08);
+    color: #5b422c;
+    font-weight: 800;
+}
+
+.product-actions-top .btn-new {
+    min-height: 42px;
+    padding: 11px 18px;
+    border-radius: 14px;
+    box-shadow: 0 12px 24px rgba(24, 97, 62, 0.18);
+}
+
+.product-actions-top .product-create-button {
+    box-shadow: 0 14px 30px rgba(61, 36, 16, 0.24);
+}
+
+.product-table-wrap {
+    width: 100%;
+    max-width: 100%;
+    background: rgba(255,255,255,0.9);
+    border: 1px solid rgba(255,255,255,0.72);
+    border-radius: 22px;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.9), 0 18px 44px rgba(61,36,16,0.14);
+    overflow-x: auto;
+    overflow-y: hidden;
+    box-sizing: border-box;
+}
+
+.product-table {
+    width: 100%;
+    min-width: 1180px;
+    border-collapse: separate;
+    border-spacing: 0;
+    font-size: clamp(0.84rem, 0.9vw, 0.95rem);
+}
+
+.product-table thead th {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    background: #4b2913;
+    padding: 16px 14px;
+    font-size: 0.78rem;
+    letter-spacing: 0.04em;
+}
+
+.product-table thead th:first-child {
+    border-top-left-radius: 14px;
+}
+
+.product-table thead th:last-child {
+    border-top-right-radius: 14px;
+}
+
+.product-table tbody td {
+    padding: 18px 14px;
+    border-bottom: 1px solid rgba(61,36,16,0.08);
+    background: rgba(255,255,255,0.78);
+}
+
+.product-table tbody tr {
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.product-table tbody tr:hover td {
+    background: rgba(255, 248, 235, 0.96);
+}
+
+.product-table tbody tr:hover {
+    transform: translateY(-1px);
+}
+
+.product-price {
+    display: inline-flex;
+    flex-direction: column;
+    gap: 2px;
+    color: #3d2410;
+    font-weight: 900;
+}
+
+.product-stock {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 32px;
+    border-radius: 10px;
+    background: rgba(61,36,16,0.08);
+    font-weight: 900;
+}
+
+.product-category {
+    display: inline-flex;
+    padding: 8px 11px;
+    border-radius: 999px;
+    background: rgba(47, 113, 151, 0.12);
+    color: #23536d;
+    font-weight: 800;
+}
+
+.product-table .status-badge {
+    padding: 8px 12px;
+    border-radius: 999px;
+    font-size: 0.68rem;
+    letter-spacing: 0.03em;
+    box-shadow: 0 8px 18px rgba(39,174,96,0.18);
+}
+
+.product-table .status-cancelled {
+    box-shadow: 0 8px 18px rgba(149,165,166,0.18);
+}
+
+.product-table .img-preview {
+    width: 68px;
+    height: 52px;
+    border-radius: 14px;
+    border: 1px solid rgba(61,36,16,0.12);
+    box-shadow: 0 10px 18px rgba(61,36,16,0.12);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.product-table .img-preview:hover {
+    transform: scale(1.08);
+    box-shadow: 0 16px 28px rgba(61,36,16,0.22);
+}
+
+.product-image-placeholder {
+    background: linear-gradient(135deg, #f3f1ec, #e7e0d5);
+    color: #9a8c7c;
+    font-size: 0.62rem;
+    font-weight: 900;
+}
+
+.product-row-actions .btn-action,
+.product-row-actions .btn-ai {
+    min-height: 34px;
+    border-radius: 11px;
+    gap: 6px;
+    color: #fff;
+    box-shadow: 0 10px 20px rgba(61,36,16,0.12);
+    transition: transform 0.25s ease, box-shadow 0.25s ease, filter 0.25s ease;
+}
+
+.product-row-actions .btn-action:hover,
+.product-row-actions .btn-ai:hover {
+    transform: translateY(-2px);
+    filter: brightness(1.04);
+    box-shadow: 0 14px 26px rgba(61,36,16,0.18);
+}
+
+.product-row-actions .btn-view {
+    background: linear-gradient(135deg, #3d2410 0%, #6f421f 100%);
+}
+
+.product-row-actions .btn-modify {
+    background: linear-gradient(135deg, #3d2410 0%, #6f421f 100%);
+}
+
+.product-row-actions .btn-danger-action {
+    background: linear-gradient(135deg, #3d2410 0%, #6f421f 100%);
+}
+
+.product-row-actions .product-predict-link {
+    background: linear-gradient(135deg, #3d2410 0%, #6f421f 100%);
+    padding: 9px 10px;
+    font-size: 0.76rem;
+}
+
+@media (max-width: 900px) {
+    .product-toolbar {
+        flex-direction: column;
+    }
+
+    .product-toolbar .search-form {
+        width: 100%;
+    }
+
+    .product-glass-card {
+        padding: 18px;
+        border-radius: 20px;
+    }
+
+    .product-summary-bar,
+    .product-actions-top {
+        align-items: stretch;
+    }
+
+    .product-actions-top,
+    .product-actions-top .btn-new,
+    .product-actions-top .product-create-button {
+        width: 100%;
+        justify-content: center;
+    }
+
+    .product-table-wrap {
+        padding: 14px;
+    }
+}
+
+.status-badge {
+    padding: 8px 16px;
+    border-radius: 20px;
+    font-weight: bold;
+    font-size: 0.75rem;
+    display: inline-block;
+    text-transform: uppercase;
+}
+
+.status-confirmed {
+    background: #27ae60;
+    color: #fff;
+}
+
+.status-rejected {
+    background: #e74c3c;
+    color: #fff;
+}
+
+.status-cancelled {
+    background: #95a5a6;
+    color: #fff;
+}
+
+.status-pending {
+    background: #f1c40f;
+    color: #3d2410;
+}
+
+.client-info {
+    font-weight: bold;
+    font-size: 1rem;
+    color: #3d2410;
+}
+
+.sub-info {
+    font-size: 0.85rem;
+    color: #7f8c8d;
+}
+
+.dashboard-container {
+    margin-left: 200px;
+    margin-top: 50px;
+    padding: 0 clamp(18px, 3vw, 48px);
+    max-width: none;
+    min-height: 100vh;
+    overflow: visible;
+    padding-bottom: 48px;
+}
+
+.dashboard-navbar {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    height: 80px;
+    background: white;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0 5%;
+    box-shadow: 0 2px 15px rgba(0,0,0,0.1);
+    z-index: 1000;
+}
+
+.dashboard-nav-links {
+    display: flex; gap: 30px; list-style: none; margin: 0; padding: 0; align-items: center;
+}
+
+.dashboard-nav-links a {
+    text-decoration: none; color: var(--marron);
+    font-size: 0.9rem; font-weight: 600;
+}
+
+.dashboard-nav-links a i {
+    font-size: 1.2rem;
+    margin-right: 5px;
+}
+
+.dashboard-header {
+    text-align: center;
+    margin-bottom: 40px;
+}
+
+.dashboard-title {
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    color: white;
+    text-shadow: 3px 3px 12px rgba(0,0,0,0.7);
+    font-size: 3rem;
+    margin-bottom: 10px;
+}
+
+.dashboard-subtitle {
+    color: white;
+    font-size: 1.1rem;
+    opacity: 0.9;
+}
+
+.management-section {
+    margin-bottom: 40px;
+}
+
+.management-title {
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    color: var(--marron);
+    font-size: 2.2rem;
+    margin-bottom: 30px;
+    text-align: center;
+}
+
+.search-sort-container {
+    display: flex;
+    gap: 20px;
+    margin-bottom: 30px;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+.sort-button-left {
+    padding: 16px 30px;
+    background: linear-gradient(135deg, var(--beige) 0%, var(--creme) 100%);
+    color: var(--marron);
+    border: none;
+    border-radius: 12px;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    text-decoration: none;
+    display: inline-block;
+    box-shadow: 0 4px 15px rgba(208, 212, 136, 0.3);
+}
+
+.sort-button-left:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 20px rgba(208, 212, 136, 0.4);
+}
+
+.search-form {
+    flex: 1;
+    min-width: 300px;
+    display: flex;
+    align-items: center;
+}
+
+.search-input {
+    flex: 1;
+    padding: 16px 20px;
+    border: 2px solid var(--border-color);
+    border-radius: 12px 0 0 12px;
+    font-size: 1rem;
+    transition: all 0.3s ease;
+    background: rgba(255, 255, 255, 0.9);
+    backdrop-filter: blur(10px);
+    border-right: none;
+}
+
+.search-input:focus {
+    outline: none;
+    border-color: var(--marron);
+    background: white;
+    box-shadow: 0 0 0 3px rgba(79, 46, 20, 0.1);
+}
+
+.search-button {
+    padding: 16px 30px;
+    background: linear-gradient(135deg, var(--marron) 0%, #3D2210 100%);
+    color: white;
+    border: none;
+    border-radius: 0 12px 12px 0;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 15px rgba(79, 46, 20, 0.2);
+}
+
+.search-button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 20px rgba(79, 46, 20, 0.3);
+}
+
+.sort-button {
+    padding: 16px 30px;
+    background: linear-gradient(135deg, var(--beige) 0%, var(--creme) 100%);
+    color: var(--marron);
+    border: none;
+    border-radius: 12px;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    text-decoration: none;
+    display: inline-block;
+    box-shadow: 0 4px 15px rgba(208, 212, 136, 0.3);
+}
+
+.sort-button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 20px rgba(208, 212, 136, 0.4);
+}
+
+.users-table-container {
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(15px);
+    border-radius: 20px;
+    padding: 30px;
+    box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+    border: 1px solid rgba(255, 255, 255, 0.4);
+    overflow-x: visible;
+}
+
+.users-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.95rem;
+}
+
+.users-table th {
+    background: linear-gradient(135deg, var(--marron) 0%, #3D2210 100%);
+    color: white;
+    padding: 18px 15px;
+    text-align: left;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    border: none;
+}
+
+.users-table td {
+    padding: 16px 15px;
+    border-bottom: 1px solid rgba(0,0,0,0.05);
+    color: var(--marron);
+}
+
+.users-table tbody tr {
+    transition: all 0.3s ease;
+}
+
+.users-table tbody tr:hover {
+    background: rgba(208, 212, 136, 0.1);
+}
+
+.users-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.delete-button {
+    padding: 8px 16px;
+    background: linear-gradient(135deg, #dc3545 0%, #c82333 100%);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.delete-button:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 5px 15px rgba(220, 53, 69, 0.3);
+}
+
+.no-users {
+    text-align: center;
+    color: var(--marron);
+    font-style: italic;
+    padding: 40px;
+    font-size: 1.1rem;
+}
+
+.admin-buttons-section {
+    margin: 40px 0;
+    text-align: center;
+}
+
+.admin-buttons-container {
+    display: flex;
+    justify-content: center;
+    gap: 20px;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+}
+
+.admin-button {
+    padding: 20px 40px;
+    font-size: 1.1rem;
+    border: none;
+    border-radius: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    text-decoration: none;
+    display: inline-block;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+    text-align: center;
+    min-width: 220px;
+}
+
+.admin-button:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+}
+
+.admin-button-events {
+    background: linear-gradient(135deg, var(--creme) 0%, #EFBE54 100%);
+    color: var(--marron);
+}
+
+.admin-button-reservations {
+    background: linear-gradient(135deg, #4F2E14 0%, #3D2210 100%);
+    color: white;
+}
+
+.admin-button-create {
+    background: linear-gradient(135deg, #2ecc71 0%, #27ae60 100%);
+    color: white;
+}
+
+.admin-note {
+    color: white;
+    margin-top: 20px;
+    opacity: 0.8;
+    font-size: 1rem;
+    max-width: 800px;
+    margin-left: auto;
+    margin-right: auto;
+    line-height: 1.5;
+}
+
+.btn-admin {
+    padding: 10px 20px;
+    border: none;
+    border-radius: 25px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-block;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    min-width: 100px;
+    text-align: center;
+}
+
+.btn-admin:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+}
+
+.btn-accept {
+    background: linear-gradient(135deg, #4CAF50 0%, #45a049 100%);
+    color: white;
+}
+
+.btn-accept:hover {
+    background: linear-gradient(135deg, #45a049 0%, #4CAF50 100%);
+}
+
+.btn-refuse {
+    background: linear-gradient(135deg, #f44336 0%, #d32f2f 100%);
+    color: white;
+}
+
+.btn-refuse:hover {
+    background: linear-gradient(135deg, #d32f2f 0%, #f44336 100%);
+}
+
+.badge {
+    display: inline-block;
+    padding: 4px 8px;
+    border-radius: 4px;
+    font-size: 0.75rem;
+    font-weight: bold;
+    text-transform: uppercase;
+}
+.badge.bg-danger {
+    background: #dc3545;
+    color: white;
+}
+.matching-wrap {
+    min-width: 180px;
+}
+.matching-bar {
+    width: 100%;
+    height: 10px;
+    background: #f1e5d5;
+    border-radius: 999px;
+    overflow: hidden;
+    border: 1px solid #e6d1b2;
+}
+.matching-fill {
+    height: 100%;
+    border-radius: 999px;
+}
+.matching-high {
+    background: linear-gradient(90deg, #1f9d55, #2bb673);
+}
+.matching-mid {
+    background: linear-gradient(90deg, #e2a93b, #f0b84d);
+}
+.matching-low {
+    background: linear-gradient(90deg, #d9534f, #e77471);
+}
+.matching-text {
+    display: inline-block;
+    margin-top: 6px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: #5b432d;
+}
+.btn-admin.btn-success {
+    background: #28a745;
+    color: white;
+}
+.btn-admin.btn-warning {
+    background: #ffc107;
+    color: #212529;
+}
+.btn-admin.btn-danger {
+    background: #dc3545;
+    color: white;
+}
+
+@media (max-width: 768px) {
+    .search-sort-container {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .search-input {
+        margin-bottom: 10px;
+    }
+
+    .search-button {
+        margin-left: 0;
+        width: 100%;
+    }
+
+    .sort-button {
+        width: 100%;
+        text-align: center;
+    }
+
+    .users-table-container {
+        padding: 20px;
+    }
+
+    .users-table th,
+    .users-table td {
+        padding: 12px 8px;
+        font-size: 0.85rem;
+    }
+
+    .admin-buttons-container {
+        flex-direction: column;
+        align-items: center;
+    }
+
+    .admin-button {
+        width: 90%;
+        max-width: 300px;
+        padding: 18px 20px;
+        font-size: 1rem;
+    }
+}
+
+body:has(.java-product-dashboard) {
+    background: #dce4ea !important;
+    background-image: none !important;
+    padding-top: 0 !important;
+    overflow-x: hidden;
+    overflow-y: auto;
+}
+
+body:has(.java-product-dashboard)::before {
+    display: none !important;
+}
+
+body:has(.java-product-dashboard) .main-navbar,
+body:has(.java-product-dashboard) .dashboard-navbar,
+body:has(.java-product-dashboard) .dashboard-header {
+    display: none !important;
+}
+
+body:has(.java-product-dashboard) .page-container {
+    max-width: none !important;
+    padding: 0 !important;
+}
+
+body:has(.java-product-dashboard) .dashboard-container {
+    min-height: 100vh;
+    margin: 0 0 0 323px !important;
+    padding: 0;
+    overflow-y: visible;
+    overflow-x: hidden;
+    background: #dce4ea;
+}
+
+body:has(.java-product-dashboard) .dashboard-container::-webkit-scrollbar {
+    width: 10px;
+}
+
+body:has(.java-product-dashboard) .dashboard-container::-webkit-scrollbar-track {
+    background: #eef3f7;
+}
+
+body:has(.java-product-dashboard) .dashboard-container::-webkit-scrollbar-thumb {
+    background: #aeb8c2;
+    border-radius: 20px;
+    border: 2px solid #eef3f7;
+}
+
+body:has(.java-product-dashboard) .sidebar {
+    top: 0;
+    width: 323px !important;
+    height: 100vh !important;
+    padding: 38px 15px 18px !important;
+    background: #171929 !important;
+    box-shadow: none !important;
+    overflow: hidden !important;
+}
+
+body:has(.java-product-dashboard) .sidebar::before {
+    content: "\f19c\A MUSEUM DIGITAL";
+    display: block;
+    white-space: pre;
+    margin: 0 0 38px;
+    color: #ffffff;
+    font-family: "Font Awesome 6 Free", "Poppins", sans-serif;
+    font-size: 14px;
+    font-weight: 900;
+    line-height: 2;
+    text-align: center;
+}
+
+body:has(.java-product-dashboard) .sidebar::first-line {
+    color: #dfb82f;
+    font-size: 30px;
+}
+
+body:has(.java-product-dashboard) .sidebar-menu li {
+    margin: 12px 0;
+}
+
+body:has(.java-product-dashboard) .sidebar-menu a {
+    padding: 13px 14px;
+    border: 0;
+    border-radius: 8px;
+    color: #eef2f7;
+    font-size: 0.84rem;
+    font-weight: 900;
+}
+
+body:has(.java-product-dashboard) .sidebar-menu a.active,
+body:has(.java-product-dashboard) .sidebar-menu a:hover {
+    background: #dfbd33;
+    color: #111827;
+    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.22);
+}
+
+.java-product-dashboard {
+    min-height: 100vh;
+    padding: 22px 22px 76px;
+    background: #dce4ea;
+    color: #102a43;
+}
+
+.java-product-topbar {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 14px;
+    min-height: 62px;
+    margin-bottom: 12px;
+}
+
+.java-product-admin {
+    text-align: right;
+    line-height: 1.2;
+}
+
+.java-product-admin strong {
+    display: block;
+    color: #14223a;
+    font-weight: 900;
+}
+
+.java-product-admin span {
+    color: #6b7d88;
+    font-size: 0.78rem;
+}
+
+.java-product-avatar {
+    width: 39px;
+    height: 39px;
+    border-radius: 50%;
+    background: #d9ad29;
+}
+
+.java-product-kpis {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(190px, 1fr));
+    gap: 20px;
+    margin-bottom: 20px;
+}
+
+.java-product-kpi {
+    min-height: 92px;
+    padding: 19px 16px;
+    background: #ffffff;
+    border-radius: 13px;
+    box-shadow: 0 6px 18px rgba(22, 34, 48, 0.08);
+}
+
+.java-product-kpi span {
+    display: block;
+    color: #687987;
+    font-size: 0.88rem;
+    font-weight: 900;
+}
+
+.java-product-kpi strong {
+    display: block;
+    margin-top: 3px;
+    color: #162b45;
+    font-size: 1.65rem;
+    font-weight: 900;
+}
+
+.java-product-kpi.warning strong {
+    color: #f07c00;
+}
+
+.java-product-panel {
+    margin-bottom: 28px;
+    padding: 20px;
+    background: #ffffff;
+    border-radius: 13px;
+    box-shadow: 0 6px 18px rgba(22, 34, 48, 0.08);
+}
+
+.java-product-panel-title,
+.java-product-title {
+    margin: 0 0 16px;
+    color: #173656;
+    font-size: 1.35rem;
+    font-weight: 900;
+}
+
+.java-product-controls {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+    flex-wrap: wrap;
+    margin-bottom: 16px;
+}
+
+.java-product-filters {
+    display: flex;
+    gap: 14px;
+    flex-wrap: wrap;
+}
+
+.java-product-dashboard .search-form {
+    min-width: 280px;
+}
+
+.java-product-dashboard .search-input {
+    min-height: 38px;
+    padding: 0 16px;
+    border: 1px solid #d7dde6;
+    border-radius: 12px 0 0 12px;
+    background: #ffffff;
+    color: #173656;
+    font-size: 0.86rem;
+    box-shadow: inset 0 1px 2px rgba(16, 42, 67, 0.04);
+}
+
+.java-product-dashboard .search-button {
+    min-height: 38px;
+    padding: 0 15px;
+    border-radius: 0 12px 12px 0;
+    background: #dfbd33;
+    color: #111827;
+    box-shadow: none;
+    font-size: 0.84rem;
+    font-weight: 900;
+}
+
+.java-product-sort,
+.java-product-btn {
+    min-height: 38px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 0 18px;
+    border: 0;
+    border-radius: 7px;
+    background: #dfbd33;
+    color: #111827;
+    font-size: 0.84rem;
+    font-weight: 900;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.java-product-btn.dark {
+    background: #233454;
+    color: #ffffff;
+}
+
+.java-product-star {
+    min-height: 92px;
+    display: grid;
+    grid-template-columns: 84px 1fr;
+    align-items: center;
+    gap: 18px;
+    padding: 16px;
+    border-radius: 8px;
+    background: #f8fafc;
+}
+
+.java-product-star-icon {
+    display: grid;
+    place-items: center;
+    height: 62px;
+    color: #ffffff;
+    background: #edf1f5;
+    border-radius: 7px;
+    font-size: 1.8rem;
+}
+
+.java-product-star small {
+    display: block;
+    color: #7b8b98;
+    font-weight: 700;
+}
+
+.java-product-star strong {
+    display: block;
+    color: #173656;
+    font-size: 1.06rem;
+    font-weight: 900;
+}
+
+.java-product-star span {
+    color: #00a36c;
+    font-size: 0.88rem;
+}
+
+.java-product-table-wrap {
+    padding: 0;
+    overflow-x: auto;
+    overflow-y: hidden;
+    background: #ffffff;
+    border: 1px solid #d7dde6;
+    border-radius: 7px;
+    box-shadow: none;
+}
+
+.java-product-table {
+    min-width: 1120px;
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+    font-size: 0.82rem;
+}
+
+.java-product-table th {
+    padding: 12px 9px;
+    background: #233454;
+    color: #ffffff;
+    border: 1px solid #233454;
+    text-transform: none;
+    letter-spacing: 0;
+    font-weight: 900;
+}
+
+.java-product-table td {
+    height: 50px;
+    padding: 9px 10px;
+    color: #102a43;
+    border: 1px solid #e6ebf0;
+    background: #ffffff;
+    vertical-align: middle;
+}
+
+.java-product-table tbody tr:nth-child(even) td {
+    background: #fbfcfe;
+}
+
+.java-product-table tbody tr:hover td {
+    background: #fff8dc;
+}
+
+.java-product-table .product-name {
+    color: #102a43;
+    text-transform: none;
+    font-weight: 800;
+}
+
+.java-product-table .product-description {
+    max-width: none;
+}
+
+.java-product-table .product-price {
+    color: #102a43;
+}
+
+.java-product-table .product-stock,
+.java-product-table .product-category {
+    min-height: 0;
+    padding: 0;
+    background: transparent;
+    border-radius: 0;
+    color: #102a43;
+    font-weight: 700;
+}
+
+.java-product-table .status-badge {
+    padding: 0;
+    background: transparent;
+    border-radius: 0;
+    box-shadow: none;
+    font-size: 0.82rem;
+    text-transform: none;
+    letter-spacing: 0;
+}
+
+.java-product-table .status-confirmed {
+    color: #00a000;
+}
+
+.java-product-table .status-cancelled {
+    color: #b91c1c;
+}
+
+.java-product-table .img-preview {
+    width: 88px;
+    height: 62px;
+    border-radius: 6px;
+    object-fit: cover;
+    border: 1px solid #d7dde6;
+    box-shadow: none;
+}
+
+.java-product-table .product-row-actions {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 6px;
+}
+
+.java-product-table .btn-action,
+.java-product-table .btn-ai {
+    min-height: 31px;
+    width: 100%;
+    margin: 0;
+    padding: 0 10px;
+    justify-content: center;
+    border-radius: 7px;
+    background: #233454 !important;
+    color: #ffffff !important;
+    font-size: 0.78rem;
+    font-weight: 900;
+    box-shadow: none;
+}
+
+.java-product-table .btn-danger-action {
+    background: #dfbd33 !important;
+    color: #111827 !important;
+}
+
+.java-product-table tr.is-selected td {
+    background: #fff3bf !important;
+}
+
+.java-product-view {
+    display: none;
+}
+
+.java-product-view.active {
+    display: block;
+}
+
+.java-command-details {
+    margin-top: 12px;
+    border: 1px solid #cfd6dc;
+    border-radius: 3px;
+    background: linear-gradient(#f8f8f8, #e2e2e2);
+}
+
+.java-command-details summary {
+    min-height: 24px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0 10px;
+    color: #111827;
+    font-size: 0.82rem;
+    font-weight: 800;
+    cursor: pointer;
+}
+
+.java-command-detail-grid {
+    display: grid;
+    gap: 8px;
+    padding: 12px;
+    background: #ffffff;
+    border-top: 1px solid #cfd6dc;
+}
+
+.java-command-line {
+    display: grid;
+    grid-template-columns: 1fr 90px 120px;
+    gap: 10px;
+    padding: 8px 10px;
+    border: 1px solid #e6ebf0;
+    color: #102a43;
+    font-size: 0.82rem;
+}
+
+.java-command-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 16px;
+}
+
+.java-command-actions form {
+    margin: 0;
+}
+
+.java-product-empty {
+    margin: 0;
+    padding: 38px;
+    color: #687987;
+    text-align: center;
+    font-weight: 800;
+}
+
+@media (max-width: 1100px) {
+    body:has(.java-product-dashboard) .dashboard-container {
+        margin-left: 0 !important;
+    }
+
+    body:has(.java-product-dashboard) .sidebar {
+        display: none !important;
+    }
+
+    .java-product-kpis {
+        grid-template-columns: 1fr;
+    }
+}
+
+body:has(.events-dashboard-skin) {
+    background: #e8eff3 !important;
+    color: #09213d;
+}
+
+body:has(.events-dashboard-skin) .main-navbar,
+body:has(.events-dashboard-skin) .dashboard-navbar,
+body:has(.events-dashboard-skin) .dashboard-header {
+    display: none !important;
+}
+
+body:has(.events-dashboard-skin) .page-container {
+    max-width: none;
+    margin: 0;
+    padding: 0;
+}
+
+body:has(.events-dashboard-skin) .dashboard-container {
+    margin-left: 326px;
+    padding: 34px 70px 20px 54px;
+    min-height: 100vh;
+    background: #e8eff3;
+}
+
+body:has(.events-dashboard-skin) .sidebar {
+    top: 0;
+    width: 326px;
+    height: 100vh;
+    padding: 74px 19px 20px;
+    background: #18192a;
+    box-shadow: none;
+}
+
+body:has(.events-dashboard-skin) .sidebar::before {
+    content: "\f19c\A MUSEUM DIGITAL";
+    display: block;
+    white-space: pre;
+    margin: 0 0 54px;
+    color: #fff;
+    font-family: "Font Awesome 5 Free", Arial, sans-serif;
+    font-weight: 900;
+    text-align: center;
+    line-height: 1.75;
+    font-size: 18px;
+}
+
+body:has(.events-dashboard-skin) .sidebar-menu li {
+    margin: 12px 0;
+}
+
+body:has(.events-dashboard-skin) .sidebar-menu a {
+    padding: 18px 18px;
+    border: 0;
+    border-radius: 9px;
+    color: #eaf1ff;
+    font-size: 0.95rem;
+    font-weight: 800;
+}
+
+body:has(.events-dashboard-skin) .sidebar-menu a.active,
+body:has(.events-dashboard-skin) .sidebar-menu a:hover {
+    background: #ddb92d;
+    color: #080b19;
+    box-shadow: 0 8px 16px rgba(221, 185, 45, 0.28);
+}
+
+.events-dashboard-skin {
+    position: relative;
+}
+
+.events-topbar {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 24px;
+}
+
+.events-admin-meta {
+    text-align: right;
+    color: #6b7787;
+    font-size: 0.86rem;
+}
+
+.events-admin-meta strong {
+    display: block;
+    color: #111b2f;
+    font-size: 0.95rem;
+}
+
+.events-admin-avatar {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: #ddb92d;
+    border: 1px solid #b99a1d;
+}
+
+.events-dashboard-skin .management-title {
+    margin: 0 0 20px;
+    color: #183a5a;
+    font-size: 1.75rem;
+    font-weight: 900;
+}
+
+.events-quick-actions {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 14px;
+    margin: -22px 0 18px;
+}
+
+.events-front-link,
+.events-admin-pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 38px;
+    border-radius: 999px;
+    text-decoration: none;
+    font-weight: 900;
+}
+
+.events-front-link {
+    min-width: 200px;
+    padding: 0 22px;
+    background: #a555c0;
+    color: #fff;
+}
+
+.events-admin-pill {
+    gap: 12px;
+    color: #152238;
+}
+
+.events-admin-pill::before {
+    content: "";
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: #ddb92d;
+    border: 2px solid #be9d1e;
+}
+
+.events-kpis {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(220px, 1fr));
+    gap: 20px;
+    margin-bottom: 14px;
+}
+
+.events-kpi {
+    min-height: 112px;
+    padding: 24px;
+    background: #fff;
+    border: 1px solid #f0e7c7;
+    border-radius: 18px;
+    box-shadow: 0 2px 5px rgba(13, 31, 47, 0.14);
+    text-align: center;
+}
+
+.events-kpi i {
+    display: block;
+    color: #152238;
+    font-size: 1.35rem;
+    margin-bottom: 6px;
+}
+
+.events-kpi span {
+    display: block;
+    color: #6c7a88;
+    font-size: 0.82rem;
+}
+
+.events-kpi strong {
+    display: block;
+    color: #152238;
+    font-size: 2rem;
+    line-height: 1.1;
+}
+
+.events-kpi:nth-child(2) strong {
+    color: #00a950;
+}
+
+.events-kpi:nth-child(3) strong {
+    color: #2676b8;
+}
+
+.events-dashboard-skin .glass-section-card {
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+    padding: 0;
+    margin-bottom: 18px;
+}
+
+.events-dashboard-skin .search-sort-container {
+    display: grid;
+    grid-template-columns: minmax(280px, 1fr) 160px auto;
+    gap: 14px;
+    align-items: center;
+    margin: 0 0 16px;
+}
+
+.events-dashboard-skin .sort-button-left {
+    grid-column: 2 / 3;
+    grid-row: 1;
+    min-height: 44px;
+    padding: 0 18px;
+    border: 1px solid #d0d8e1;
+    border-radius: 9px;
+    background: #fff;
+    color: #17253a;
+    box-shadow: none;
+    text-decoration: none;
+}
+
+.events-dashboard-skin .search-form {
+    display: flex;
+    grid-column: 1 / 2;
+    grid-row: 1;
+    min-width: 0;
+}
+
+.events-dashboard-skin .search-input {
+    width: 100%;
+    min-height: 44px;
+    border: 1px solid #d0d8e1;
+    border-radius: 9px;
+    background: #fff;
+    color: #17253a;
+    box-shadow: none;
+}
+
+.events-dashboard-skin .search-button,
+.events-dashboard-skin .btn-new {
+    min-height: 44px;
+    border: 0 !important;
+    border-radius: 999px;
+    background: #ddb92d !important;
+    color: #080b19 !important;
+    box-shadow: none;
+}
+
+.events-dashboard-skin .table-header-flex {
+    margin: 0 0 10px;
+}
+
+.events-dashboard-skin .users-table-container {
+    max-height: none;
+    overflow-x: auto;
+    overflow-y: visible;
+    background: #fff;
+    border-radius: 8px;
+    box-shadow: 0 2px 5px rgba(13, 31, 47, 0.14);
+}
+
+.events-dashboard-skin .users-table-container:has(.custom-table tbody tr:nth-child(-n+5):last-child) {
+    max-height: none;
+    overflow-x: auto;
+    overflow-y: visible;
+}
+
+.events-dashboard-skin .custom-table {
+    min-width: 1040px;
+    color: #08213c;
+    border-collapse: collapse;
+    table-layout: fixed;
+}
+
+.events-dashboard-skin .custom-table th {
+    position: static;
+    background: #18192a;
+    color: #ddb92d;
+    padding: 18px 16px;
+    font-size: 0.9rem;
+    font-weight: 900;
+    text-transform: none;
+    letter-spacing: 0;
+}
+
+.events-dashboard-skin .custom-table td {
+    padding: 16px;
+    color: #08213c;
+    border-right: 1px solid #e7eaf0;
+    border-bottom: 1px solid #edf0f4;
+    vertical-align: middle;
+    overflow-wrap: anywhere;
+}
+
+.events-dashboard-skin .custom-table tbody tr:nth-child(even) td {
+    background: #f7f7f8;
+}
+
+.events-dashboard-skin .custom-table tbody tr:hover td {
+    background: #fbf7e7;
+}
+
+.events-dashboard-skin .img-preview {
+    width: 56px;
+    height: 40px;
+    border: 0;
+    border-radius: 4px;
+    object-fit: cover;
+}
+
+.events-dashboard-skin .btn-action,
+.events-dashboard-skin .btn-admin {
+    min-height: 38px;
+    padding: 8px 16px;
+    border-radius: 999px;
+    font-weight: 900;
+    white-space: nowrap;
+}
+
+.events-dashboard-skin .custom-table td:last-child > div {
+    flex-wrap: nowrap !important;
+}
+
+.events-dashboard-skin .custom-table th:nth-child(1),
+.events-dashboard-skin .custom-table td:nth-child(1) {
+    width: 86px;
+}
+
+.events-dashboard-skin .custom-table th:nth-child(2),
+.events-dashboard-skin .custom-table td:nth-child(2) {
+    width: 210px;
+}
+
+.events-dashboard-skin .custom-table th:nth-child(3),
+.events-dashboard-skin .custom-table td:nth-child(3) {
+    width: 210px;
+}
+
+.events-dashboard-skin .custom-table th:nth-child(4),
+.events-dashboard-skin .custom-table td:nth-child(4) {
+    width: 110px;
+}
+
+.events-dashboard-skin .custom-table th:nth-child(5),
+.events-dashboard-skin .custom-table td:nth-child(5) {
+    width: 130px;
+}
+
+.events-dashboard-skin .custom-table th:nth-child(6),
+.events-dashboard-skin .custom-table td:nth-child(6) {
+    width: 140px;
+}
+
+.events-dashboard-skin .custom-table th:nth-child(7),
+.events-dashboard-skin .custom-table td:nth-child(7) {
+    width: 300px;
+}
+
+.events-dashboard-skin .btn-edit {
+    background: #ddb92d;
+    color: #080b19;
+}
+
+.events-dashboard-skin .btn-delete,
+.events-dashboard-skin .btn-refuse {
+    background: #ef4e45;
+    color: #fff;
+}
+
+.events-dashboard-skin .btn-accept {
+    background: #1fa45b;
+    color: #fff;
+}
+
+@media (max-width: 1100px) {
+    body:has(.events-dashboard-skin) .dashboard-container {
+        margin-left: 0;
+        padding: 28px 18px;
+    }
+
+    body:has(.events-dashboard-skin) .sidebar {
+        display: none;
+    }
+
+    .events-kpis,
+    .events-dashboard-skin .search-sort-container {
+        grid-template-columns: 1fr;
+    }
+
+    .events-quick-actions {
+        margin: 0 0 18px;
+        justify-content: flex-start;
+        flex-wrap: wrap;
+    }
+}
+</style>
+
+<div class="dashboard-container">
+    <div class="dashboard-header">
+        <h1 class="dashboard-title">Tableau de Bord</h1>
+        <p class="dashboard-subtitle">Bienvenue sur votre tableau de bord exclusif</p>
+    </div>
+
+    {# Flash Messages #}
+    {% if section != 'sponsor' %}
+        {% for message in app.flashes('success') %}
+            <div class="alert alert-success" style="background: #d4edda; color: #155724; padding: 15px 20px; border-radius: 10px; border: 1px solid #c3e6cb; margin-bottom: 20px; display: flex; align-items: center; gap: 10px;">
+                <span style="font-size: 1.5rem;"></span>
+                <span style="font-weight: 600;">{{ message }}</span>
+            </div>
+        {% endfor %}
+
+        {% for message in app.flashes('error') %}
+            <div class="alert alert-error" style="background: #f8d7da; color: #721c24; padding: 15px 20px; border-radius: 10px; border: 1px solid #f5c6cb; margin-bottom: 20px; display: flex; align-items: center; gap: 10px;">
+                <span style="font-size: 1.5rem;"></span>
+                <span style="font-weight: 600;">{{ message }}</span>
+            </div>
+        {% endfor %}
+    {% else %}
+        {% do app.flashes('success') %}
+        {% do app.flashes('error') %}
+    {% endif %}
+
+    {% if section == 'users' %}
+    {% set allUsers = regularUsers|merge(admins) %}
+    {% set activeUsers = allUsers|filter(user => user.isActive)|length %}
+    {% set inactiveUsers = allUsers|length - activeUsers %}
+    {% set suspectUsers = allUsers|filter(user => user.isFraud or (user.fraudScore is not null and user.fraudScore >= 40) or not user.profilePicture) %}
+    {% set totalUsers = allUsers|length %}
+
+    <div class="java-user-stats">
+        <div class="java-stat-card">
+            <span class="java-stat-label"><i class="fas fa-chart-bar"></i> Total Utilisateurs</span>
+            <span class="java-stat-value">{{ totalUsers }}</span>
+        </div>
+        <div class="java-stat-card">
+            <span class="java-stat-label"><i class="fas fa-check"></i> Utilisateurs Actifs</span>
+            <span class="java-stat-value">{{ activeUsers }}</span>
+        </div>
+        <div class="java-stat-card">
+            <span class="java-stat-label"><i class="fas fa-crown"></i> Administrateurs</span>
+            <span class="java-stat-value">{{ admins|length }}</span>
+        </div>
+        <button type="button" class="java-stat-card is-danger java-disabled-card" id="javaDisabledButton">
+            <span class="java-stat-label"><i class="fas fa-ban"></i> Comptes Desactives</span>
+            <span class="java-stat-value">{{ inactiveUsers }}</span>
+        </button>
+    </div>
+
+    <div class="java-user-chart-grid">
+        <div class="java-chart-card">
+            <div class="java-pie-chart" style="--admin-percent: {{ totalUsers > 0 ? ((admins|length / totalUsers) * 100)|round(0, 'floor') : 0 }};"></div>
+            <div class="java-chart-label java-chart-label-users">Utilisateurs ({{ regularUsers|length }})</div>
+            <div class="java-chart-label java-chart-label-admins">Administrateurs ({{ admins|length }})</div>
+            <div class="java-chart-legend"><span class="dot orange-dark"></span><span class="dot orange"></span></div>
+        </div>
+        <div class="java-chart-card">
+            <div class="java-bar-chart" style="--active-ratio: {{ totalUsers > 0 ? ((activeUsers / totalUsers) * 100)|round(0, 'floor') : 0 }}%;"></div>
+            <div class="java-bar-axis-y">Nombre</div>
+            <div class="java-bar-axis-x">Categorie</div>
+            <div class="java-chart-legend"><span class="dot green"></span></div>
+        </div>
+    </div>
+
+    <div class="glass-section-card java-users-panel">
+        <h2 class="management-title"><i class="fas fa-users"></i> Gestion des Utilisateurs</h2>
+
+        <div class="java-users-toolbar">
+            <form method="get" class="search-form java-search-form" id="javaUserSearchForm" autocomplete="off">
+                <input type="hidden" name="section" value="users">
+                <input type="search" name="search" class="search-input" id="javaUserSearch" placeholder="Rechercher..." value="{{ search }}">
+                <button type="button" class="search-button" title="Recherche en direct" tabindex="-1"><i class="fas fa-search"></i></button>
+            </form>
+            <select class="java-role-filter" id="javaRoleFilter" aria-label="Filtrer par role">
+                <option value="all">Tous</option>
+                <option value="USER">USER</option>
+                <option value="ADMIN">ADMIN</option>
+            </select>
+            <a href="{{ path('app_dashboard_users_pdf') }}" class="btn-new" target="_blank"><i class="fas fa-file"></i> PDF</a>
+            <a href="{{ path('app_dashboard_create_admin') }}" class="btn-new"><i class="fas fa-plus"></i> Ajouter un administrateur</a>
+        </div>
+
+        <div class="users-table-container java-single-users-table">
+            {% if allUsers is not empty %}
+            <table class="users-table" id="javaUsersTable">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Nom d'utilisateur</th>
+                        <th>Email</th>
+                        <th>Nom complet</th>
+                        <th>Rôle</th>
+                        <th>Statut</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for user in allUsers %}
+                    {% set userRole = user.role|default(('ROLE_ADMIN' in user.roles) ? 'ADMIN' : 'USER') %}
+                    <tr data-user-id="{{ user.id }}"
+                        data-role="{{ userRole }}"
+                        data-ban-url="{{ user.isBanned() ? path('app_dashboard_unban', {'id': user.id}) : path('app_dashboard_ban', {'id': user.id}) }}"
+                        data-delete-url="{{ path('app_dashboard_delete', {'id': user.id}) }}"
+                        data-username="{{ user.prenom|e('html_attr') }}"
+                        data-email="{{ user.email|e('html_attr') }}">
+                        <td>{{ user.id }}</td>
+                        <td>{{ user.prenom }}</td>
+                        <td>{{ user.email }}</td>
+                        <td>{{ user.nom }}</td>
+                        <td>{{ userRole }}</td>
+                        <td>{{ user.isActive ? 'true' : 'false' }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
+            <p class="no-users">Aucun utilisateur trouve.</p>
+            {% endif %}
+        </div>
+
+        <div class="java-table-actions">
+            <a href="#" id="javaToggleUserButton" class="btn-new"><i class="fas fa-sync-alt"></i> Activer / Desactiver</a>
+            <a href="#" class="btn-new is-muted"><i class="fas fa-pen"></i> Modifier</a>
+            <form method="post" id="javaDeleteUserForm" action="#" onsubmit="return confirm('Supprimer cet utilisateur ?');">
+                <input type="hidden" name="_token" value="{{ csrf_token('delete_user') }}">
+                <button type="submit" class="btn-new"><i class="fas fa-trash"></i> Supprimer</button>
+            </form>
+            <button type="button" class="btn-new" id="javaFraudButton"><i class="fas fa-search"></i> Détection Fraude</button>
+        </div>
+    </div>
+
+    <div id="javaFraudModal" class="java-fraud-modal" aria-hidden="true">
+        <div class="java-fraud-window">
+            <div class="java-fraud-titlebar">
+                <span><i class="fas fa-window-maximize"></i> <i class="fas fa-user-shield"></i> Detection de fraude</span>
+                <button type="button" class="java-fraud-close" aria-label="Fermer">&times;</button>
+            </div>
+            <div class="java-fraud-loading">
+                <i class="fas fa-search"></i>
+                <strong>Analyse des comptes en cours</strong>
+                <span>Cela peut prendre quelques secondes...</span>
+                <small><i class="fas fa-search"></i> {{ suspectUsers|length }} compte(s) suspect(s) trouve(s)</small>
+                <button type="button" class="java-fraud-cancel">Annuler</button>
+            </div>
+            <div class="java-fraud-results">
+                <h3><i class="fas fa-user-shield"></i> {{ suspectUsers|length }} compte(s) suspect(s) detecte(s)</h3>
+                <div class="java-fraud-list">
+                    {% if suspectUsers is empty %}
+                        <div class="java-fraud-empty">Aucun compte suspect detecte.</div>
+                    {% else %}
+                        {% for user in suspectUsers %}
+                            <div class="java-fraud-card">
+                                <div class="java-fraud-card-head">
+                                    <div>
+                                        <strong><i class="fas fa-user-tie"></i> {{ user.prenom ?: user.nom ?: user.email }}</strong>
+                                        <span>{{ user.email }}</span>
+                                        <em><i class="fas fa-brain"></i> SUSPECT</em>
+                                    </div>
+                                    <b>{{ user.fraudScore|default(42) }}%</b>
+                                </div>
+                                <div class="java-fraud-flags">
+                                    <strong><i class="fas fa-flag"></i> Drapeaux rouges :</strong>
+                                    <span><i class="fas fa-id-card"></i> Photo de profil manquante</span>
+                                    <span><i class="fas fa-calendar-alt"></i> Compte cree aujourd'hui</span>
+                                    <span><i class="fas fa-robot"></i> IA: Comportement suspect</span>
+                                </div>
+                                <div class="java-fraud-actions">
+                                    <button type="button" class="java-fraud-view"><i class="fas fa-eye"></i> Voir</button>
+                                    <a href="{{ path('app_dashboard_ban', {'id': user.id}) }}" class="java-fraud-disable"><i class="fas fa-lock"></i> Desactiver</a>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    {% endif %}
+                </div>
+                <button type="button" class="java-fraud-footer-close">Fermer</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="javaDisabledModal" class="java-disabled-modal" aria-hidden="true">
+        <div class="java-disabled-window">
+            <div class="java-disabled-titlebar">
+                <span><i class="fas fa-window-maximize"></i> Comptes desactives</span>
+                <button type="button" class="java-disabled-close" aria-label="Fermer">&times;</button>
+            </div>
+            <div class="java-disabled-content">
+                <h3>Liste des comptes desactives ({{ inactiveUsers }})</h3>
+                <div class="java-disabled-table-wrap">
+                    <table class="java-disabled-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Nom d'utilisateur</th>
+                                <th>Email</th>
+                                <th>Nom complet</th>
+                                <th>Role</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for user in allUsers|filter(user => not user.isActive) %}
+                                {% set userRole = user.role|default(('ROLE_ADMIN' in user.roles) ? 'ADMIN' : 'USER') %}
+                                <tr data-reactivate-url="{{ path('app_dashboard_unban', {'id': user.id}) }}">
+                                    <td>{{ user.id }}</td>
+                                    <td>{{ user.prenom }}</td>
+                                    <td>{{ user.email }}</td>
+                                    <td>{{ user.nom }}</td>
+                                    <td>{{ userRole }}</td>
+                                </tr>
+                            {% else %}
+                                <tr>
+                                    <td colspan="5">Aucun compte desactive.</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                <div class="java-disabled-actions">
+                    <a href="#" class="java-reactivate-button" id="javaReactivateButton">Reactiver le compte</a>
+                    <button type="button" class="java-disabled-footer-close">Fermer</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const table = document.getElementById('javaUsersTable');
+            const searchForm = document.getElementById('javaUserSearchForm');
+            const searchInput = document.getElementById('javaUserSearch');
+            const roleFilter = document.getElementById('javaRoleFilter');
+            const toggleButton = document.getElementById('javaToggleUserButton');
+            const deleteForm = document.getElementById('javaDeleteUserForm');
+            const fraudButton = document.getElementById('javaFraudButton');
+            const fraudModal = document.getElementById('javaFraudModal');
+            const disabledButton = document.getElementById('javaDisabledButton');
+            const disabledModal = document.getElementById('javaDisabledModal');
+            const reactivateButton = document.getElementById('javaReactivateButton');
+            if (!table) return;
+
+            const rows = Array.from(table.querySelectorAll('tbody tr'));
+            let selectedRow = rows[0] || null;
+            rows.forEach(row => {
+                row.dataset.searchText = row.textContent.toLowerCase();
+            });
+
+            function selectRow(row) {
+                if (!row) return;
+                rows.forEach(item => item.classList.toggle('is-selected', item === row));
+                selectedRow = row;
+                if (toggleButton) toggleButton.href = row.dataset.banUrl || '#';
+                if (deleteForm) deleteForm.action = row.dataset.deleteUrl || '#';
+            }
+
+            rows.forEach(row => row.addEventListener('click', () => selectRow(row)));
+            selectRow(selectedRow);
+
+            function applyUserFilters() {
+                const roleValue = roleFilter ? roleFilter.value : 'all';
+                const searchValue = searchInput ? searchInput.value.trim().toLowerCase() : '';
+                let firstVisibleRow = null;
+
+                rows.forEach(row => {
+                    const matchesRole = roleValue === 'all' || row.dataset.role === roleValue;
+                    const matchesSearch = !searchValue || row.dataset.searchText.includes(searchValue);
+                    const isVisible = matchesRole && matchesSearch;
+                    row.style.display = isVisible ? '' : 'none';
+
+                    if (isVisible && !firstVisibleRow) {
+                        firstVisibleRow = row;
+                    }
+                });
+
+                if (!firstVisibleRow) {
+                    selectedRow = null;
+                    rows.forEach(row => row.classList.remove('is-selected'));
+                    if (toggleButton) toggleButton.href = '#';
+                    if (deleteForm) deleteForm.action = '#';
+                    return;
+                }
+
+                if (!selectedRow || selectedRow.style.display === 'none') {
+                    selectRow(firstVisibleRow);
+                }
+            }
+
+            if (searchForm) {
+                searchForm.addEventListener('submit', event => event.preventDefault());
+            }
+
+            if (searchInput) {
+                searchInput.addEventListener('input', applyUserFilters);
+            }
+
+            if (roleFilter) {
+                roleFilter.addEventListener('change', applyUserFilters);
+            }
+
+            applyUserFilters();
+
+            function closeFraudModal() {
+                if (!fraudModal) return;
+                fraudModal.classList.remove('show', 'is-loading');
+                fraudModal.setAttribute('aria-hidden', 'true');
+            }
+
+            if (fraudButton && fraudModal) {
+                fraudButton.addEventListener('click', function () {
+                    fraudModal.classList.add('show', 'is-loading');
+                    fraudModal.setAttribute('aria-hidden', 'false');
+                    window.setTimeout(() => fraudModal.classList.remove('is-loading'), 900);
+                });
+
+                fraudModal.querySelectorAll('.java-fraud-close, .java-fraud-cancel, .java-fraud-footer-close').forEach(button => {
+                    button.addEventListener('click', closeFraudModal);
+                });
+
+                fraudModal.addEventListener('click', function (event) {
+                    if (event.target === fraudModal) closeFraudModal();
+                });
+            }
+
+            if (disabledButton && disabledModal) {
+                const disabledRows = Array.from(disabledModal.querySelectorAll('.java-disabled-table tbody tr[data-reactivate-url]'));
+
+                function selectDisabledRow(row) {
+                    disabledRows.forEach(item => item.classList.toggle('is-selected', item === row));
+                    if (reactivateButton) reactivateButton.href = row ? row.dataset.reactivateUrl : '#';
+                }
+
+                disabledRows.forEach(row => row.addEventListener('click', () => selectDisabledRow(row)));
+                selectDisabledRow(disabledRows[0] || null);
+
+                function closeDisabledModal() {
+                    disabledModal.classList.remove('show');
+                    disabledModal.setAttribute('aria-hidden', 'true');
+                }
+
+                disabledButton.addEventListener('click', function () {
+                    disabledModal.classList.add('show');
+                    disabledModal.setAttribute('aria-hidden', 'false');
+                });
+
+                disabledModal.querySelectorAll('.java-disabled-close, .java-disabled-footer-close').forEach(button => {
+                    button.addEventListener('click', closeDisabledModal);
+                });
+
+                disabledModal.addEventListener('click', function (event) {
+                    if (event.target === disabledModal) closeDisabledModal();
+                });
+            }
+        });
+    </script>
+
+    {% if false %}
+    {% set activeUsers = (regularUsers|filter(user => user.isActive)|length) + (admins|filter(user => user.isActive)|length) %}
+    {% set inactiveUsers = (regularUsers|length + admins|length) - activeUsers %}
+
+    <div class="java-user-stats">
+        <div class="java-stat-card">
+            <span class="java-stat-label"><i class="fas fa-chart-bar"></i> Total Utilisateurs</span>
+            <span class="java-stat-value">{{ regularUsers|length + admins|length }}</span>
+        </div>
+        <div class="java-stat-card">
+            <span class="java-stat-label"><i class="fas fa-check"></i> Utilisateurs Actifs</span>
+            <span class="java-stat-value">{{ activeUsers }}</span>
+        </div>
+        <div class="java-stat-card">
+            <span class="java-stat-label"><i class="fas fa-crown"></i> Administrateurs</span>
+            <span class="java-stat-value">{{ admins|length }}</span>
+        </div>
+        <div class="java-stat-card is-danger">
+            <span class="java-stat-label"><i class="fas fa-ban"></i> Comptes Desactives</span>
+            <span class="java-stat-value">{{ inactiveUsers }}</span>
+        </div>
+    </div>
+    <div class="table-header-flex">
+    <div>
+        <a href="{{ path('app_dashboard_users_pdf') }}" class="btn-new" style="background: #dc3545; margin-right: 10px;" target="_blank">
+             Exporter PDF
+        </a>
+    </div>
+    <div style="display: flex; align-items: center; gap: 20px;">
+        <small style="color: #8d7558; font-weight: bold;">{{ regularUsers|length + admins|length }} utilisateur(s) au total</small>
+        <a href="{{ path('app_dashboard_create_admin') }}" class="btn-new">Créer un admin</a>
+    </div>
+</div>
+<div class="table-header-flex">
+    <div>
+        
+        <a href="{{ path('app_dashboard_users_stats') }}" class="btn-new" style="background: #17a2b8;">
+             Statistiques
+        </a>
+    </div>
+    
+</div>
+
+    <div class="glass-section-card">
+        <h2 class="management-title">Gestion des Utilisateurs</h2>
+        <div class="search-sort-container">
+            <a href="{{ path('app_dashboard', {'section': 'users', 'search': search, 'sort': sort == 'asc' ? 'desc' : 'asc'}) }}" class="sort-button-left">
+                Trier par ID {{ sort == 'asc' ? 'desc' : 'asc' }}
+            </a>
+
+            <form method="get" class="search-form">
+                <input type="hidden" name="section" value="users">
+                <input type="text" name="search" class="search-input" placeholder="Rechercher par email, full name ou username" value="{{ search }}">
+                <button type="submit" class="search-button">Rechercher</button>
+            </form>
+        </div>
+
+        <!-- Regular Users Table -->
+        <h3 style="color: var(--marron); margin-top: 40px; margin-bottom: 20px;">Utilisateurs Normaux</h3>
+        <div class="users-table-container">
+            {% if regularUsers is not empty %}
+            <table class="users-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Full name</th>
+                        <th>Username</th>
+                        <th>Email</th>
+                        <th>Photo</th>
+                        <th>Statut</th>
+                        <th>Prédiction</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for user in regularUsers %}
+                    <tr>
+                        <td>{{ user.id }}</td>
+                        <td>{{ user.nom }}</td>
+                        <td>{{ user.prenom }}</td>
+                        <td>{{ user.email }}</td>
+                        <td>
+                            {% if user.profilePicture %}
+                                <img src="{{ asset(user.profilePicture) }}" alt="Photo de profil" style="width: 38px; height: 38px; border-radius: 50%; object-fit: cover;">
+                            {% else %}
+                                <span style="color: #8d7558;">Aucune</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ user.isActive ? 'Actif' : 'Desactive' }}</td>
+                        <td>
+                            <div class="action-stack">
+                                {% if user.isBanned() %}
+                                    <span class="badge bg-danger">Banni</span>
+                                    <a href="{{ path('app_dashboard_unban', {'id': user.id}) }}" class="btn-admin btn-success" style="font-size: 0.75rem; padding: 5px 10px;">Debannir</a>
+                                {% else %}
+                                    <a href="{{ path('app_dashboard_ban', {'id': user.id}) }}" class="btn-admin btn-warning" style="font-size: 0.75rem; padding: 5px 10px;">Bannir</a>
+                                {% endif %}
+
+                                <form method="post" action="{{ path('app_dashboard_delete', {'id': user.id}) }}" style="display:inline;" onsubmit="return confirm('Supprimer cet utilisateur ?');">
+                                    <input type="hidden" name="_token" value="{{ csrf_token('delete_user') }}">
+                                    <button type="submit" class="btn-admin btn-danger" style="font-size: 0.75rem; padding: 5px 10px;" onclick="this.disabled=true; this.form.submit();">Supprimer</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
+            <p class="no-users">Aucun utilisateur normal trouve.</p>
+            {% endif %}
+        </div>
+
+        <!-- Admins Table -->
+        <h3 style="color: var(--marron); margin-top: 40px; margin-bottom: 20px;">Administrateurs</h3>
+        <div class="users-table-container">
+            {% if admins is not empty %}
+            <table class="users-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Full name</th>
+                        <th>Username</th>
+                        <th>Email</th>
+                        <th>Photo</th>
+                        <th>Role</th>
+                        <th>Prédiction</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for admin in admins %}
+                    <tr>
+                        <td>{{ admin.id }}</td>
+                        <td>{{ admin.nom }}</td>
+                        <td>{{ admin.prenom }}</td>
+                        <td>{{ admin.email }}</td>
+                        <td>
+                            {% if admin.profilePicture %}
+                                <img src="{{ asset(admin.profilePicture) }}" alt="Photo de profil" style="width: 38px; height: 38px; border-radius: 50%; object-fit: cover;">
+                            {% else %}
+                                <span style="color: #8d7558;">Aucune</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ admin.role }}</td>
+                        <td>
+                            <span style="color: #28a745; font-weight: bold;">Administrateur</span>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
+            <p class="no-users">Aucun administrateur trouve.</p>
+            {% endif %}
+        </div>
+    </div>
+    {% endif %}
+    {% elseif section == 'events' %}
+    {% set eventsPlacesTotal = 0 %}
+    {% set eventsUpcomingTotal = 0 %}
+    {% for eventItem in evenements %}
+        {% set eventsPlacesTotal = eventsPlacesTotal + eventItem.nbPlaces %}
+        {% if eventItem.dateEvenement and eventItem.dateEvenement > date() %}
+            {% set eventsUpcomingTotal = eventsUpcomingTotal + 1 %}
+        {% endif %}
+    {% endfor %}
+    <div class="events-dashboard-skin">
+        <div class="events-topbar">
+            <div class="events-admin-meta">
+                <strong>{{ app.user ? app.user.prenom|default(app.user.email) : 'Admin' }}</strong>
+                <span>Administrator</span>
+            </div>
+            <span class="events-admin-avatar" aria-hidden="true"></span>
+        </div>
+        <div class="events-quick-actions">
+            <a href="{{ path('app_evenement_front') }}" class="events-front-link">Catalogue (Front)</a>
+            <span class="events-admin-pill">Admin</span>
+        </div>
+        <div class="events-kpis">
+            <div class="events-kpi">
+                <i class="fas fa-chart-bar"></i>
+                <span>Total Evenements</span>
+                <strong>{{ evenements|length }}</strong>
+            </div>
+            <div class="events-kpi">
+                <i class="far fa-clock"></i>
+                <span>A Venir</span>
+                <strong>{{ eventsUpcomingTotal }}</strong>
+            </div>
+            <div class="events-kpi">
+                <i class="fas fa-chair"></i>
+                <span>Places Total</span>
+                <strong>{{ eventsPlacesTotal }}</strong>
+            </div>
+        </div>
+    <div class="glass-section-card">
+        <h2 class="management-title">Gérer les Événements</h2>
+
+        <div class="search-sort-container">
+            <a href="{{ path('app_dashboard', {'section': 'events', 'event_sort': event_sort|default('asc') == 'asc' ? 'desc' : 'asc'}) }}" class="sort-button-left">
+                Trier par ID {{ event_sort|default('asc') == 'asc' ? '↓' : '↑' }}
+            </a>
+            <form method="get" class="search-form">
+                <input type="hidden" name="section" value="events">
+                <input type="text" name="event_search" class="search-input" placeholder="Rechercher par nom, catégorie, lieu ou date" value="{{ event_search|default('') }}">
+                <button type="submit" class="search-button">Rechercher</button>
+            </form>
+        </div>
+
+        <div class="table-header-flex">
+            <div></div>
+            <div style="display: flex; align-items: center; gap: 20px;">
+                <small style="color: #8d7558; font-weight: bold;">{{ evenements|length }} événement(s) au total</small>
+                <a href="{{ path('app_evenement_dashboard') }}" class="btn-new" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                     Dashboard Prédiction IA
+                </a>
+                <button type="button" class="btn-new" style="border:none;cursor:pointer;" onclick="openEventModal()">Créer un Événement</button>
+            </div>
+        </div>
+
+        <div class="users-table-container">
+            {% if evenements is not empty %}
+            <table class="custom-table">
+                <thead>
+                    <tr>
+                        <th>Affiche</th>
+                        <th>Titre</th>
+                        <th>Détails</th>
+                        <th>Prix</th>
+                        <th>Places Restantes</th>
+                        <th>Analyse IA</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for evenement in evenements %}
+                    <tr>
+                    
+                        <td>
+                        
+                            {% if evenement.image %}
+                            
+                                <img src="/uploads/evenements/{{ evenement.image }}" class="img-preview" alt="Image">
+                            {% else %}
+                                <div class="img-preview" style="background: #eee; display: flex; align-items: center; justify-content: center; font-size: 0.6rem; color: #aaa;">SANS IMAGE</div>
+                            {% endif %}
+                        </td>
+                        <td style="font-weight: bold; text-transform: uppercase; color: #3d2410;">{{ evenement.titre }}</td>
+                        <td>
+                            <small> {{ evenement.lieu }}</small><br>
+                            <small>Date : {{ evenement.dateEvenement ? evenement.dateEvenement|date('d/m/Y H:i') : 'Date non définie' }}</small>
+                        </td>
+                        <td><strong>{{ evenement.prix }} TND</strong></td>
+                        <td>
+                            {% if evenement.nbPlaces == 0 %}
+                                <span style="color: #ff6b6b; font-weight: bold; background: #fff1f1; padding: 4px 8px; border-radius: 5px;"> COMPLET</span>
+                            {% else %}
+                                <span style="background: #f1f9f1; color: #27ae60; padding: 4px 8px; border-radius: 5px; font-weight: bold;">{{ evenement.nbPlaces }}</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if evenement.nbPlaces < 5 %}
+                                <span style="background: #ff4757; color: white; padding: 5px 12px; border-radius: 20px; font-size: 0.75rem; font-weight: bold;"> Sold-Out Immortel</span>
+                            {% elseif evenement.nbPlaces < 20 %}
+                                <span style="background: #ffa502; color: white; padding: 5px 12px; border-radius: 20px; font-size: 0.75rem; font-weight: bold;">Succès Prédit</span>
+                            {% else %}
+                                <span style="background: #2ed573; color: white; padding: 5px 12px; border-radius: 20px; font-size: 0.75rem; font-weight: bold;"> Tendance Stable</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <div style="display: flex; align-items: center; gap: 8px;">
+                                <a href="{{ path('app_dashboard_event_packs', {'id': evenement.id}) }}" class="btn-action btn-edit" style="text-decoration: none;">
+                                    Packs
+                                </a>
+                                <button type="button" class="btn-action btn-edit" onclick="openEventEditModal({{ evenement.id }})"> Modifier</button>
+                                <button type="button" class="btn-action btn-delete" onclick="deleteEvent({{ evenement.id }}, '{{ csrf_token('delete' ~ evenement.id) }}')">Supprimer</button>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
+            <p class="no-users">Aucun événement trouvé dans la base de données.</p>
+            {% endif %}
+        </div>
+    </div>
+    </div>
+    {% elseif section == 'reservations' %}
+    <div class="events-dashboard-skin">
+        <div class="events-topbar">
+            <div class="events-admin-meta">
+                <strong>{{ app.user ? app.user.prenom|default(app.user.email) : 'Admin' }}</strong>
+                <span>Administrator</span>
+            </div>
+            <span class="events-admin-avatar" aria-hidden="true"></span>
+        </div>
+        <div class="events-quick-actions">
+            <a href="{{ path('app_dashboard', {'section': 'events'}) }}" class="events-front-link">Gestion des Événements</a>
+            <span class="events-admin-pill">Admin</span>
+        </div>
+
+    <div class="glass-section-card">
+        <h2 class="management-title">Gérer les Réservations</h2>
+
+        <div class="search-sort-container">
+            <a href="{{ path('app_dashboard', {'section': 'reservations', 'reservation_search': reservation_search, 'reservation_sort': reservation_sort == 'asc' ? 'desc' : 'asc'}) }}" class="sort-button-left">
+                Trier par ID {{ reservation_sort == 'asc' ? '↓' : '↑' }}
+            </a>
+
+            <form method="get" class="search-form">
+                <input type="hidden" name="section" value="reservations">
+                <input type="text" name="reservation_search" class="search-input" placeholder="Rechercher par nom, prénom, email, téléphone ou événement" value="{{ reservation_search }}">
+                <button type="submit" class="search-button">Rechercher</button>
+            </form>
+        </div>
+
+        <div class="table-header-flex">
+            <div>
+               
+                <a href="{{ path('app_evenement_dashboard') }}" class="btn-new" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                     Prédictions par Événement
+                </a>
+            </div>
+            <div style="background: #f1e9db; color: #3d2410; padding: 10px 20px; border-radius: 12px; font-weight: bold;">
+                Total : {{ reservations|length }} demandes
+            </div>
+        </div>
+
+        <div class="users-table-container">
+            {% if reservations is not empty %}
+            <table class="custom-table">
+                <thead>
+                    <tr>
+                        <th>Billet</th>
+                        <th>Informations Client</th>
+                        <th>Événement</th>
+                        <th>Places</th>
+                        <th>Total</th>
+                        <th>Statut</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for res in reservations %}
+                    <tr>
+                        <td style="color: #8d7558; font-weight: bold; font-family: monospace; font-size: 1.1rem;">
+                            #{{ res.id }}
+                        </td>
+                        <td>
+                            <div class="client-info">{{ res.name|upper }} {{ res.surname }}</div>
+                            <div class="sub-info"> {{ res.mail }}</div>
+                            <div class="sub-info"> {{ res.tel }}</div>
+                        </td>
+                        <td style="font-weight: 600;">{{ res.evenement.titre }}</td>
+                        <td style="text-align: center;">
+                            <span style="font-size: 1.2rem; font-weight: bold;">{{ res.nbPlaces }}</span>
+                        </td>
+                        <td><strong style="font-size: 1.1rem; color: #3d2410;">{{ res.prixTotal }} TND</strong></td>
+                        <td>
+                            {% if res.statut in ['CONFIRMED', 'acceptée'] %}
+                                <span class="status-badge status-confirmed">Acceptee</span>
+                            {% elseif res.statut in ['CANCELLED', 'refusée'] %}
+                                <span class="status-badge status-rejected">Refusee</span>
+                            {% else %}
+                                <span class="status-badge status-pending">En attente</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <div class="action-stack">
+                                {% if res.statut not in ['CONFIRMED', 'acceptée'] %}
+                                    <a href="{{ path('admin_reservation_accepter', {id: res.id}) }}"
+                                       class="btn-admin btn-accept"
+                                       onclick="return confirm('Confirmer l\'acceptation ')">
+                                        Accepter
+                                    </a>
+                                {% endif %}
+
+                                {% if res.statut not in ['CANCELLED', 'refusée'] %}
+                                    <a href="{{ path('admin_reservation_refuser', {id: res.id}) }}"
+                                       class="btn-admin btn-refuse"
+                                       onclick="return confirm('Confirmer le refus ')">
+                                        Refuser
+                                    </a>
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
+            <p class="no-users">Aucune demande de réservation reçue pour le moment.</p>
+            {% endif %}
+        </div>
+    </div>
+    </div>
+    {% elseif section == 'produit' %}
+    {% set availableProducts = produits|filter(p => p.available)|length %}
+    {% set lowStockProducts = produits|filter(p => (p.stock ?? 0) <= 5)|length %}
+    {% set bestProduct = produits|first %}
+    <div class="java-product-dashboard">
+        <div class="java-product-topbar">
+            <div class="java-product-admin">
+                <strong>{{ app.user ? app.user.prenom|default(app.user.email) : 'admin' }}</strong>
+                <span>Administrator</span>
+            </div>
+            <span class="java-product-avatar" aria-hidden="true"></span>
+        </div>
+
+        <div class="java-product-kpis">
+            <div class="java-product-kpi">
+                <span><i class="fas fa-box-open"></i> Produits</span>
+                <strong>{{ produits|length }}</strong>
+            </div>
+            <div class="java-product-kpi">
+                <span><i class="fas fa-check-square"></i> Disponibles</span>
+                <strong>{{ availableProducts }}</strong>
+            </div>
+            <div class="java-product-kpi warning">
+                <span><i class="fas fa-hourglass-half"></i> Stock faible</span>
+                <strong>{{ lowStockProducts }}</strong>
+            </div>
+        </div>
+
+        <section class="java-product-panel">
+            <div class="java-product-controls">
+                <h2 class="java-product-panel-title"><i class="fas fa-chart-bar"></i> Statistiques des ventes</h2>
+                <div class="java-product-filters">
+                    <a href="{{ path('app_produit_statistiques') }}" class="java-product-btn"><i class="fas fa-sync-alt"></i> Actualiser</a>
+                    <a href="{{ path('app_produit_pdf') }}" class="java-product-btn dark" target="_blank"><i class="fas fa-file"></i> Exporter PDF</a>
+                </div>
+            </div>
+            <div class="java-product-star">
+                <div class="java-product-star-icon"><i class="fas fa-trophy"></i></div>
+                <div>
+                    <small>Meilleure vente de la période :</small>
+                    <strong>{{ bestProduct ? bestProduct.nom : 'Aucun produit' }}</strong>
+                    <span>{{ bestProduct ? (bestProduct.stock ?? 0) ~ ' unités en stock' : '0 unité' }}</span>
+                </div>
+            </div>
+        </section>
+
+        <section id="produits-view" class="java-product-view {{ product_view|default('produits') == 'produits' ? 'active' : '' }}">
+            <div class="java-product-controls">
+                <h2 class="java-product-title">Gestion des Produits</h2>
+                <div class="java-product-filters">
+                    <a href="{{ path('app_dashboard', {'section': 'produit', 'view': 'commandes'}) }}" class="java-product-btn">
+                        Voir les Commandes
+                    </a>
+                    <a href="{{ path('app_dashboard', {'section': 'produit', 'produit_search': produit_search, 'produit_sort': produit_sort == 'asc' ? 'desc' : 'asc'}) }}" class="java-product-sort">
+                        <i class="fas fa-sort-amount-down"></i>
+                        ID {{ produit_sort == 'asc' ? 'desc' : 'asc' }}
+                    </a>
+                    <form method="get" class="search-form">
+                        <input type="hidden" name="section" value="produit">
+                        <input type="text" name="produit_search" class="search-input" placeholder="Rechercher un produit..." value="{{ produit_search }}">
+                        <button type="submit" class="search-button"><i class="fas fa-search"></i></button>
+                    </form>
+                    <button type="button" class="java-product-btn" onclick="openProductModal()"><i class="fas fa-plus"></i> Ajouter un produit</button>
+                </div>
+            </div>
+
+        <div class="users-table-container java-product-table-wrap">
+            {% if produits is not empty %}
+            <table class="custom-table java-product-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Nom</th>
+                        <th>Prix</th>
+                        <th>Stock</th>
+                        <th>Catégorie</th>
+                        <th>Disponibilité</th>
+                        <th>Description</th>
+                        <th>Image</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for produit in produits %}
+                    <tr class="{{ loop.first ? 'is-selected' : '' }}"
+                        data-product-row
+                        data-product-id="{{ produit.id }}"
+                        data-product-delete-token="{{ csrf_token('delete' ~ produit.id) }}">
+                        <td>{{ produit.id }}</td>
+                        <td class="product-name">{{ produit.nom }}</td>
+                        <td><span class="product-price">{{ produit.prix }} <span>TND</span></span></td>
+                        <td><span class="product-stock">{{ produit.stock ?? 0 }}</span></td>
+                        <td><span class="product-category">{{ produit.category ?? '-' }}</span></td>
+                        <td>
+                            {% if produit.available %}
+                                <span class="status-badge status-confirmed">Acceptee</span>
+                            {% else %}
+                                <span class="status-badge status-cancelled">Indisponible</span>
+                            {% endif %}
+                        </td>
+                        <td><div class="product-description" title="{{ produit.description }}">{{ produit.description }}</div></td>
+                        <td>
+                            {% if produit.image %}
+                                {% set imageSrc = produit.image starts with 'http://' or produit.image starts with 'https://' ? produit.image : asset('images/' ~ produit.image) %}
+                                <img src="{{ imageSrc }}" class="img-preview" alt="Image">
+                            {% else %}
+                                <div class="img-preview product-image-placeholder" style="display: flex; align-items: center; justify-content: center;">SANS IMAGE</div>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <div class="product-row-actions">
+                                <a href="{{ path('app_produit_predict_sales', {'id': produit.id}) }}" class="btn-ai product-predict-link" title="Utiliser l'IA pour prédire les ventes de ce mois">
+                                    <i class="fas fa-magic"></i> Prédiction IA des ventes
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
+            <p class="no-users">Aucun produit trouvأ© dans la base de donnأ©es.</p>
+            {% endif %}
+        </div>
+        {% if produits is not empty %}
+            {% set defaultProduct = produits|first %}
+            <div class="java-command-actions">
+                <button type="button" class="java-product-btn dark" data-product-edit-button data-product-id="{{ defaultProduct.id }}">
+                    <i class="fas fa-pen"></i> Modifier
+                </button>
+                <form method="post"
+                      data-product-delete-form
+                      action="{{ path('app_produit_delete', {'id': defaultProduct.id}) }}"
+                      onsubmit="return confirm('Attention : supprimer ce produit ?');">
+                    <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ defaultProduct.id) }}" data-product-delete-token-input>
+                    <button type="submit" class="java-product-btn"><i class="fas fa-trash"></i> Supprimer</button>
+                </form>
+            </div>
+        {% endif %}
+        </section>
+
+        <section id="commandes-view" class="java-product-view {{ product_view|default('produits') == 'commandes' ? 'active' : '' }}">
+            <div class="java-product-controls">
+                <h2 class="java-product-title">Gestion des Commandes</h2>
+                <div class="java-product-filters">
+                    <a href="{{ path('app_dashboard', {'section': 'produit', 'view': 'produits'}) }}" class="java-product-btn">
+                        Voir les Produits
+                    </a>
+                    <form method="get" class="search-form">
+                        <input type="hidden" name="section" value="produit">
+                        <input type="hidden" name="view" value="commandes">
+                        <input type="text" name="commande_search" class="search-input" placeholder="Rechercher par ID..." value="{{ commande_search|default('') }}">
+                        <button type="submit" class="search-button"><i class="fas fa-search"></i></button>
+                    </form>
+                </div>
+            </div>
+
+            <div class="users-table-container java-product-table-wrap">
+                {% if commandes is defined and commandes is not empty %}
+                <table class="custom-table java-product-table">
+                    <thead>
+                        <tr>
+                            <th>N°</th>
+                            <th>User ID</th>
+                            <th>Date</th>
+                            <th>Total</th>
+                            <th>Statut</th>
+                            <th>Adresse</th>
+                            <th>Paiement</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for commande in commandes %}
+                        <tr class="{{ loop.first ? 'is-selected' : '' }}" data-order-row data-order-id="{{ commande.id }}">
+                            <td>{{ commande.id }}</td>
+                            <td>{{ commande.user ? commande.user.id : '-' }}</td>
+                            <td>{{ commande.date ? commande.date|date('Y-m-d H:i:s') : '-' }}</td>
+                            <td>{{ commande.totalAmount|number_format(2, ',', ' ') }} D</td>
+                            <td>
+                                {% set orderStatus = commande.status|default('PENDING') %}
+                                {% if orderStatus in ['CONFIRMED', 'confirmed', 'PAID', 'paid'] %}
+                                    <span class="status-badge status-confirmed">Acceptee</span>
+                                {% elseif orderStatus in ['CANCELLED', 'cancelled', 'REJECTED', 'rejected'] %}
+                                    <span class="status-badge status-cancelled">Annulée</span>
+                                {% else %}
+                                    <span class="status-badge status-pending">En attente</span>
+                                {% endif %}
+                            </td>
+                            <td><div class="product-description" title="{{ commande.shippingAddress }}">{{ commande.shippingAddress ?: '-' }}</div></td>
+                            <td>{{ commande.paymentMethod ?: '-' }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                {% else %}
+                    <p class="java-product-empty">Aucune commande trouvée.</p>
+                {% endif %}
+            </div>
+
+            {% if commandes is defined and commandes is not empty %}
+                <details class="java-command-details">
+                    <summary><i class="fas fa-box"></i> Détails de la commande</summary>
+                    <div class="java-command-detail-grid">
+                        {% for commande in commandes|slice(0, 1) %}
+                            {% for item in commande.commandeConfirmes %}
+                                <div class="java-command-line">
+                                    <span>{{ item.produit ? item.produit.nom : 'Produit supprimé' }}</span>
+                                    <span>Qté {{ item.quantite }}</span>
+                                    <strong>{{ item.prixTotal|number_format(2, ',', ' ') }} D</strong>
+                                </div>
+                            {% else %}
+                                <div class="java-command-line">
+                                    <span>Aucun détail disponible</span>
+                                    <span>-</span>
+                                    <strong>-</strong>
+                                </div>
+                            {% endfor %}
+                        {% endfor %}
+                    </div>
+                </details>
+                <div class="java-command-actions">
+                    {% set defaultOrder = commandes|first %}
+                    <form method="post"
+                          data-order-action-form="confirmed"
+                          action="{{ path('app_dashboard_commande_status', {'id': defaultOrder.id, 'status': 'confirmed'}) }}"
+                          onsubmit="return confirm('Confirmer cette commande ?');">
+                        <input type="hidden" name="_token" value="{{ csrf_token('dashboard_order_status') }}">
+                        <button type="submit" class="java-product-btn dark"><i class="fas fa-check"></i> Confirmer</button>
+                    </form>
+                    <form method="post"
+                          data-order-action-form="cancelled"
+                          action="{{ path('app_dashboard_commande_status', {'id': defaultOrder.id, 'status': 'cancelled'}) }}"
+                          onsubmit="return confirm('Annuler cette commande ?');">
+                        <input type="hidden" name="_token" value="{{ csrf_token('dashboard_order_status') }}">
+                        <button type="submit" class="java-product-btn"><i class="fas fa-times"></i> Annuler</button>
+                    </form>
+                </div>
+            {% endif %}
+        </section>
+    </div>
+    {% elseif section == 'forum' %}
+    <style>
+        body:has(.java-forum-dashboard) {
+            background: #e7eef2;
+            padding-top: 0;
+        }
+
+        body:has(.java-forum-dashboard) .main-navbar,
+        body:has(.java-forum-dashboard) .dashboard-navbar,
+        body:has(.java-forum-dashboard) .dashboard-header {
+            display: none;
+        }
+
+        body:has(.java-forum-dashboard) .page-container {
+            max-width: none;
+            padding: 0;
+        }
+
+        body:has(.java-forum-dashboard) .dashboard-container {
+            margin-left: 325px;
+            margin-top: 0;
+            min-height: 100vh;
+            padding: 26px 26px 40px;
+            background: #e7eef2;
+        }
+
+        body:has(.java-forum-dashboard) .sidebar {
+            top: 0;
+            width: 325px;
+            height: 100vh;
+            padding: 44px 18px 26px;
+            background: #171929;
+            box-shadow: none;
+        }
+
+        body:has(.java-forum-dashboard) .sidebar::before {
+            content: "\f19c\A MUSEUM DIGITAL";
+            display: block;
+            white-space: pre;
+            margin: 0 0 52px;
+            color: #ffffff;
+            font-family: "Font Awesome 6 Free", "Poppins", sans-serif;
+            font-size: 18px;
+            font-weight: 900;
+            line-height: 1.9;
+            text-align: center;
+        }
+
+        body:has(.java-forum-dashboard) .sidebar::first-line {
+            color: #dfb82f;
+            font-size: 34px;
+        }
+
+        body:has(.java-forum-dashboard) .sidebar-menu li {
+            margin: 14px 0;
+        }
+
+        body:has(.java-forum-dashboard) .sidebar-menu a {
+            padding: 15px 18px;
+            border: 0;
+            border-radius: 9px;
+            color: #eef2f7;
+            font-size: 0.95rem;
+            font-weight: 800;
+        }
+
+        body:has(.java-forum-dashboard) .sidebar-menu a.active,
+        body:has(.java-forum-dashboard) .sidebar-menu a:hover {
+            background: #dfbd33;
+            color: #111827;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.22);
+        }
+
+        .java-forum-dashboard {
+            margin: 0;
+            padding: 26px 24px 90px;
+            min-height: calc(100vh - 52px);
+            background: #dce4ea;
+            border-radius: 0;
+            box-shadow: none;
+            color: #102a43;
+        }
+
+        .java-forum-topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+            margin-bottom: 26px;
+        }
+
+        .java-forum-title {
+            margin: 0;
+            color: #213a57;
+            font-size: 1.75rem;
+            font-weight: 900;
+        }
+
+        .java-admin-badge {
+            color: #d7a90d;
+            font-weight: 900;
+        }
+
+        .java-forum-stats {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(170px, 1fr));
+            gap: 18px;
+            margin-bottom: 30px;
+        }
+
+        .java-stat-card {
+            min-height: 132px;
+            display: grid;
+            place-items: center;
+            padding: 22px;
+            background: #ffffff;
+            border-radius: 11px;
+            box-shadow: 0 1px 0 rgba(0, 0, 0, 0.03);
+            text-align: center;
+        }
+
+        .java-stat-label {
+            display: block;
+            color: #6b7d88;
+            font-size: 0.92rem;
+            font-weight: 900;
+        }
+
+        .java-stat-value {
+            display: block;
+            margin-top: 4px;
+            color: #213a57;
+            font-size: 1.4rem;
+            font-weight: 900;
+        }
+
+        .java-stat-card.danger .java-stat-label,
+        .java-stat-card.danger .java-stat-value {
+            color: #ff2f23;
+        }
+
+        .java-forum-tabs {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 2px;
+            margin: 0 0 20px 6px;
+        }
+
+        .java-tab {
+            padding: 7px 10px;
+            background: linear-gradient(#f6f3ed, #dedbd5);
+            color: #111827;
+            border: 1px solid #b8b8b8;
+            border-radius: 4px 4px 0 0;
+            font-size: 0.88rem;
+            text-decoration: none;
+        }
+
+        .java-forum-controls {
+            display: grid;
+            grid-template-columns: 1fr auto;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .java-forum-dashboard .search-sort-container {
+            display: block;
+            margin: 0;
+        }
+
+        .java-forum-dashboard .sort-button-left {
+            display: none;
+        }
+
+        .java-forum-dashboard .search-form {
+            display: flex;
+            width: 100%;
+            margin: 0;
+        }
+
+        .java-forum-dashboard .search-input {
+            width: 100%;
+            min-height: 40px;
+            padding: 0 20px;
+            background: #ffffff;
+            border: 1px solid #e5e7eb;
+            border-radius: 999px;
+            color: #213a57;
+            box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.04);
+        }
+
+        .java-forum-dashboard .search-button {
+            display: none;
+        }
+
+        .java-forum-dashboard > .table-header-flex {
+            display: none;
+        }
+
+        .java-refresh-btn {
+            min-width: 130px;
+            min-height: 40px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 0 18px;
+            background: #dfbd33;
+            color: #111827;
+            border-radius: 7px;
+            font-weight: 900;
+            text-decoration: none;
+        }
+
+        .java-section-title {
+            margin: 34px 0 14px;
+            color: #213a57;
+            font-size: 1.15rem;
+            font-weight: 900;
+        }
+
+        .java-forum-dashboard .users-table-container {
+            padding: 0;
+            overflow-x: auto;
+            background: #ffffff;
+            border-radius: 0;
+            box-shadow: none;
+            border: 1px solid #cfd6dc;
+            backdrop-filter: none;
+        }
+
+        .java-forum-dashboard .custom-table {
+            min-width: 1080px;
+            border-collapse: collapse;
+            font-size: 0.88rem;
+        }
+
+        .java-forum-dashboard .custom-table th {
+            padding: 7px 8px;
+            background: linear-gradient(#eeeeee, #cfcfcf);
+            color: #ffffff;
+            border: 1px solid #c9c9c9;
+            text-align: center;
+            text-transform: none;
+            letter-spacing: 0;
+            font-weight: 900;
+        }
+
+        .java-forum-dashboard .custom-table td {
+            height: 30px;
+            padding: 5px 8px;
+            color: #111827;
+            border: 1px solid #e7e7e7;
+            background: #ffffff;
+            vertical-align: middle;
+        }
+
+        .java-forum-dashboard .custom-table tbody tr:nth-child(even) td {
+            background: #f8f8f8;
+        }
+
+        .java-forum-dashboard .custom-table tbody tr:hover td {
+            background: #fff8dc;
+        }
+
+        /* Highlighting pour les posts avec 3+ signalements (style JavaFX) */
+        .java-forum-dashboard .custom-table tbody tr.post-highlighted td {
+            background: #fee2e2 !important;
+            border-color: #ef4444 !important;
+        }
+
+        .java-forum-dashboard .custom-table tbody tr.post-highlighted:hover td {
+            background: #fecaca !important;
+        }
+
+        /* Badge de compteur de signalements */
+        .report-count-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            font-weight: 900;
+            white-space: nowrap;
+        }
+
+        .report-count-badge.report-count-danger {
+            background: #ef4444;
+            color: #ffffff;
+            animation: pulse-danger 2s ease-in-out infinite;
+        }
+
+        .report-count-badge.report-count-warning {
+            background: #f59e0b;
+            color: #ffffff;
+        }
+
+        @keyframes pulse-danger {
+            0%, 100% {
+                box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7);
+            }
+            50% {
+                box-shadow: 0 0 0 8px rgba(239, 68, 68, 0);
+            }
+        }
+
+        .java-action-row {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            flex-wrap: wrap;
+        }
+
+        .java-action-btn,
+        .java-forum-dashboard .btn-admin {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 34px;
+            padding: 7px 15px !important;
+            background: #dfbd33 !important;
+            color: #111827 !important;
+            border: 0 !important;
+            border-radius: 6px !important;
+            font-size: 0.84rem !important;
+            font-weight: 900 !important;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .java-forum-dashboard .btn-refuse {
+            background: #dfbd33 !important;
+        }
+
+        .java-inline-form {
+            display: inline;
+            margin: 0;
+        }
+
+        .java-category-create {
+            display: grid;
+            grid-template-columns: 80px 180px minmax(260px, 1fr) auto;
+            gap: 10px;
+            margin: 0;
+            padding: 12px;
+            background: #f8fafc;
+            border-bottom: 1px solid #d7dde3;
+        }
+
+        .java-category-create input,
+        .java-forum-dashboard .custom-table input {
+            width: 100%;
+            min-height: 32px;
+            padding: 6px 8px;
+            border: 1px solid #cfd6dc;
+            border-radius: 4px;
+        }
+
+        @media (max-width: 1100px) {
+            body:has(.java-forum-dashboard) .dashboard-container {
+                margin-left: 0;
+            }
+
+            body:has(.java-forum-dashboard) .sidebar {
+                display: none;
+            }
+
+            .java-forum-stats,
+            .java-forum-controls {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+    <div class="glass-section-card java-forum-dashboard">
+        <div class="java-forum-topbar">
+            <h2 class="java-forum-title"><i class="fas fa-comment"></i> Gestion du Forum</h2>
+            <span class="java-admin-badge"><i class="fas fa-crown"></i> Administrateur</span>
+        </div>
+
+        <div class="java-forum-stats" aria-label="Statistiques du forum">
+            <div class="java-stat-card">
+                <span>
+                    <span class="java-stat-label">Posts</span>
+                    <span class="java-stat-value">{{ forumPosts|length }}</span>
+                </span>
+            </div>
+            <div class="java-stat-card">
+                <span>
+                    <span class="java-stat-label">Commentaires</span>
+                    <span class="java-stat-value">{{ approvedComments|length }}</span>
+                </span>
+            </div>
+            <div class="java-stat-card">
+                <span>
+                    <span class="java-stat-label">Catégories</span>
+                    <span class="java-stat-value">{{ forumCategories|length }}</span>
+                </span>
+            </div>
+            <div class="java-stat-card danger">
+                <span>
+                    <span class="java-stat-label">Signalements</span>
+                    <span class="java-stat-value">{{ pendingReportCount|default(0) }}</span>
+                </span>
+            </div>
+        </div>
+
+        <nav class="java-forum-tabs" aria-label="Sections forum">
+            <a class="java-tab" href="#forum-posts-table"><i class="fas fa-file-signature"></i> Tous les posts</a>
+            <a class="java-tab" href="#forum-comments-table"><i class="fas fa-comment"></i> Tous les commentaires</a>
+            <a class="java-tab" href="#forum-categories-table"><i class="fas fa-list"></i> Gérer les catégories</a>
+            <a class="java-tab" href="#forum-reports-table"><i class="fas fa-flag"></i> Signalements</a>
+        </nav>
+
+        <div class="java-forum-controls">
+            <div class="search-sort-container">
+                <a href="{{ path('app_dashboard', {'section': 'forum', 'forum_search': forum_search, 'forum_sort': forum_sort == 'asc' ? 'desc' : 'asc'}) }}" class="sort-button-left">
+                    Trier par ID {{ forum_sort == 'asc' ? '↓' : '↑' }}
+                </a>
+
+                <form method="get" class="search-form">
+                    <input type="hidden" name="section" value="forum">
+                    <input type="text" name="forum_search" class="search-input" placeholder="⌕ Rechercher un post..." value="{{ forum_search }}">
+                    <button type="submit" class="search-button">Rechercher</button>
+                </form>
+            </div>
+            <a href="{{ path('app_dashboard', {'section': 'forum'}) }}" class="java-refresh-btn"><i class="fas fa-sync-alt"></i> Actualiser</a>
+        </div>
+
+        <div class="table-header-flex">
+            <div></div>
+            <div style="background: #f1e9db; color: #3d2410; padding: 10px 20px; border-radius: 12px; font-weight: bold;">
+                Total : {{ forumPosts|length }} posts | Signalements en attente : {{ pendingReportCount|default(0) }}
+            </div>
+        </div>
+
+        <div class="users-table-container" id="forum-posts-table">
+            {% if forumPosts is not empty %}
+            <table class="custom-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Titre</th>
+                        <th>Contenu</th>
+                        <th>Date</th>
+                        <th><i class="fas fa-comment"></i></th>
+                        <th><i class="fas fa-flag"></i></th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for post in forumPosts %}
+                    <tr class="{% if post.reportCount|default(0) >= 3 %}post-highlighted{% endif %}">
+                        <td>{{ post.id }}</td>
+                        <td>{{ post.postTitle }}</td>
+                        <td>{{ post.postContent|length > 75 ? post.postContent|slice(0, 75) ~ '...' : post.postContent }}</td>
+                        <td>{{ post.createdAt ? post.createdAt|date('d/m/Y H:i') : '-' }}</td>
+                        <td style="text-align: center;">{{ post.postCommentCount }}</td>
+                        <td style="text-align: center;">
+                            {% if post.reportCount|default(0) >= 3 %}
+                                <span class="report-count-badge report-count-danger">
+                                    <i class="fas fa-exclamation-triangle"></i> {{ post.reportCount }}
+                                </span>
+                            {% elseif post.reportCount|default(0) > 0 %}
+                                <span class="report-count-badge report-count-warning">
+                                    {{ post.reportCount }}
+                                </span>
+                            {% else %}
+                                {{ post.reportCount|default(0) }}
+                            {% endif %}
+                        </td>
+                        <td>
+                            <div class="java-action-row">
+                                {% if post.moderationStatus != 'approved' %}
+                                <a href="{{ path('app_dashboard_forum_moderate_post', {id: post.id, status: 'approved'}) }}"
+                                   class="java-action-btn">
+                                     Approuver
+                                </a>
+                                {% endif %}
+                                <form class="java-inline-form" method="post" action="{{ path('app_dashboard_forum_delete', {id: post.id}) }}" onsubmit="return confirm('Attention : supprimer ce post ');">
+                                    <input type="hidden" name="_token" value="{{ csrf_token('delete_forum_post') }}">
+                                    <button class="java-action-btn">Supprimer</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
+            <p class="no-users">Aucun post trouvأ© dans le forum.</p>
+            {% endif %}
+        </div>
+
+        <h3 class="java-section-title">Gérer les catégories</h3>
+        <div class="users-table-container" id="forum-categories-table">
+            <form method="post" action="{{ path('app_dashboard_forum_category_create') }}" class="java-category-create">
+                <input name="icon" placeholder="Icone" maxlength="10">
+                <input name="name" placeholder="Nom" required maxlength="100">
+                <input name="description" placeholder="Description">
+                <button class="java-action-btn" style="border: 0; cursor: pointer;">Ajouter</button>
+            </form>
+
+            {% if forumCategories is defined and forumCategories is not empty %}
+            <table class="custom-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Icone</th>
+                        <th>Nom</th>
+                        <th>Description</th>
+                        <th>Posts</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for category in forumCategories %}
+                    <tr>
+                        <form method="post" action="{{ path('app_dashboard_forum_category_update', {id: category.id}) }}">
+                            <td>#{{ category.id }}</td>
+                            <td><input name="icon" value="{{ category.icon }}" maxlength="10" style="width: 70px; padding: 8px; border: 1px solid #ddd; border-radius: 8px;"></td>
+                            <td><input name="name" value="{{ category.name }}" required maxlength="100" style="width: 180px; padding: 8px; border: 1px solid #ddd; border-radius: 8px;"></td>
+                            <td><input name="description" value="{{ category.description }}" style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 8px;"></td>
+                            <td>{{ category.postCount }}</td>
+                            <td>
+                                <button class="btn-admin btn-accept" style="font-size: 0.75rem; padding: 5px 10px;">Enregistrer</button>
+                            </td>
+                        </form>
+                        <td style="display: none;"></td>
+                    </tr>
+                    <tr>
+                        <td colspan="6" style="padding-top: 0;">
+                            <form method="post" action="{{ path('app_dashboard_forum_category_delete', {id: category.id}) }}" onsubmit="return confirm('Supprimer cette categorie ? Les posts seront conserves sans categorie.');">
+                                <button class="btn-admin btn-refuse" style="font-size: 0.75rem; padding: 5px 10px;">Supprimer</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
+            <p class="no-users">Aucune categorie trouvee.</p>
+            {% endif %}
+        </div>
+
+        <h3 class="java-section-title">Signalements</h3>
+        <div class="users-table-container" id="forum-reports-table">
+            {% if forumReports is defined and forumReports is not empty %}
+            <table class="custom-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Post ID</th>
+                        <th>Titre du Post</th>
+                        <th>Raison</th>
+                        <th>Détails</th>
+                        <th>Statut</th>
+                        <th>Date</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for report in forumReports %}
+                    {% set post = forumPosts|filter(p => p.id == report.postId)|first %}
+                    {% set reportCount = post ? post.reportCount|default(0) : 0 %}
+                    <tr class="{% if reportCount >= 3 %}post-highlighted{% endif %}">
+                        <td>#{{ report.id }}</td>
+                        <td>
+                            <div style="display: flex; align-items: center; gap: 8px;">
+                                #{{ report.postId }}
+                                {% if reportCount >= 3 %}
+                                    <span class="report-count-badge report-count-danger">
+                                        <i class="fas fa-exclamation-triangle"></i> {{ reportCount }}
+                                    </span>
+                                {% elseif reportCount > 0 %}
+                                    <span class="report-count-badge report-count-warning">
+                                        {{ reportCount }}
+                                    </span>
+                                {% endif %}
+                            </div>
+                        </td>
+                        <td>
+                            <a href="{{ path('app_forum_post', {id: report.postId, from: 'dashboard'}) }}" target="_blank" style="color: var(--marron); font-weight: {% if reportCount >= 3 %}bold{% else %}normal{% endif %};">
+                                {{ report.postTitle[:40] }}
+                            </a>
+                        </td>
+                        <td>{{ report.reason }}</td>
+                        <td>{{ report.details|default('-') }}</td>
+                        <td>
+                            <span class="status-badge
+                                {% if report.status == 'RESOLVED' %}status-confirmed
+                                {% elseif report.status == 'DISMISSED' %}status-cancelled
+                                {% else %}status-pending{% endif %}">
+                                {{ report.status }}
+                            </span>
+                        </td>
+                        <td>{{ report.createdAt ? report.createdAt|date('d/m/Y H:i') : '-' }}</td>
+                        <td>
+                            <div class="action-stack">
+                                <form method="post" action="{{ path('app_dashboard_forum_report_resolve', {id: report.id}) }}" style="display: inline;">
+                                    <button class="btn-admin btn-accept" style="font-size: 0.75rem; padding: 5px 10px;">Résoudre</button>
+                                </form>
+                                <form method="post" action="{{ path('app_dashboard_forum_report_delete_post', {id: report.id}) }}" onsubmit="return confirm('⚠️ ATTENTION : Cela va supprimer le post ET tous ses signalements. Êtes-vous sûr ?');" style="display: inline;">
+                                    <button class="btn-admin btn-refuse" style="font-size: 0.75rem; padding: 5px 10px;">Supprimer post</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
+            <p class="no-users">Aucun signalement trouvé.</p>
+            {% endif %}
+        </div>
+
+        <!-- Approved Comments Table -->
+        <h3 class="java-section-title">Commentaires Approuvés</h3>
+        <div class="users-table-container" id="forum-comments-table">
+            {% if approvedComments is not empty %}
+            <table class="custom-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Contenu</th>
+                        <th>Auteur</th>
+                        <th>Post</th>
+                        <th>Statut</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for comment in approvedComments %}
+                    <tr>
+                        <td style="color: #8d7558; font-weight: bold; font-family: monospace; font-size: 1.1rem;">
+                            #{{ comment.id }}
+                        </td>
+                        <td style="color: #3d2410; max-width: 300px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
+                            {{ comment.commentContent }}
+                        </td>
+                        <td>
+                            {% if comment.authorPrenom and comment.authorNom %}
+                                {{ comment.authorPrenom }} {{ comment.authorNom }}
+                            {% else %}
+                                Utilisateur supprimأ©
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if comment.postTitle %}
+                                <a href="{{ path('app_forum_post', {id: comment.postId}) }}" target="_blank" style="color: var(--marron);">
+                                    {{ comment.postTitle[:30] }}...
+                                </a>
+                            {% else %}
+                                Post supprimأ©
+                            {% endif %}
+                        </td>
+                        <td style="text-align: center;">
+                            <span class="status-badge status-confirmed">Acceptee</span>
+                        </td>
+                        <td>
+                            <div class="action-stack">
+                                <form method="post" action="{{ path('app_dashboard_forum_comment_delete', {id: comment.id}) }}" onsubmit="return confirm('Attention : supprimer ce commentaire ');">
+                                    <input type="hidden" name="_token" value="{{ csrf_token('delete_forum_comment') }}">
+                                    <button class="btn-admin btn-refuse" style="font-size: 0.75rem; padding: 5px 10px;"> Supprimer</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
+            <p class="no-users">Aucun commentaire approuvأ© trouvأ©.</p>
+            {% endif %}
+        </div>
+    </div>
+    {% elseif section == 'candidatures' %}
+    <div class="candidature-dashboard">
+        <style>
+            .candidature-dashboard {
+                min-height: calc(100vh - 54px);
+                width: calc(100vw - 343px);
+                margin: -30px -20px -40px -20px;
+                padding: 34px 26px 20px !important;
+                background: #fffdfa;
+                color: #10233b;
+            }
+
+            body.candidatures-dashboard-page .dashboard-navbar {
+                display: none;
+            }
+
+            .candidature-dashboard .candidature-topbar {
+                display: flex;
+                align-items: flex-start;
+                justify-content: space-between;
+                gap: 24px;
+                margin-bottom: 28px;
+            }
+
+            .candidature-dashboard .management-title {
+                margin: 8px 0 0;
+                color: #253245 !important;
+                font-size: 1.55rem;
+                font-weight: 900;
+            }
+
+            .candidature-dashboard .candidature-admin-meta {
+                display: grid;
+                grid-template-columns: auto 48px;
+                align-items: center;
+                gap: 14px;
+                text-align: right;
+            }
+
+            .candidature-dashboard .candidature-admin-meta strong {
+                display: block;
+                color: #10233b;
+                font-size: 0.92rem;
+                font-weight: 900;
+            }
+
+            .candidature-dashboard .candidature-admin-meta span {
+                color: #77869a;
+                font-size: 0.78rem;
+            }
+
+            .candidature-dashboard .candidature-avatar {
+                width: 48px;
+                height: 48px;
+                border-radius: 50%;
+                background: #d8ae2a;
+            }
+
+            .candidature-dashboard .candidature-toolbar {
+                min-height: 64px;
+                display: grid;
+                grid-template-columns: minmax(260px, 400px) 1fr auto auto auto;
+                align-items: center;
+                gap: 14px;
+                margin-bottom: 20px;
+                padding: 0 16px;
+                border-radius: 8px;
+                background: #ffffff;
+                box-shadow: 0 5px 14px rgba(15, 23, 42, 0.12);
+            }
+
+            .candidature-dashboard .candidature-search-form {
+                min-width: 0;
+            }
+
+            .candidature-dashboard .candidature-search-wrap {
+                position: relative;
+            }
+
+            .candidature-dashboard .candidature-search-wrap i {
+                position: absolute;
+                left: 14px;
+                top: 50%;
+                transform: translateY(-50%);
+                color: #a6b0bf;
+                font-size: 0.72rem;
+            }
+
+            .candidature-dashboard .candidature-search-input {
+                width: 100%;
+                height: 18px;
+                padding: 0 16px 0 30px;
+                border: 1px solid #d5dce8;
+                border-radius: 999px;
+                color: #66768d;
+                font-size: 0.78rem;
+            }
+
+            .candidature-dashboard .candidature-action-btn {
+                min-height: 33px;
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                gap: 7px;
+                padding: 0 20px;
+                border: 0;
+                border-radius: 7px;
+                font-size: 0.78rem;
+                font-weight: 900;
+                text-decoration: none;
+                white-space: nowrap;
+                cursor: pointer;
+            }
+
+            .candidature-dashboard .candidature-action-btn.gold,
+            .candidature-dashboard .candidate-btn.cv {
+                background: #d8ae2a;
+                color: #071323;
+            }
+
+            .candidature-dashboard .candidature-action-btn.blue,
+            .candidature-dashboard .candidate-btn.meet {
+                background: #243d8f;
+                color: #ffffff;
+            }
+
+            .candidature-dashboard .candidature-action-btn.light,
+            .candidature-dashboard .candidate-btn.score {
+                border: 1px solid #d9e1ef;
+                background: #ffffff;
+                color: #10233b;
+            }
+
+            .candidature-dashboard .candidature-table-panel {
+                padding: 18px;
+                border-radius: 8px;
+                background: #ffffff;
+                box-shadow: 0 5px 14px rgba(15, 23, 42, 0.1);
+            }
+
+            .candidature-dashboard .users-table-container {
+                height: calc(100vh - 260px);
+                max-height: none;
+                overflow: auto;
+                border: 1px solid #dfe5ee;
+                border-radius: 7px;
+                background: #fff;
+            }
+
+            .candidature-dashboard .custom-table {
+                width: 100%;
+                min-width: 1120px;
+                table-layout: fixed;
+                border-collapse: collapse;
+                font-size: 0.82rem;
+            }
+
+            .candidature-dashboard .custom-table th {
+                position: sticky;
+                top: 0;
+                z-index: 2;
+                height: 42px;
+                padding: 0 12px;
+                background: #263a5f;
+                color: #fff;
+                border: 1px solid #263a5f;
+                text-align: left;
+                vertical-align: middle;
+                font-weight: 900;
+            }
+
+            .candidature-dashboard .custom-table td {
+                height: 155px;
+                padding: 12px;
+                color: #253245;
+                vertical-align: top;
+                border: 1px solid #e5e9f1;
+                background: #ffffff;
+            }
+
+            .candidature-dashboard .custom-table tbody tr:nth-child(even) td {
+                background: #fbfcfe;
+            }
+
+            .candidature-dashboard .custom-table tbody tr {
+                cursor: pointer;
+            }
+
+            .candidature-dashboard .custom-table tbody tr.is-selected td {
+                background: #f8f1d7;
+                box-shadow: inset 0 1px 0 rgba(216, 174, 42, 0.22), inset 0 -1px 0 rgba(216, 174, 42, 0.22);
+            }
+
+            .candidature-dashboard .col-profile { width: 24%; }
+            .candidature-dashboard .col-offer { width: 28%; }
+            .candidature-dashboard .col-status { width: 17%; }
+            .candidature-dashboard .col-docs { width: 31%; }
+
+            .candidature-dashboard .candidate-profile,
+            .candidature-dashboard .candidate-offer {
+                line-height: 1.35;
+            }
+
+            .candidature-dashboard .candidate-profile strong,
+            .candidature-dashboard .candidate-offer strong {
+                display: block;
+                font-weight: 500;
+            }
+
+            .candidature-dashboard .candidate-muted {
+                display: block;
+                color: #253245;
+            }
+
+            .candidature-dashboard .candidate-email {
+                display: block;
+                max-width: 260px;
+                margin-top: 2px;
+                overflow: hidden;
+                color: #263b63;
+                font-size: 0.82rem;
+                font-weight: 700;
+                text-overflow: ellipsis;
+                white-space: nowrap;
+            }
+
+            .candidature-dashboard .candidate-letter {
+                display: block;
+                max-width: 320px;
+                margin-top: 4px;
+                overflow: hidden;
+                color: #253245;
+                line-height: 1.25;
+                display: -webkit-box;
+                -webkit-line-clamp: 3;
+                -webkit-box-orient: vertical;
+            }
+
+            .candidature-dashboard .candidate-status {
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                min-height: 22px;
+                padding: 0 12px;
+                border-radius: 999px;
+                font-size: 0.72rem;
+                font-weight: 900;
+            }
+
+            .candidature-dashboard .candidate-status.accepted {
+                background: #c9f3d7;
+                color: #177334;
+            }
+
+            .candidature-dashboard .candidate-status.declined {
+                background: #ffd5d2;
+                color: #a7352d;
+            }
+
+            .candidature-dashboard .candidate-status.pending {
+                background: #fff0bd;
+                color: #8a6500;
+            }
+
+            .candidature-dashboard .action-stack {
+                display: flex;
+                gap: 8px;
+                flex-wrap: wrap;
+                align-items: flex-start;
+            }
+
+            .candidature-dashboard .action-stack form {
+                margin: 0;
+            }
+
+            .candidature-dashboard .candidate-btn {
+                min-width: 64px;
+                min-height: 33px;
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                padding: 0 16px;
+                border-radius: 7px;
+                border: 0;
+                font-size: 0.78rem;
+                font-weight: 900;
+                text-decoration: none;
+                cursor: pointer;
+            }
+
+            .candidature-dashboard .candidate-empty {
+                color: #99a1ad;
+                font-weight: 700;
+            }
+
+            .candidature-dashboard .selection-actions {
+                min-height: 62px;
+                display: flex;
+                align-items: center;
+                justify-content: flex-end;
+                gap: 10px;
+                padding: 14px 0 2px;
+            }
+
+            .candidature-dashboard .selection-hint {
+                margin-right: 12px;
+                color: #8a7b67;
+                font-size: 0.82rem;
+                font-style: italic;
+            }
+
+            .candidature-dashboard .selection-actions form {
+                margin: 0;
+            }
+
+            .candidature-dashboard .selection-action-btn {
+                min-width: 98px;
+                min-height: 35px;
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                gap: 7px;
+                padding: 0 16px;
+                border: 1px solid #d9e1ef;
+                border-radius: 7px;
+                background: #fff;
+                color: #10233b;
+                font-size: 0.78rem;
+                font-weight: 900;
+                text-decoration: none;
+                cursor: pointer;
+            }
+
+            .candidature-dashboard .selection-action-btn.gold {
+                border-color: #d8ae2a;
+                background: #d8ae2a;
+                color: #071323;
+            }
+
+            .candidature-dashboard .selection-action-btn.danger {
+                background: #ffffff;
+                color: #10233b;
+            }
+
+            .candidature-dashboard .selection-action-btn:disabled,
+            .candidature-dashboard .selection-action-btn.is-disabled {
+                opacity: 0.45;
+                cursor: not-allowed;
+                pointer-events: none;
+            }
+
+            @media (max-width: 1100px) {
+                .candidature-dashboard {
+                    width: 100vw;
+                    margin: -30px -20px -40px -20px;
+                }
+
+                .candidature-dashboard .candidature-toolbar {
+                    grid-template-columns: 1fr;
+                    padding: 14px;
+                }
+
+                .candidature-dashboard .users-table-container {
+                    height: calc(100vh - 320px);
+                }
+
+                .candidature-dashboard .selection-actions {
+                    justify-content: flex-start;
+                    flex-wrap: wrap;
+                }
+            }
+        </style>
+
+        <div class="candidature-topbar">
+            <h2 class="management-title">Gestion des Candidatures</h2>
+            <div class="candidature-admin-meta">
+                <div>
+                    <strong>{{ app.user ? app.user.prenom|default(app.user.email) : 'admin' }}</strong>
+                    <span>Administrator</span>
+                </div>
+                <span class="candidature-avatar" aria-hidden="true"></span>
+            </div>
+        </div>
+
+        <div class="candidature-toolbar">
+            <form method="get" class="candidature-search-form">
+                <input type="hidden" name="section" value="candidatures">
+                <div class="candidature-search-wrap">
+                    <i class="fas fa-search" aria-hidden="true"></i>
+                    <input type="text" name="candidature_search" class="candidature-search-input" placeholder="Rechercher un candidat ou un statut..." value="{{ candidature_search }}">
+                </div>
+            </form>
+            <span></span>
+            <a href="{{ path('app_demande_job_export_csv') }}" class="candidature-action-btn blue">Excel <i class="fas fa-download" aria-hidden="true"></i></a>
+            <a href="{{ path('app_dashboard_candidatures_stats') }}" class="candidature-action-btn gold"><i class="fas fa-chart-bar" aria-hidden="true"></i> Statistiques</a>
+            <a href="{{ path('app_demande_job_new') }}" class="candidature-action-btn gold">+ Ajouter une Demande</a>
+        </div>
+
+        <section class="candidature-table-panel">
+            <div class="users-table-container">
+                {% if candidatures is not empty %}
+                <table class="custom-table">
+                    <thead>
+                        <tr>
+                            <th class="col-profile">Profil candidat</th>
+                            <th class="col-offer">Offre liee</th>
+                            <th class="col-status">Statut</th>
+                            <th class="col-docs">Documents / Meet / Score</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for candidature in candidatures %}
+                            {% set normalizedStatus = candidature.status|default('pending') %}
+                            <tr
+                                data-candidature-row
+                                data-candidature-id="{{ candidature.id }}"
+                                data-edit-url="{{ path('app_demande_job_edit', {'id': candidature.id}) }}"
+                                data-accept-url="{{ path('app_demande_job_accept', {'id': candidature.id}) }}"
+                                data-decline-url="{{ path('app_demande_job_decline', {'id': candidature.id}) }}"
+                                data-delete-url="{{ path('app_demande_job_delete', {'id': candidature.id}) }}"
+                                data-accept-token="{{ csrf_token('accept' ~ candidature.id) }}"
+                                data-decline-token="{{ csrf_token('decline' ~ candidature.id) }}"
+                                data-delete-token="{{ csrf_token('delete' ~ candidature.id) }}"
+                            >
+                                <td>
+                                    <div class="candidate-profile">
+                                        <strong>Candidat</strong>
+                                        <span class="candidate-muted">CAND{{ '%03d'|format(candidature.id) }}</span>
+                                        <span class="candidate-email">
+                                            {{ candidate_emails[candidature.candidatId]|default('Email non disponible') }}
+                                        </span>
+                                        <span class="candidate-muted">{{ candidature.cvUrl ? 'CV disponible' : 'Aucun CV' }}</span>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="candidate-offer">
+                                        <strong>{{ candidature.offre ? candidature.offre.titre : 'Sans offre' }}</strong>
+                                        <span class="candidate-muted">Offre #{{ candidature.offre ? candidature.offre.id : '-' }}</span>
+                                        <span class="candidate-letter">{{ candidature.lettreMotivation|default(candidature.offre ? candidature.offre.description : 'Aucune description') }}</span>
+                                    </div>
+                                </td>
+                                <td>
+                                    {% if normalizedStatus == 'accepted' %}
+                                        <span class="candidate-status accepted">Acceptee</span>
+                                    {% elseif normalizedStatus == 'declined' %}
+                                        <span class="candidate-status declined">Refusee</span>
+                                    {% else %}
+                                        <span class="candidate-status pending">En attente</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <div class="action-stack">
+                                        {% if candidature.cvUrl %}
+                                            <a href="{{ path('app_demande_job_download_cv', {'id': candidature.id}) }}" class="candidate-btn cv">Voir CV</a>
+                                        {% else %}
+                                            <span class="candidate-empty">Aucun CV</span>
+                                        {% endif %}
+
+                                        {% if normalizedStatus == 'accepted' %}
+                                            <a href="{{ path('admin_rendez_vous', {'id': candidature.id}) }}" class="candidate-btn meet">Meet</a>
+                                        {% else %}
+                                            <form action="{{ path('app_demande_job_accept', {'id': candidature.id}) }}" method="post">
+                                                <input type="hidden" name="_token" value="{{ csrf_token('accept' ~ candidature.id) }}">
+                                                <button type="submit" class="candidate-btn meet">Meet</button>
+                                            </form>
+                                        {% endif %}
+
+                                        <form action="{{ path('app_demande_job_refresh_score', {'id': candidature.id}) }}" method="post">
+                                            <input type="hidden" name="_token" value="{{ csrf_token('refresh_score' ~ candidature.id) }}">
+                                            <button type="submit" class="candidate-btn score">Score</button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                {% else %}
+                <p class="no-users">Aucune candidature trouvee.</p>
+                {% endif %}
+            </div>
+            {% if candidatures is not empty %}
+                <div class="selection-actions" data-candidature-selection-actions>
+                    <span class="selection-hint">Actions sur la selection :</span>
+                    <form method="post" data-selection-form="accept">
+                        <input type="hidden" name="_token" data-selection-token>
+                        <button type="submit" class="selection-action-btn gold">
+                            <i class="fas fa-check" aria-hidden="true"></i> Accepter
+                        </button>
+                    </form>
+                    <form method="post" data-selection-form="decline">
+                        <input type="hidden" name="_token" data-selection-token>
+                        <button type="submit" class="selection-action-btn">
+                            <i class="fas fa-times" aria-hidden="true"></i> Refuser
+                        </button>
+                    </form>
+                    <a href="#" class="selection-action-btn gold" data-selection-edit>
+                        <i class="fas fa-edit" aria-hidden="true"></i> Modifier
+                    </a>
+                    <form method="post" data-selection-form="delete" data-confirm-message="Supprimer cette candidature ?">
+                        <input type="hidden" name="_token" data-selection-token>
+                        <button type="submit" class="selection-action-btn danger">
+                            <i class="fas fa-trash-alt" aria-hidden="true"></i> Supprimer
+                        </button>
+                    </form>
+                </div>
+            {% endif %}
+        </section>
+        <script>
+            document.addEventListener('DOMContentLoaded', function() {
+                const rows = Array.from(document.querySelectorAll('[data-candidature-row]'));
+                const acceptForm = document.querySelector('[data-selection-form="accept"]');
+                const declineForm = document.querySelector('[data-selection-form="decline"]');
+                const deleteForm = document.querySelector('[data-selection-form="delete"]');
+                const editLink = document.querySelector('[data-selection-edit]');
+
+                if (!rows.length || !acceptForm || !declineForm || !deleteForm || !editLink) {
+                    return;
+                }
+
+                function setForm(form, action, token) {
+                    form.action = action;
+                    const tokenInput = form.querySelector('[data-selection-token]');
+                    if (tokenInput) {
+                        tokenInput.value = token;
+                    }
+                }
+
+                function selectRow(row) {
+                    rows.forEach(item => item.classList.toggle('is-selected', item === row));
+                    setForm(acceptForm, row.dataset.acceptUrl, row.dataset.acceptToken);
+                    setForm(declineForm, row.dataset.declineUrl, row.dataset.declineToken);
+                    setForm(deleteForm, row.dataset.deleteUrl, row.dataset.deleteToken);
+                    editLink.href = row.dataset.editUrl;
+                }
+
+                rows.forEach(row => {
+                    row.addEventListener('click', function(event) {
+                        selectRow(row);
+                        if (event.target.closest('a, button, form, input')) {
+                            return;
+                        }
+                    });
+                });
+
+                deleteForm.addEventListener('submit', function(event) {
+                    const message = deleteForm.dataset.confirmMessage || 'Supprimer cette candidature ?';
+                    if (!window.confirm(message)) {
+                        event.preventDefault();
+                    }
+                });
+
+                selectRow(rows[0]);
+            });
+        </script>
+    </div>
+    {% elseif section == 'sponsor' %}
+    <div class="sponsor-dashboard-page">
+        <style>
+            .sponsor-dashboard-page {
+                color: #102a43;
+            }
+
+            .sponsor-hero-bar {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 24px;
+                margin: 0 0 26px;
+            }
+
+            .sponsor-title h2 {
+                margin: 0 0 4px;
+                color: #10233b;
+                font-size: 1.75rem;
+                font-weight: 900;
+            }
+
+            .sponsor-title p {
+                margin: 0;
+                color: #536b86;
+                font-size: 0.92rem;
+            }
+
+            .sponsor-admin-meta {
+                display: grid;
+                grid-template-columns: auto 48px;
+                align-items: center;
+                gap: 14px;
+                text-align: right;
+            }
+
+            .sponsor-admin-meta strong {
+                display: block;
+                color: #0d1b2f;
+                font-size: 0.9rem;
+                font-weight: 900;
+            }
+
+            .sponsor-admin-meta span {
+                color: #77869a;
+                font-size: 0.8rem;
+            }
+
+            .sponsor-avatar {
+                width: 48px;
+                height: 48px;
+                border-radius: 50%;
+                background: #d8ae2a;
+                border: 1px solid rgba(255, 255, 255, 0.9);
+            }
+
+            .sponsor-stats-grid {
+                display: grid;
+                grid-template-columns: repeat(3, minmax(180px, 1fr));
+                gap: 26px;
+                margin-bottom: 24px;
+            }
+
+            .sponsor-stat-card {
+                min-height: 122px;
+                padding: 26px;
+                border: 1px solid #f1e5c9;
+                border-radius: 17px;
+                background: #ffffff;
+                box-shadow: 0 9px 11px rgba(15, 23, 42, 0.16);
+            }
+
+            .sponsor-stat-card span {
+                display: block;
+                margin-bottom: 8px;
+                color: #c18100;
+                font-size: 1rem;
+                font-weight: 900;
+            }
+
+            .sponsor-stat-card strong {
+                color: #173656;
+                font-size: 2.35rem;
+                line-height: 1;
+                font-weight: 900;
+            }
+
+            .sponsor-list-panel {
+                padding: 22px 24px 34px;
+                border: 1px solid #d9ad2e;
+                border-radius: 8px;
+                background: #fffdfa;
+            }
+
+            .sponsor-list-top {
+                display: grid;
+                grid-template-columns: auto minmax(240px, 375px) 1fr auto auto auto;
+                gap: 18px;
+                align-items: center;
+                margin-bottom: 20px;
+            }
+
+            .sponsor-list-top h3 {
+                margin: 0;
+                color: #10233b;
+                font-size: 1.35rem;
+                font-weight: 900;
+                white-space: nowrap;
+            }
+
+            .sponsor-search-form {
+                display: flex;
+                min-width: 0;
+            }
+
+            .sponsor-search-input {
+                width: 100%;
+                min-height: 50px;
+                padding: 0 18px;
+                border: 1px solid #d5dce8;
+                border-radius: 10px;
+                color: #536b86;
+            }
+
+            .sponsor-filter-row {
+                display: flex;
+                align-items: center;
+                gap: 14px;
+                margin-bottom: 28px;
+                color: #7b8794;
+                font-weight: 900;
+            }
+
+            .sponsor-filter-btn,
+            .sponsor-action-btn {
+                min-height: 50px;
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                padding: 0 22px;
+                border: 1px solid #d9dee8;
+                border-radius: 10px;
+                background: #ffffff;
+                color: #10233b;
+                font-size: 0.86rem;
+                font-weight: 900;
+                text-decoration: none;
+                cursor: pointer;
+            }
+
+            .sponsor-filter-btn {
+                min-width: 105px;
+                border-radius: 999px;
+            }
+
+            .sponsor-action-btn.dark {
+                background: #263755;
+                color: #ffffff;
+                border-color: #263755;
+            }
+
+            .sponsor-action-btn.gold {
+                background: #d8ae2a;
+                color: #111827;
+                border-color: #d8ae2a;
+            }
+
+            .sponsor-cards {
+                display: grid;
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 20px;
+            }
+
+            .sponsor-card {
+                padding: 24px;
+                border: 1px solid #d9dee8;
+                border-radius: 17px;
+                background: #ffffff;
+                box-shadow: 0 8px 16px rgba(15, 23, 42, 0.16);
+            }
+
+            .sponsor-card-head {
+                display: flex;
+                align-items: flex-start;
+                justify-content: space-between;
+                gap: 18px;
+                padding-bottom: 16px;
+                border-bottom: 1px solid #1f2937;
+            }
+
+            .sponsor-card h4 {
+                margin: 0 0 4px;
+                color: #173656;
+                font-size: 1.55rem;
+                font-weight: 900;
+                text-transform: uppercase;
+            }
+
+            .sponsor-type {
+                color: #c18100;
+                font-weight: 900;
+            }
+
+            .sponsor-card-actions {
+                display: flex;
+                gap: 10px;
+                flex-wrap: wrap;
+            }
+
+            .sponsor-card-actions form {
+                margin: 0;
+            }
+
+            .sponsor-mini-btn {
+                min-height: 46px;
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                padding: 0 14px;
+                border: 1px solid #e5e7eb;
+                border-radius: 8px;
+                background: #ffffff;
+                color: #000000;
+                font-size: 1.25rem;
+                font-weight: 900;
+                text-decoration: none;
+                cursor: pointer;
+            }
+
+            .sponsor-card-body {
+                padding-top: 18px;
+            }
+
+            .sponsor-desc {
+                margin: 0 0 16px;
+                color: #7b8794;
+                font-size: 0.9rem;
+                font-style: italic;
+                line-height: 1.55;
+            }
+
+            .sponsor-info-grid {
+                display: grid;
+                grid-template-columns: 130px 1fr;
+                column-gap: 18px;
+                row-gap: 14px;
+                max-width: 440px;
+            }
+
+            .sponsor-info-grid dt {
+                color: #7b8794;
+                font-size: 0.78rem;
+                font-weight: 900;
+            }
+
+            .sponsor-info-grid dd {
+                margin: 4px 0 0;
+                color: #10233b;
+                font-size: 0.9rem;
+                overflow-wrap: anywhere;
+            }
+
+            .sponsor-status-actions {
+                display: flex;
+                gap: 12px;
+                margin-top: 18px;
+                flex-wrap: wrap;
+            }
+
+            .sponsor-status-btn {
+                min-height: 48px;
+                min-width: 72px;
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                padding: 0 18px;
+                border: 0;
+                border-radius: 999px;
+                color: #ffffff;
+                font-weight: 900;
+                text-decoration: none;
+                cursor: pointer;
+            }
+
+            .sponsor-status-btn.accept { background: #27b563; }
+            .sponsor-status-btn.pending { background: #f08a1a; }
+            .sponsor-status-btn.ok { background: #22b968; }
+            .sponsor-status-btn.refuse { background: #ec483c; }
+
+            @media (max-width: 1200px) {
+                .sponsor-list-top {
+                    grid-template-columns: 1fr 1fr;
+                }
+
+                .sponsor-list-top h3,
+                .sponsor-list-spacer {
+                    grid-column: 1 / -1;
+                }
+            }
+
+            @media (max-width: 900px) {
+                .sponsor-stats-grid,
+                .sponsor-list-top,
+                .sponsor-cards {
+                    grid-template-columns: 1fr;
+                }
+
+                .sponsor-card-head {
+                    flex-direction: column;
+                }
+            }
+        </style>
+
+        <div class="sponsor-hero-bar">
+            <div class="sponsor-title">
+                <h2>Nos Sponsors</h2>
+                <p>Decouvrez nos precieux partenaires</p>
+            </div>
+            <div class="sponsor-admin-meta">
+                <div>
+                    <strong>{{ app.user ? app.user.prenom|default(app.user.email) : 'Guellouz' }}</strong>
+                    <span>Administrator</span>
+                </div>
+                <span class="sponsor-avatar" aria-hidden="true"></span>
+            </div>
+        </div>
+
+        <div class="sponsor-stats-grid">
+            <article class="sponsor-stat-card">
+                <span>Total Sponsors</span>
+                <strong>{{ sponsors|length }}</strong>
+            </article>
+            <article class="sponsor-stat-card">
+                <span>Sponsors Actifs</span>
+                <strong>{{ active_sponsors_count|default(0) }}</strong>
+            </article>
+            <article class="sponsor-stat-card">
+                <span>Dons Totaux (DT)</span>
+                <strong>{{ sponsor_total_donations|default(0)|number_format(3, '.', ' ') }} DT</strong>
+            </article>
+        </div>
+
+        <section class="sponsor-list-panel">
+            <div class="sponsor-list-top">
+                <h3>Liste des partenaires</h3>
+                <form method="get" class="sponsor-search-form">
+                    <input type="hidden" name="section" value="sponsor">
+                    <input type="text" name="sponsor_search" class="sponsor-search-input" placeholder="Rechercher un sponsor par nom..." value="{{ sponsor_search }}">
+                </form>
+                <span class="sponsor-list-spacer"></span>
+                <a href="{{ path('app_sponsor_pdf') }}" class="sponsor-action-btn">Exporter PDF</a>
+                <a href="{{ path('app_dashboard_packs_catalog') }}" class="sponsor-action-btn dark">Voir les Packs</a>
+                <a href="{{ path('app_sponsor_new') }}" class="sponsor-action-btn gold">+ Nouveau Sponsor</a>
+            </div>
+
+            <div class="sponsor-filter-row">
+                <span>Filtrer par statut :</span>
+                <button type="button" class="sponsor-filter-btn" data-sponsor-filter="accepted">Accepte</button>
+                <button type="button" class="sponsor-filter-btn" data-sponsor-filter="declined">Refuse</button>
+                <button type="button" class="sponsor-filter-btn" data-sponsor-filter="pending">En attente</button>
+            </div>
+
+            {% if sponsors is not empty %}
+                <div class="sponsor-cards" id="sponsors-grid">
+                    {% for sponsor in sponsors %}
+                        {% set sponsorStatus = sponsor.status|default('en attente')|trim|lower %}
+                        {% set normalizedStatus = sponsorStatus in ['actif', 'active', 'accepted', 'accepte'] ? 'accepted' : (sponsorStatus in ['refuse', 'refused', 'declined'] ? 'declined' : 'pending') %}
+                        <article class="sponsor-card sponsor-dashboard-card" data-total-dons="{{ sponsor.pack ? sponsor.pack.montant : 0 }}" data-status="{{ normalizedStatus }}">
+                            <div class="sponsor-card-head">
+                                <div>
+                                    <h4>{{ sponsor.nom }}</h4>
+                                    <div class="sponsor-type">Type: {{ sponsor.type }}</div>
+                                </div>
+                                <div class="sponsor-card-actions">
+                                    <a href="{{ path('app_sponsor_edit', {'id': sponsor.id}) }}" class="sponsor-mini-btn">Edit</a>
+                                    <form method="post" action="{{ path('app_sponsor_delete', {'id': sponsor.id}) }}" onsubmit="return confirm('Supprimer ce sponsor ?');">
+                                        <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ sponsor.id) }}">
+                                        <button type="submit" class="sponsor-mini-btn">Suppr</button>
+                                    </form>
+                                </div>
+                            </div>
+
+                            <div class="sponsor-card-body">
+                                <p class="sponsor-desc">{{ sponsor.description }}</p>
+                                <dl class="sponsor-info-grid">
+                                    <div>
+                                        <dt>Email</dt>
+                                        <dd>{{ sponsor.email }}</dd>
+                                    </div>
+                                    <div>
+                                        <dt>Site Web</dt>
+                                        <dd>{{ sponsor.siteWeb ?: '-' }}</dd>
+                                    </div>
+                                    <div>
+                                        <dt>Telephone</dt>
+                                        <dd>{{ sponsor.telephone ?: '-' }}</dd>
+                                    </div>
+                                    <div>
+                                        <dt>Adresse</dt>
+                                        <dd>{{ sponsor.adresse ?: '-' }}</dd>
+                                    </div>
+                                </dl>
+
+                                <div class="sponsor-status-actions">
+                                    <span class="sponsor-status-btn {{ normalizedStatus == 'declined' ? 'refuse' : (normalizedStatus == 'pending' ? 'pending' : 'accept') }}">
+                                        {{ normalizedStatus == 'accepted' ? 'ACCEPTE' : (normalizedStatus == 'declined' ? 'REFUSE' : 'EN ATTENTE') }}
+                                    </span>
+                                    <form method="post" action="{{ path('app_sponsor_status', {'id': sponsor.id, 'status': 'accepte'}) }}">
+                                        <input type="hidden" name="_token" value="{{ csrf_token('sponsor_status' ~ sponsor.id) }}">
+                                        <button type="submit" class="sponsor-status-btn ok" aria-label="Accepter le sponsor">&#10003;</button>
+                                    </form>
+                                    <form method="post" action="{{ path('app_sponsor_status', {'id': sponsor.id, 'status': 'refuse'}) }}">
+                                        <input type="hidden" name="_token" value="{{ csrf_token('sponsor_status' ~ sponsor.id) }}">
+                                        <button type="submit" class="sponsor-status-btn refuse" aria-label="Refuser le sponsor">X</button>
+                                    </form>
+                                </div>
+                            </div>
+                        </article>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <p class="no-users">Aucun sponsor trouve.</p>
+            {% endif %}
+        </section>
+
+        <script>
+            document.addEventListener('DOMContentLoaded', function () {
+                const filterButtons = document.querySelectorAll('[data-sponsor-filter]');
+                const cards = document.querySelectorAll('.sponsor-dashboard-card');
+
+                filterButtons.forEach(function (button) {
+                    button.addEventListener('click', function () {
+                        const filter = button.dataset.sponsorFilter;
+                        cards.forEach(function (card) {
+                            card.style.display = card.dataset.status === filter ? '' : 'none';
+                        });
+                    });
+                });
+            });
+        </script>
+    </div>    {% endif %}
+</div>
+
+<script>
+// Real-time search functionality
+document.addEventListener('DOMContentLoaded', function() {
+    const searchInputs = document.querySelectorAll('.search-input');
+    searchInputs.forEach(searchInput => {
+        if (searchInput.id === 'sponsor-search-input' || searchInput.id === 'javaUserSearch') {
+            return;
+        }
+        
+        let timeout;
+        searchInput.addEventListener('input', function() {
+            clearTimeout(timeout);
+            if (searchInput.value.trim() === '') {
+                searchInput.closest('form').submit();
+            } else {
+                timeout = setTimeout(function() {
+                    searchInput.closest('form').submit();
+                }, 400);
+            }
+        });
+    });
+
+    const adminButtons = document.querySelectorAll('.admin-button');
+    adminButtons.forEach((button, index) => {
+        button.style.opacity = '0';
+        button.style.transform = 'translateY(20px)';
+        setTimeout(() => {
+            button.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
+            button.style.opacity = '1';
+            button.style.transform = 'translateY(0)';
+        }, 100 * index);
+    });
+});
+
+function openPostModal(postId) {
+    const modal = document.createElement('div');
+    modal.id = 'post-modal';
+    modal.style.cssText = `
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0,0,0,0.7);
+        z-index: 10000;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+    `;
+
+    const modalContent = document.createElement('div');
+    modalContent.style.cssText = `
+        background: white;
+        border-radius: 10px;
+        max-width: 800px;
+        max-height: 90vh;
+        width: 100%;
+        overflow-y: auto;
+        position: relative;
+        padding: 20px;
+    `;
+
+    modalContent.innerHTML = `
+        <div style="text-align: center; padding: 50px;">
+            <div style="border: 4px solid #f3f3f3; border-top: 4px solid var(--marron); border-radius: 50%; width: 40px; height: 40px; animation: spin 1s linear infinite; margin: 0 auto 20px;"></div>
+            <p>Chargement du post...</p>
+        </div>
+    `;
+
+    const closeBtn = document.createElement('button');
+    closeBtn.innerHTML = 'أ—';
+    closeBtn.style.cssText = `
+        position: absolute;
+        top: 10px;
+        right: 15px;
+        background: none;
+        border: none;
+        font-size: 30px;
+        cursor: pointer;
+        color: #666;
+        z-index: 10001;
+    `;
+    closeBtn.onclick = () => {
+        document.body.removeChild(modal);
+    };
+
+    modalContent.appendChild(closeBtn);
+    modal.appendChild(modalContent);
+    document.body.appendChild(modal);
+
+    fetch(`/forum/post/${postId}/ajax`)
+        .then(response => response.json())
+        .then(data => {
+            if (data.error) {
+                modalContent.innerHTML = `
+                    <div style="text-align: center; padding: 50px;">
+                        <p style="color: red;">Erreur: ${data.error}</p>
+                        <button onclick="document.body.removeChild(document.getElementById('post-modal'))" style="padding: 10px 20px; background: var(--marron); color: white; border: none; border-radius: 5px; cursor: pointer;">Fermer</button>
+                    </div>
+                `;
+                return;
+            }
+
+            const post = data.post;
+            const comments = data.comments;
+
+            modalContent.innerHTML = `
+                <div style="position: relative;">
+                    <button onclick="document.body.removeChild(document.getElementById('post-modal'))" style="position: absolute; top: -10px; right: -10px; background: none; border: none; font-size: 30px; cursor: pointer; color: #666;">أ—</button>
+
+                    <div style="display: flex; align-items: center; margin-bottom: 20px;">
+                        <div style="width: 50px; height: 50px; background: var(--creme); border-radius: 50%; margin-right: 15px;"></div>
+                        <div>
+                            <div style="font-weight: bold; color: var(--marron); font-size: 1.1rem;">u/${post.author}</div>
+                            <div style="font-size: 0.9rem; color: #777;">
+                                Postأ© dans <span style="color: var(--creme); font-weight: bold;">${post.community}</span> â€¢
+                                ${post.time_ago} â€¢ ${post.upvotes} points
+                            </div>
+                        </div>
+                    </div>
+
+                    <h1 style="margin: 0 0 20px 0; color: #333; font-size: 1.8rem;">${post.title}</h1>
+
+                    <div style="color: #333; line-height: 1.7; font-size: 1.1rem; margin-bottom: 30px;">${post.content}</div>
+
+                    ${post.image ? `<div style="margin: 30px 0;"><img src="${post.image}" alt="${post.title}" style="max-width: 100%; border-radius: 10px;"></div>` : ''}
+
+                    <div style="display: flex; gap: 20px; border-top: 1px solid #eee; padding-top: 20px; margin-bottom: 30px;">
+                        <button style="background: none; border: none; cursor: pointer; display: flex; align-items: center; gap: 8px; font-size: 1rem;"> ${post.upvotes}</button>
+                        <button style="background: none; border: none; cursor: pointer; display: flex; align-items: center; gap: 8px; font-size: 1rem;">${post.comments} commentaires</button>
+                    </div>
+
+                    <div style="border-top: 1px solid #eee; padding-top: 20px;">
+                        <h3 style="color: var(--marron); margin-bottom: 20px;">${post.comments} commentaires</h3>
+                        ${comments.map(comment => `
+                            <div style="background: #f9f9f9; border-radius: 10px; padding: 15px; margin-bottom: 15px;">
+                                <div style="display: flex; align-items: center; margin-bottom: 10px;">
+                                    <div style="width: 35px; height: 35px; background: var(--beige); border-radius: 50%; margin-right: 10px;"></div>
+                                    <div>
+                                        <div style="font-weight: bold; color: var(--marron);">u/${comment.author}</div>
+                                        <div style="font-size: 0.8rem; color: #777;">${comment.time_ago}</div>
+                                    </div>
+                                </div>
+                                <div style="color: #333; line-height: 1.6;">${comment.content}</div>
+                                <div style="display: flex; gap: 15px; margin-top: 15px; font-size: 0.9rem; color: #777;">
+                                    <button style="background: none; border: none; cursor: pointer;"> ${comment.upvotes}</button>
+                                    <button style="background: none; border: none; cursor: pointer;">Rأ©pondre</button>
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+        })
+        .catch(error => {
+            console.error('Error loading post:', error);
+            modalContent.innerHTML = `
+                <div style="text-align: center; padding: 50px;">
+                    <p style="color: red;">Erreur lors du chargement du post</p>
+                    <button onclick="document.body.removeChild(document.getElementById('post-modal'))" style="padding: 10px 20px; background: var(--marron); color: white; border: none; border-radius: 5px; cursor: pointer;">Fermer</button>
+                </div>
+            `;
+        });
+
+    modal.onclick = (e) => {
+        if (e.target === modal) {
+            document.body.removeChild(modal);
+        }
+    };
+}
+
+const style = document.createElement('style');
+style.textContent = `
+    @keyframes spin {
+        0% { transform: rotate(0deg); }
+        100% { transform: rotate(360deg); }
+    }
+
+    .modal-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.7);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 10000;
+        opacity: 0;
+        visibility: hidden;
+        transition: all 0.3s ease;
+    }
+
+    .modal-overlay.show {
+        opacity: 1;
+        visibility: visible;
+    }
+
+    .modal-content {
+        background: white;
+        border-radius: 15px;
+        padding: 30px;
+        max-width: 500px;
+        width: 90%;
+        max-height: 90vh;
+        overflow-y: auto;
+        position: relative;
+        transform: scale(0.9);
+        transition: transform 0.3s ease;
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+    }
+
+    .modal-overlay.show .modal-content {
+        transform: scale(1);
+    }
+
+    .modal-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 25px;
+        padding-bottom: 15px;
+        border-bottom: 2px solid var(--creme);
+    }
+
+    .modal-title {
+        color: var(--marron);
+        font-size: 1.5rem;
+        font-weight: bold;
+        margin: 0;
+    }
+
+    .modal-close {
+        background: none;
+        border: none;
+        font-size: 2rem;
+        cursor: pointer;
+        color: #666;
+        padding: 0;
+        width: 30px;
+        height: 30px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 50%;
+        transition: all 0.2s ease;
+    }
+
+    .modal-close:hover {
+        background: #f0f0f0;
+        color: #333;
+    }
+
+    .create-admin-form {
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+    }
+
+    .form-group {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    .form-group label {
+        font-weight: 600;
+        color: var(--marron);
+        font-size: 0.95rem;
+    }
+
+    .form-group input {
+        padding: 12px 15px;
+        border: 2px solid #e1e1e1;
+        border-radius: 8px;
+        font-size: 1rem;
+        transition: all 0.3s ease;
+        background: #fafafa;
+    }
+
+    .form-group input:focus {
+        outline: none;
+        border-color: var(--marron);
+        background: white;
+        box-shadow: 0 0 0 3px rgba(79, 46, 20, 0.1);
+    }
+
+    .modal-actions {
+        display: flex;
+        gap: 15px;
+        justify-content: flex-end;
+        margin-top: 10px;
+    }
+
+    .btn-modal {
+        padding: 12px 25px;
+        border: none;
+        border-radius: 8px;
+        font-size: 1rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .btn-primary-modal {
+        background: linear-gradient(135deg, var(--marron) 0%, #3D2210 100%);
+        color: white;
+    }
+
+    .btn-primary-modal:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 20px rgba(79, 46, 20, 0.3);
+    }
+
+    .btn-secondary-modal {
+        background: #6c757d;
+        color: white;
+    }
+
+    .btn-secondary-modal:hover {
+        background: #5a6268;
+        transform: translateY(-2px);
+    }
+`;
+document.head.appendChild(style);
+
+function openCreateAdminModal() {
+    const modalHTML = `
+        <div id="createAdminModal" class="modal-overlay">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2 class="modal-title">Crأ©er un nouvel administrateur</h2>
+                    <button class="modal-close" onclick="closeCreateAdminModal()">&times;</button>
+                </div>
+
+                <form method="post" action="{{ path('app_dashboard_create_admin') }}" class="create-admin-form" id="createAdminForm">
+                    <input type="hidden" name="_token" value="{{ csrf_token('create_admin') }}">
+
+                    <div class="form-group">
+                        <label for="modal_nom">Full name *</label>
+                        <input type="text" id="modal_nom" name="nom" required placeholder="Full name" minlength="2" maxlength="100">
+                        <div class="form-error" id="nom-error">Le full name doit contenir entre 2 et 100 caracteres.</div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="modal_prenom">Username *</label>
+                        <input type="text" id="modal_prenom" name="prenom" required placeholder="Username" minlength="2" maxlength="50">
+                        <div class="form-error" id="prenom-error">Le username doit contenir entre 2 et 50 caracteres.</div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="modal_email">Email *</label>
+                        <input type="email" id="modal_email" name="email" required placeholder="admin@example.com">
+                        <div class="form-error" id="email-error">Veuillez saisir un email valide.</div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="modal_password">Password *</label>
+                        <input type="password" id="modal_password" name="password" required placeholder="â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢" minlength="8">
+                        <div class="form-error" id="password-error">Le mot de passe doit contenir au moins 8 caracteres.</div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="modal_password_confirm">Verification password *</label>
+                        <input type="password" id="modal_password_confirm" name="password_confirm" required placeholder="â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢" minlength="8">
+                        <div class="form-error" id="password-confirm-error">Les mots de passe doivent correspondre.</div>
+                    </div>
+
+                    <div class="modal-actions">
+                        <button type="button" class="btn-modal btn-secondary-modal" onclick="closeCreateAdminModal()">Annuler</button>
+                        <button type="submit" class="btn-modal btn-primary-modal">Crأ©er Administrateur</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    `;
+
+    document.body.insertAdjacentHTML('beforeend', modalHTML);
+
+    setTimeout(() => {
+        const modal = document.getElementById('createAdminModal');
+        modal.classList.add('show');
+    }, 10);
+
+    const form = document.getElementById('createAdminForm');
+    const inputs = form.querySelectorAll('input[required]');
+
+    inputs.forEach(input => {
+        input.addEventListener('blur', function() {
+            validateField(this);
+        });
+
+        input.addEventListener('input', function() {
+            if (this.classList.contains('invalid')) {
+                validateField(this);
+            }
+        });
+    });
+
+    document.getElementById('createAdminModal').addEventListener('click', function(e) {
+        if (e.target === this) {
+            closeCreateAdminModal();
+        }
+    });
+
+    form.addEventListener('submit', function(e) {
+        let isValid = true;
+        inputs.forEach(input => {
+            if (!validateField(input)) {
+                isValid = false;
+            }
+        });
+
+        if (!isValid) {
+            e.preventDefault();
+            return false;
+        }
+
+        const submitBtn = form.querySelector('.btn-primary-modal');
+        const originalText = submitBtn.textContent;
+        submitBtn.textContent = 'Crأ©ation en cours...';
+        submitBtn.disabled = true;
+
+        setTimeout(() => {
+            submitBtn.textContent = originalText;
+            submitBtn.disabled = false;
+        }, 3000);
+    });
+}
+
+function closeCreateAdminModal() {
+    const modal = document.getElementById('createAdminModal');
+    if (modal) {
+        modal.classList.remove('show');
+        setTimeout(() => {
+            modal.remove();
+        }, 300);
+    }
+}
+
+function validateField(field) {
+    const value = field.value.trim();
+    const fieldName = field.name;
+    const errorElement = document.getElementById(fieldName + '-error');
+
+    let isValid = true;
+    let errorMessage = '';
+
+    switch (fieldName) {
+        case 'email':
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            if (!value) {
+                isValid = false;
+                errorMessage = 'L\'email est obligatoire.';
+            } else if (!emailRegex.test(value)) {
+                isValid = false;
+                errorMessage = 'Veuillez saisir un email valide.';
+            }
+            break;
+
+        case 'nom':
+        case 'prenom':
+            if (!value) {
+                isValid = false;
+                errorMessage = `Le ${fieldName === 'nom' ? 'nom' : 'prأ©nom'} est obligatoire.`;
+            } else if (value.length < 2) {
+                isValid = false;
+                errorMessage = `Le ${fieldName === 'nom' ? 'nom' : 'prأ©nom'} doit contenir au moins 2 caractأ¨res.`;
+            } else if (value.length > 100) {
+                isValid = false;
+                errorMessage = `Le ${fieldName === 'nom' ? 'nom' : 'prأ©nom'} ne peut pas dأ©passer 100 caractأ¨res.`;
+            } else if (!/^[a-zA-Zأ€-أ؟\s'-]+$/.test(value)) {
+                isValid = false;
+                errorMessage = `Le ${fieldName === 'nom' ? 'nom' : 'prأ©nom'} ne peut contenir que des lettres, espaces, apostrophes et tirets.`;
+            }
+            break;
+
+        case 'password':
+            if (!value) {
+                isValid = false;
+                errorMessage = 'Le mot de passe est obligatoire.';
+            } else if (value.length < 8) {
+                isValid = false;
+                errorMessage = 'Le mot de passe doit contenir au moins 8 caractأ¨res.';
+            }
+            break;
+
+        case 'telephone':
+            const phoneRegex = /^[0-9+\-\s()]+$/;
+            if (!value) {
+                isValid = false;
+                errorMessage = 'Le numأ©ro de tأ©lأ©phone est obligatoire.';
+            } else if (value.length < 8 || value.length > 20) {
+                isValid = false;
+                errorMessage = 'Le numأ©ro de tأ©lأ©phone doit contenir entre 8 et 20 caractأ¨res.';
+            } else if (!phoneRegex.test(value)) {
+                isValid = false;
+                errorMessage = 'Le numأ©ro de tأ©lأ©phone n\'est pas valide.';
+            }
+            break;
+
+        case 'adresse':
+            if (value && value.length > 100) {
+                isValid = false;
+                errorMessage = 'L\'adresse ne peut pas dأ©passer 100 caractأ¨res.';
+            }
+            break;
+    }
+
+    if (isValid) {
+        field.classList.remove('invalid');
+        field.classList.add('valid');
+        if (errorElement) errorElement.style.display = 'none';
+    } else {
+        field.classList.remove('valid');
+        field.classList.add('invalid');
+        if (errorElement) {
+            errorElement.textContent = errorMessage;
+            errorElement.style.display = 'block';
+        }
+    }
+
+    return isValid;
+}
+
+document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') {
+        closeCreateAdminModal();
+    }
+});
+
+function sortSponsorAsc() {
+    const grid = document.getElementById('sponsors-grid');
+    if (!grid) return;
+
+    const cards = Array.from(grid.querySelectorAll('.sponsor-dashboard-card'));
+    
+    cards.sort(function(a, b) {
+        const totalA = parseFloat(a.getAttribute('data-total-dons')) || 0;
+        const totalB = parseFloat(b.getAttribute('data-total-dons')) || 0;
+        
+        return totalA - totalB;
+    });
+
+    cards.forEach(card => grid.appendChild(card));
+}
+
+function sortSponsorDesc() {
+    const grid = document.getElementById('sponsors-grid');
+    if (!grid) return;
+
+    const cards = Array.from(grid.querySelectorAll('.sponsor-dashboard-card'));
+    
+    cards.sort(function(a, b) {
+        const totalA = parseFloat(a.getAttribute('data-total-dons')) || 0;
+        const totalB = parseFloat(b.getAttribute('data-total-dons')) || 0;
+        
+        return totalB - totalA;
+    });
+
+    cards.forEach(card => grid.appendChild(card));
+}
+
+function toggleSearchSponsor() {
+    const searchForm = document.getElementById('sponsor-search-form');
+    if (searchForm) {
+        if (searchForm.style.display === 'none') {
+            searchForm.style.display = 'flex';
+            document.getElementById('sponsor-search-input').focus();
+        } else {
+            searchForm.style.display = 'none';
+        }
+    }
+}
+</script>
+
+<!-- Event Modal Container -->
+<div id="eventModal" class="modal-overlay" style="display: none;">
+    <div class="modal-content" style="max-width: 700px; max-height: 90vh; overflow-y: auto;">
+        <button class="modal-close" onclick="closeEventModal()">&times;</button>
+        <div id="eventModalContent">
+            <div class="modal-loading">
+                <div class="modal-spinner"></div>
+                <p>Chargement du formulaire...</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Product Modal Container -->
+<div id="productModal" class="modal-overlay" style="display: none;">
+    <div class="modal-content" style="max-width: 700px; max-height: 90vh; overflow-y: auto;">
+        <button class="modal-close" onclick="closeProductModal()">&times;</button>
+        <div id="productModalContent">
+            <div class="modal-loading">
+                <div class="modal-spinner"></div>
+                <p>Chargement du formulaire...</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// ============ EVENT MODAL FUNCTIONS ============
+
+function deleteEvent(eventId, csrfToken) {
+    if (!confirm('أٹtes-vous sأ»r de vouloir supprimer cet أ©vأ©nement ?')) {
+        return;
+    }
+
+    const endpointTemplate = '{{ path("app_evenement_delete_ajax", {"id": 0}) }}';
+    const endpoint = endpointTemplate.replace('/0/', '/' + eventId + '/');
+    const body = new URLSearchParams({ _token: csrfToken });
+
+    fetch(endpoint, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8',
+            'X-Requested-With': 'XMLHttpRequest'
+        },
+        body: body.toString()
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data && data.success) {
+            window.location.reload();
+            return;
+        }
+        alert((data && data.message) ? data.message : 'Erreur lors de la suppression de l\'أ©vأ©nement.');
+    })
+    .catch(() => {
+        alert('Erreur rأ©seau lors de la suppression de l\'أ©vأ©nement.');
+    });
+}
+
+function openEventModal() {
+    const modal = document.getElementById('eventModal');
+    const content = document.getElementById('eventModalContent');
+    modal.style.display = 'flex';
+    modal.classList.add('show');
+    content.innerHTML = '<div class="modal-loading"><div class="modal-spinner"></div><p>Chargement du formulaire...</p></div>';
+    
+    fetch('{{ path("app_evenement_new_modal") }}')
+        .then(response => response.text())
+        .then(html => {
+            content.innerHTML = html;
+            initEventForm();
+        })
+        .catch(error => {
+            content.innerHTML = '<div class="modal-alert-error">Erreur lors du chargement du formulaire</div>';
+        });
+}
+
+function openEventEditModal(eventId) {
+    const modal = document.getElementById('eventModal');
+    const content = document.getElementById('eventModalContent');
+    modal.style.display = 'flex';
+    modal.classList.add('show');
+    content.innerHTML = '<div class="modal-loading"><div class="modal-spinner"></div><p>Chargement du formulaire...</p></div>';
+    
+    fetch('/evenement/admin/' + eventId + '/edit/modal')
+        .then(response => response.text())
+        .then(html => {
+            content.innerHTML = html;
+            initEventForm();
+        })
+        .catch(error => {
+            content.innerHTML = '<div class="modal-alert-error">Erreur lors du chargement du formulaire</div>';
+        });
+}
+
+function closeEventModal() {
+    const modal = document.getElementById('eventModal');
+    modal.classList.remove('show');
+    setTimeout(() => {
+        modal.style.display = 'none';
+    }, 250);
+}
+
+function initEventForm() {
+    const form = document.getElementById('eventModalFormElement') || document.getElementById('eventEditModalFormElement');
+    if (!form) {
+        console.error('Form not found!');
+        return;
+    }
+    
+    // Remove any existing submit handlers to avoid duplicates
+    const newForm = form.cloneNode(true);
+    form.parentNode.replaceChild(newForm, form);
+    
+    newForm.addEventListener('submit', function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        
+        const submitBtn = newForm.querySelector('button[type="submit"]');
+        if (!submitBtn) {
+            console.error('Submit button not found!');
+            return;
+        }
+        
+        const originalText = submitBtn.textContent;
+        submitBtn.textContent = 'Enregistrement...';
+        submitBtn.disabled = true;
+        
+        const formData = new FormData(newForm);
+        const isEdit = newForm.id === 'eventEditModalFormElement';
+        const url = isEdit ? ('/evenement/admin/' + newForm.dataset.eventId + '/edit/submit') : '{{ path("app_evenement_new_submit") }}';
+        
+        console.log('Submitting to:', url);
+        
+        fetch(url, { 
+            method: 'POST', 
+            body: formData
+        })
+        .then(response => {
+            console.log('Response status:', response.status);
+            return response.json();
+        })
+        .then(data => {
+            console.log('Response data:', data);
+            if (data.success) {
+                const container = document.getElementById('eventModalContent');
+                container.innerHTML = '<div class="modal-success-message"><div class="modal-success-icon"></div><h3>' + data.message + '</h3><p>Redirection en cours...</p></div>';
+                setTimeout(() => { closeEventModal(); window.location.reload(); }, 1500);
+            } else {
+                submitBtn.textContent = originalText;
+                submitBtn.disabled = false;
+                
+                // Build error message with better format
+                let errorMsg = 'Erreur lors de l\'enregistrement:\n\n';
+                if (data.errors) {
+                    Object.keys(data.errors).forEach(key => {
+                        const error = data.errors[key];
+                        if (typeof error === 'object' && error.message) {
+                            errorMsg += 'â€¢ ' + error.field + ': ' + error.message + '\n';
+                        } else if (Array.isArray(error)) {
+                            errorMsg += 'â€¢ ' + key + ': ' + error.join(', ') + '\n';
+                        } else {
+                            errorMsg += 'â€¢ ' + key + ': ' + error + '\n';
+                        }
+                    });
+                }
+                alert(errorMsg);
+                
+                // Also log errors to console for debugging
+                console.log('Form errors:', data.errors);
+            }
+        })
+        .catch(error => {
+            console.error('Fetch error:', error);
+            submitBtn.textContent = originalText;
+            submitBtn.disabled = false;
+            alert('Erreur lors de l\'enregistrement: ' + error.message);
+        });
+        
+        return false;
+    });
+}
+
+document.getElementById('eventModal').addEventListener('click', function(e) {
+    if (e.target === this) closeEventModal();
+});
+
+// ============ PRODUCT MODAL FUNCTIONS ============
+
+function openProductModal() {
+    const modal = document.getElementById('productModal');
+    const content = document.getElementById('productModalContent');
+    modal.style.display = 'flex';
+    modal.classList.add('show');
+    content.innerHTML = '<div class="modal-loading"><div class="modal-spinner"></div><p>Chargement du formulaire...</p></div>';
+    
+    fetch('{{ path("app_produit_new_modal") }}')
+        .then(response => {
+            if (!response.ok) {
+                throw new Error('HTTP ' + response.status);
+            }
+            return response.text();
+        })
+        .then(html => {
+            content.innerHTML = html;
+            initProductForm();
+        })
+        .catch(error => {
+            content.innerHTML = '<div class="modal-alert-error">Erreur lors du chargement du formulaire</div>';
+        });
+}
+
+function openProductEditModal(productId) {
+    const modal = document.getElementById('productModal');
+    const content = document.getElementById('productModalContent');
+    modal.style.display = 'flex';
+    modal.classList.add('show');
+    content.innerHTML = '<div class="modal-loading"><div class="modal-spinner"></div><p>Chargement du formulaire...</p></div>';
+    
+    fetch('/produit/admin/' + productId + '/edit/modal')
+        .then(response => {
+            if (!response.ok) {
+                throw new Error('HTTP ' + response.status);
+            }
+            return response.text();
+        })
+        .then(html => {
+            content.innerHTML = html;
+            initProductForm();
+        })
+        .catch(error => {
+            content.innerHTML = '<div class="modal-alert-error">Erreur lors du chargement du formulaire</div>';
+        });
+}
+
+function closeProductModal() {
+    const modal = document.getElementById('productModal');
+    modal.classList.remove('show');
+    setTimeout(() => {
+        modal.style.display = 'none';
+    }, 250);
+}
+
+function initProductForm() {
+    const form = document.getElementById('productModalFormElement') || document.getElementById('productEditModalFormElement');
+    if (!form) return;
+    
+    form.addEventListener('submit', function(e) {
+        e.preventDefault();
+        
+        const submitBtn = form.querySelector('button[type="submit"]');
+        const originalText = submitBtn.textContent;
+        submitBtn.textContent = 'Enregistrement...';
+        submitBtn.disabled = true;
+        
+        const formData = new FormData(form);
+        const isEdit = form.id === 'productEditModalFormElement';
+        const url = isEdit ? ('/produit/admin/' + form.dataset.productId + '/edit/submit') : '{{ path("app_produit_new_submit") }}';
+        
+        fetch(url, { method: 'POST', body: formData })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                const container = document.getElementById('productModalContent');
+                container.innerHTML = '<div class="modal-success-message"><div class="modal-success-icon"></div><h3>' + data.message + '</h3><p>Redirection en cours...</p></div>';
+                setTimeout(() => { closeProductModal(); window.location.reload(); }, 1500);
+            } else {
+                submitBtn.textContent = originalText;
+                submitBtn.disabled = false;
+                alert('Erreur: ' + JSON.stringify(data.errors));
+            }
+        })
+        .catch(error => {
+            submitBtn.textContent = originalText;
+            submitBtn.disabled = false;
+            alert('Erreur lors de l\'enregistrement');
+        });
+    });
+}
+
+document.getElementById('productModal').addEventListener('click', function(e) {
+    if (e.target === this) closeProductModal();
+});
+
+document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') { closeEventModal(); closeProductModal(); }
+});
+
+document.addEventListener('DOMContentLoaded', function() {
+    const orderRows = document.querySelectorAll('[data-order-row]');
+    const confirmForm = document.querySelector('[data-order-action-form="confirmed"]');
+    const cancelForm = document.querySelector('[data-order-action-form="cancelled"]');
+
+    if (!orderRows.length || !confirmForm || !cancelForm) {
+        return;
+    }
+
+    const confirmedTemplate = "{{ path('app_dashboard_commande_status', {'id': 0, 'status': 'confirmed'}) }}";
+    const cancelledTemplate = "{{ path('app_dashboard_commande_status', {'id': 0, 'status': 'cancelled'}) }}";
+
+    function setSelectedOrder(orderId) {
+        orderRows.forEach(row => row.classList.toggle('is-selected', row.dataset.orderId === orderId));
+        confirmForm.action = confirmedTemplate.replace('/0/', '/' + orderId + '/');
+        cancelForm.action = cancelledTemplate.replace('/0/', '/' + orderId + '/');
+    }
+
+    orderRows.forEach(row => {
+        row.addEventListener('click', function() {
+            setSelectedOrder(this.dataset.orderId);
+        });
+    });
+
+    setSelectedOrder(orderRows[0].dataset.orderId);
+});
+
+document.addEventListener('DOMContentLoaded', function() {
+    const productRows = document.querySelectorAll('[data-product-row]');
+    const editButton = document.querySelector('[data-product-edit-button]');
+    const deleteForm = document.querySelector('[data-product-delete-form]');
+    const deleteTokenInput = document.querySelector('[data-product-delete-token-input]');
+
+    if (!productRows.length || !editButton || !deleteForm || !deleteTokenInput) {
+        return;
+    }
+
+    const deleteTemplate = "{{ path('app_produit_delete', {'id': 0}) }}";
+
+    function setSelectedProduct(row) {
+        const productId = row.dataset.productId;
+        productRows.forEach(item => item.classList.toggle('is-selected', item === row));
+        editButton.dataset.productId = productId;
+        deleteForm.action = deleteTemplate.replace('/0', '/' + productId);
+        deleteTokenInput.value = row.dataset.productDeleteToken;
+    }
+
+    productRows.forEach(row => {
+        row.addEventListener('click', function() {
+            setSelectedProduct(this);
+        });
+    });
+
+    editButton.addEventListener('click', function() {
+        openProductEditModal(this.dataset.productId);
+    });
+
+    setSelectedProduct(productRows[0]);
+});
+</script>
+{% endblock %}
+
+
+
+

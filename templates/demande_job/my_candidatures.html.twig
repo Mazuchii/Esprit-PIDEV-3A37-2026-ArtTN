@@ -1,0 +1,454 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Mes Candidatures - Art.tn{% endblock %}
+
+{% block body %}
+<style>
+body {
+    background: #f6f2ec !important;
+    color: #080d2c;
+    overflow: hidden;
+}
+
+body::before {
+    display: none !important;
+}
+
+body > .page-container {
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+}
+
+.front-fixed-links li:first-child a {
+    background: transparent !important;
+    color: #b9bfce !important;
+}
+
+.front-fixed-links li:nth-child(6) a {
+    background: #d8b32e !important;
+    color: #070b22 !important;
+    box-shadow: 0 8px 18px rgba(216, 179, 46, 0.3);
+}
+
+.main-page-title {
+    display: none !important;
+}
+
+.applications-page {
+    min-height: calc(100vh - 142px);
+    display: grid;
+    grid-template-columns: 490px 1fr;
+    background: #f6f2ec;
+    border-top: 1px solid #e8e1d6;
+}
+
+.applications-list-pane {
+    padding: 22px;
+    border-right: 1px solid #e4ddd1;
+    background: #fffdf9;
+}
+
+.applications-title {
+    margin: 0 0 12px;
+    color: #080d2c;
+    font-size: 1.15rem;
+    font-weight: 900;
+}
+
+.applications-count {
+    margin: 0 0 12px;
+    color: #7d8796;
+    font-size: 0.82rem;
+}
+
+.applications-list {
+    height: calc(100vh - 365px);
+    min-height: 520px;
+    overflow: auto;
+    border: 1px solid #eadfce;
+    border-radius: 6px;
+    background:
+        repeating-linear-gradient(
+            to bottom,
+            #fff 0,
+            #fff 24px,
+            #fbfbfb 24px,
+            #fbfbfb 48px
+        );
+}
+
+.application-row {
+    width: 100%;
+    height: 23px;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    padding: 0 10px;
+    border: 0;
+    background: transparent;
+    color: #29344a;
+    text-align: left;
+    font-size: 0.84rem;
+    cursor: pointer;
+}
+
+.application-row.is-active {
+    background: #0795bd;
+    color: #fff;
+}
+
+.applications-detail-pane {
+    position: relative;
+    padding: 24px 26px 34px;
+    background: #f6f2ec;
+}
+
+.application-detail {
+    display: none;
+}
+
+.application-detail.is-active {
+    display: block;
+}
+
+.detail-header {
+    display: grid;
+    grid-template-columns: 1fr 108px;
+    gap: 18px;
+    align-items: start;
+    min-height: 144px;
+}
+
+.status-title {
+    margin: 0 0 8px;
+    color: #11162f;
+    font-size: 0.96rem;
+    font-weight: 900;
+}
+
+.status-badge-front {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    min-height: 32px;
+    padding: 0 14px;
+    border-radius: 7px;
+    color: #fff;
+    font-weight: 900;
+    text-transform: uppercase;
+}
+
+.status-badge-front.accepted {
+    background: #2fbf67;
+}
+
+.status-badge-front.declined {
+    background: #e35d62;
+}
+
+.status-badge-front.pending {
+    background: #e0b52f;
+    color: #11162f;
+}
+
+.meet-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 9px;
+    color: #d8b32e;
+    font-size: 0.86rem;
+    font-weight: 900;
+    text-decoration: none;
+}
+
+.meet-note {
+    margin-top: 9px;
+    color: #8c6a00;
+    font-size: 0.82rem;
+    font-weight: 800;
+}
+
+.offer-qr-card {
+    width: 108px;
+    min-height: 126px;
+    display: grid;
+    place-items: center;
+    padding: 10px 8px;
+    border-radius: 12px;
+    background: #fff;
+    box-shadow: 0 7px 18px rgba(15, 23, 42, 0.12);
+    text-decoration: none;
+}
+
+.offer-qr-card img {
+    width: 82px;
+    height: 82px;
+    display: block;
+}
+
+.offer-qr-card span {
+    color: #8a91a0;
+    font-size: 0.74rem;
+}
+
+.matching-panel {
+    margin-top: 24px;
+    padding: 25px 22px;
+    border: 2px solid #d8b32e;
+    border-radius: 14px;
+    background: #17172b;
+    color: #fff;
+    box-shadow: 0 13px 28px rgba(15, 23, 42, 0.13);
+}
+
+.matching-title {
+    margin: 0 0 12px;
+    color: #d8b32e;
+    font-size: 1rem;
+    font-weight: 900;
+}
+
+.matching-grid {
+    display: grid;
+    grid-template-columns: 88px 1fr;
+    gap: 0;
+    align-items: center;
+}
+
+.matching-score {
+    color: #d8b32e;
+    font-size: 2.2rem;
+    font-weight: 900;
+}
+
+.matching-label {
+    margin-bottom: 4px;
+    color: #aeb5c7;
+    font-size: 0.8rem;
+}
+
+.progress-track {
+    height: 18px;
+    border: 2px solid #d8dbe4;
+    border-radius: 4px;
+    background: linear-gradient(#fff, #e9e9e9);
+    overflow: hidden;
+}
+
+.progress-fill {
+    height: 100%;
+    width: var(--value);
+    background: linear-gradient(90deg, #d8b32e, #e6bf36);
+}
+
+.progress-fill.dark {
+    background: #17172b;
+}
+
+.report-panel {
+    margin-top: 16px;
+    padding: 22px;
+    border-radius: 14px;
+    background: #fff;
+    box-shadow: 0 8px 18px rgba(15, 23, 42, 0.12);
+}
+
+.report-title {
+    margin: 0 0 10px;
+    color: #11162f;
+    font-size: 1rem;
+    font-weight: 900;
+}
+
+.report-grid {
+    display: grid;
+    grid-template-columns: 92px 1fr;
+    gap: 0;
+    align-items: center;
+    margin-bottom: 14px;
+}
+
+.report-percent {
+    color: #080d2c;
+    font-size: 2rem;
+    font-weight: 900;
+}
+
+.report-label {
+    margin-bottom: 4px;
+    color: #98a0ae;
+    font-size: 0.8rem;
+}
+
+.report-steps {
+    display: grid;
+    gap: 7px;
+    color: #22a95a;
+    font-size: 0.86rem;
+    font-weight: 900;
+}
+
+.empty-applications {
+    padding: 28px;
+    color: #7d8796;
+    font-weight: 800;
+}
+
+@media (max-width: 980px) {
+    body {
+        overflow: auto;
+    }
+
+    .applications-page {
+        grid-template-columns: 1fr;
+    }
+
+    .applications-list {
+        height: auto;
+        min-height: 220px;
+    }
+
+    .detail-header {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+
+{% set total = candidatures|length %}
+
+<main class="applications-page">
+    <aside class="applications-list-pane">
+        <h1 class="applications-title">Mes Postulations</h1>
+        <p class="applications-count">{{ total }} candidature(s) trouvee(s).</p>
+
+        {% if total > 0 %}
+            <div class="applications-list" role="listbox" aria-label="Mes candidatures">
+                {% for candidature in candidatures %}
+                    <button
+                        type="button"
+                        class="application-row {{ loop.first ? 'is-active' : '' }}"
+                        data-application-tab="{{ candidature.id }}"
+                    >
+                        <i class="fas fa-briefcase" aria-hidden="true"></i>
+                        <span>{{ candidature.offre ? candidature.offre.titre : 'Offre supprimee' }}</span>
+                    </button>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="applications-list empty-applications">Aucune candidature trouvee.</div>
+        {% endif %}
+    </aside>
+
+    <section class="applications-detail-pane">
+        {% for candidature in candidatures %}
+            {% set status = candidature.status ?? 'pending' %}
+            {% set statusLabel = status == 'accepted' ? 'ACCEPTEE' : (status == 'declined' ? 'REFUSEE' : 'EN ATTENTE') %}
+            {% set statusClass = status == 'accepted' ? 'accepted' : (status == 'declined' ? 'declined' : 'pending') %}
+            {% set matchingScore = candidature.matchingScore is not null ? candidature.matchingScore : 0 %}
+            {% set matchingLabel = matchingScore >= 75 ? 'Profil solide' : (matchingScore >= 55 ? 'Profil interessant' : 'Profil a renforcer') %}
+            {% set progress = status == 'pending' ? 66 : 100 %}
+            {% set jitsiLink = 'https://meet.jit.si/' ~ candidature.id %}
+            {% set offerUrl = candidature.offre ? absolute_url(path('app_offer_job_show', {'id': candidature.offre.id})) : '' %}
+
+            <article class="application-detail {{ loop.first ? 'is-active' : '' }}" data-application-panel="{{ candidature.id }}">
+                <div class="detail-header">
+                    <div>
+                        <h2 class="status-title">Etat du dossier</h2>
+                        <span class="status-badge-front {{ statusClass }}">
+                            <i class="fas fa-check" aria-hidden="true"></i> {{ statusLabel }}
+                        </span>
+
+                        {% if status == 'accepted' %}
+                            <div>
+                                <a href="{{ jitsiLink }}" target="_blank" rel="noopener" class="meet-link">
+                                    <i class="fas fa-link" aria-hidden="true"></i> Rejoindre l'entretien (Meet)
+                                </a>
+                            </div>
+                            {% if candidature.rdvDate %}
+                                <div class="meet-note">Rendez-vous: {{ candidature.rdvDate|date('d/m/Y H:i') }}</div>
+                            {% endif %}
+                        {% elseif status == 'pending' %}
+                            <div class="meet-note">Le lien d'entretien sera disponible apres acceptation.</div>
+                        {% else %}
+                            <div class="meet-note">Candidature refusee.</div>
+                        {% endif %}
+                    </div>
+
+                    {% if candidature.offre %}
+                        <a href="{{ offerUrl }}" class="offer-qr-card" title="Ouvrir l'offre">
+                            <img
+                                src="https://api.qrserver.com/v1/create-qr-code/?size=96x96&margin=0&data={{ offerUrl|url_encode }}"
+                                alt="QR code vers l'offre {{ candidature.offre.titre }}"
+                            >
+                            <span>Lien de l'offre</span>
+                        </a>
+                    {% endif %}
+                </div>
+
+                <section class="matching-panel">
+                    <h3 class="matching-title">Analyse de Correspondance IA</h3>
+                    <div class="matching-grid">
+                        <div class="matching-score">{{ matchingScore }}%</div>
+                        <div>
+                            <div class="matching-label">{{ matchingLabel }}</div>
+                            <div class="progress-track">
+                                <div class="progress-fill" style="--value: {{ matchingScore }}%;"></div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="report-panel">
+                    <h3 class="report-title">Rapport d'Etat d'Avancement</h3>
+                    <div class="report-grid">
+                        <div class="report-percent">{{ progress }}%</div>
+                        <div>
+                            <div class="report-label">Progression du traitement</div>
+                            <div class="progress-track">
+                                <div class="progress-fill dark" style="--value: {{ progress }}%;"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="report-steps">
+                        <span><i class="fas fa-check" aria-hidden="true"></i> Candidature envoyee</span>
+                        <span><i class="fas fa-check" aria-hidden="true"></i> Analyse terminee</span>
+                        {% if status != 'pending' %}
+                            <span><i class="fas fa-check" aria-hidden="true"></i> Decision rendue</span>
+                        {% else %}
+                            <span style="color:#8a91a0"><i class="fas fa-hourglass-half" aria-hidden="true"></i> Decision en attente</span>
+                        {% endif %}
+                    </div>
+                </section>
+            </article>
+        {% else %}
+            <div class="application-detail is-active">
+                <div class="empty-applications">
+                    Vous n'avez pas encore postule a des offres d'emploi.
+                    <a href="{{ path('app_offer_job_index') }}">Consulter les offres</a>
+                </div>
+            </div>
+        {% endfor %}
+    </section>
+</main>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const tabs = Array.from(document.querySelectorAll('[data-application-tab]'));
+    const panels = Array.from(document.querySelectorAll('[data-application-panel]'));
+
+    function activate(id) {
+        tabs.forEach(tab => tab.classList.toggle('is-active', tab.dataset.applicationTab === id));
+        panels.forEach(panel => panel.classList.toggle('is-active', panel.dataset.applicationPanel === id));
+    }
+
+    tabs.forEach(tab => {
+        tab.addEventListener('click', function() {
+            activate(tab.dataset.applicationTab);
+        });
+    });
+});
+</script>
+{% endblock %}

@@ -1,0 +1,429 @@
+{% extends 'admin_base.html.twig' %}
+
+{% block title %}Dashboard IA - Gestion des Evenements{% endblock %}
+
+{% block body %}
+{% set totalReservationsEvents = stats|reduce((carry, s) => carry + s.reservations, 0) %}
+{% set totalRevenue = stats|reduce((carry, s) => carry + s.revenue, 0) %}
+{% set soldOutRisk = stats|filter(s => s.ai_class == 'danger')|length %}
+
+<style>
+    :root {
+        --event-bg: #eef3f6;
+        --event-surface: #ffffff;
+        --event-navy: #171929;
+        --event-blue: #24365d;
+        --event-gold: #ddb52e;
+        --event-border: #dce4ec;
+        --event-muted: #687589;
+        --event-green: #1f9d68;
+        --event-red: #d94c45;
+        --event-orange: #d99018;
+    }
+
+    body {
+        background: var(--event-bg) !important;
+        background-image: none !important;
+        color: var(--event-navy);
+    }
+
+    body::before {
+        display: none !important;
+    }
+
+    .event-dashboard {
+        max-width: 1280px;
+        margin: 0 auto;
+        padding: 34px 24px 70px;
+    }
+
+    .event-dashboard-top {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 24px;
+        margin-bottom: 26px;
+    }
+
+    .event-eyebrow {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        min-height: 28px;
+        padding: 0 12px;
+        border-radius: 999px;
+        background: rgba(221, 181, 46, 0.18);
+        color: #6c520d;
+        font-size: 0.78rem;
+        font-weight: 900;
+        text-transform: uppercase;
+    }
+
+    .event-dashboard-title {
+        margin: 12px 0 8px;
+        color: var(--event-navy);
+        font-size: 2rem;
+        line-height: 1.12;
+        font-weight: 900;
+    }
+
+    .event-dashboard-subtitle {
+        margin: 0;
+        max-width: 660px;
+        color: var(--event-muted);
+        line-height: 1.5;
+    }
+
+    .event-back-btn {
+        min-height: 42px;
+        display: inline-flex;
+        align-items: center;
+        gap: 9px;
+        padding: 0 16px;
+        border-radius: 8px;
+        background: var(--event-navy);
+        color: #fff;
+        font-weight: 900;
+        text-decoration: none;
+        white-space: nowrap;
+    }
+
+    .event-kpis,
+    .reservation-kpis {
+        display: grid;
+        gap: 14px;
+        margin-bottom: 22px;
+    }
+
+    .event-kpis {
+        grid-template-columns: repeat(4, minmax(180px, 1fr));
+    }
+
+    .reservation-kpis {
+        grid-template-columns: repeat(4, minmax(160px, 1fr));
+    }
+
+    .event-kpi,
+    .reservation-kpi,
+    .event-prediction-row {
+        border: 1px solid var(--event-border);
+        border-radius: 8px;
+        background: var(--event-surface);
+        box-shadow: 0 10px 24px rgba(16, 34, 59, 0.07);
+    }
+
+    .event-kpi {
+        min-height: 118px;
+        padding: 18px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+    }
+
+    .event-kpi-label,
+    .reservation-kpi-label {
+        color: var(--event-muted);
+        font-size: 0.78rem;
+        font-weight: 900;
+        text-transform: uppercase;
+    }
+
+    .event-kpi-value {
+        color: var(--event-navy);
+        font-size: 2rem;
+        line-height: 1;
+        font-weight: 900;
+    }
+
+    .event-kpi-note {
+        color: var(--event-muted);
+        font-size: 0.82rem;
+    }
+
+    .reservation-kpi {
+        min-height: 86px;
+        padding: 16px;
+        display: grid;
+        gap: 8px;
+        border-left: 5px solid var(--event-blue);
+    }
+
+    .reservation-kpi.pending { border-left-color: var(--event-orange); }
+    .reservation-kpi.accepted { border-left-color: var(--event-green); }
+    .reservation-kpi.rejected { border-left-color: var(--event-red); }
+
+    .reservation-kpi-value {
+        color: var(--event-navy);
+        font-size: 1.7rem;
+        line-height: 1;
+        font-weight: 900;
+    }
+
+    .event-section-title {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        margin: 30px 0 14px;
+    }
+
+    .event-section-title h2 {
+        margin: 0;
+        color: var(--event-navy);
+        font-size: 1.15rem;
+        font-weight: 900;
+    }
+
+    .event-section-title span {
+        color: var(--event-muted);
+        font-size: 0.86rem;
+        font-weight: 700;
+    }
+
+    .event-predictions {
+        display: grid;
+        gap: 12px;
+    }
+
+    .event-prediction-row {
+        display: grid;
+        grid-template-columns: minmax(220px, 1.35fr) repeat(3, minmax(120px, 0.65fr)) minmax(210px, 1fr);
+        gap: 16px;
+        align-items: center;
+        padding: 16px;
+    }
+
+    .event-name {
+        display: grid;
+        gap: 7px;
+        min-width: 0;
+    }
+
+    .event-name strong {
+        overflow: hidden;
+        color: var(--event-navy);
+        font-size: 1rem;
+        font-weight: 900;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .event-badge {
+        width: fit-content;
+        display: inline-flex;
+        min-height: 25px;
+        align-items: center;
+        padding: 0 10px;
+        border-radius: 999px;
+        background: #e8edf3;
+        color: var(--event-blue);
+        font-size: 0.72rem;
+        font-weight: 900;
+        text-transform: uppercase;
+    }
+
+    .event-badge.danger { background: #ffe4e2; color: #9d241e; }
+    .event-badge.warning { background: #fff1c2; color: #7a5400; }
+    .event-badge.secondary { background: #e8edf3; color: var(--event-blue); }
+
+    .event-metric {
+        display: grid;
+        gap: 5px;
+    }
+
+    .event-metric span {
+        color: var(--event-muted);
+        font-size: 0.76rem;
+        font-weight: 800;
+        text-transform: uppercase;
+    }
+
+    .event-metric strong {
+        color: var(--event-navy);
+        font-size: 1.05rem;
+        font-weight: 900;
+    }
+
+    .event-progress {
+        display: grid;
+        gap: 8px;
+    }
+
+    .event-progress-track {
+        height: 9px;
+        overflow: hidden;
+        border-radius: 999px;
+        background: #e5ebf1;
+    }
+
+    .event-progress-fill {
+        height: 100%;
+        border-radius: inherit;
+        background: var(--event-green);
+    }
+
+    .event-progress-fill.warning { background: var(--event-orange); }
+    .event-progress-fill.danger { background: var(--event-red); }
+
+    .event-ai-note {
+        color: var(--event-muted);
+        font-size: 0.86rem;
+        line-height: 1.45;
+    }
+
+    .event-empty {
+        padding: 44px;
+        border: 1px dashed #cbd5df;
+        border-radius: 8px;
+        background: #fff;
+        color: var(--event-muted);
+        text-align: center;
+        font-weight: 800;
+    }
+
+    @media (max-width: 1100px) {
+        .event-kpis,
+        .reservation-kpis {
+            grid-template-columns: repeat(2, minmax(180px, 1fr));
+        }
+
+        .event-prediction-row {
+            grid-template-columns: 1fr 1fr;
+        }
+    }
+
+    @media (max-width: 700px) {
+        .event-dashboard {
+            padding: 24px 14px 48px;
+        }
+
+        .event-dashboard-top,
+        .event-section-title {
+            flex-direction: column;
+            align-items: flex-start;
+        }
+
+        .event-kpis,
+        .reservation-kpis,
+        .event-prediction-row {
+            grid-template-columns: 1fr;
+        }
+
+        .event-back-btn {
+            width: 100%;
+            justify-content: center;
+        }
+    }
+</style>
+
+<main class="event-dashboard">
+    <header class="event-dashboard-top">
+        <div>
+            <span class="event-eyebrow"><i class="fas fa-chart-line" aria-hidden="true"></i> Dashboard IA</span>
+            <h1 class="event-dashboard-title">Pilotage des evenements</h1>
+            <p class="event-dashboard-subtitle">
+                Suivez les reservations, les revenus estimes et les signaux de remplissage pour prioriser vos actions.
+            </p>
+        </div>
+        <a href="{{ path('app_dashboard', {'section': 'events'}) }}" class="event-back-btn">
+            <i class="fas fa-arrow-left" aria-hidden="true"></i>
+            Retour a la liste
+        </a>
+    </header>
+
+    <section class="event-kpis" aria-label="Indicateurs evenements">
+        <article class="event-kpi">
+            <span class="event-kpi-label">Evenements</span>
+            <strong class="event-kpi-value">{{ total_evenements }}</strong>
+            <span class="event-kpi-note">Programmes suivis</span>
+        </article>
+        <article class="event-kpi">
+            <span class="event-kpi-label">Tickets reserves</span>
+            <strong class="event-kpi-value">{{ totalReservationsEvents }}</strong>
+            <span class="event-kpi-note">Sur les statuts actifs</span>
+        </article>
+        <article class="event-kpi">
+            <span class="event-kpi-label">Revenus estimes</span>
+            <strong class="event-kpi-value">{{ totalRevenue|number_format(0, '.', ' ') }}</strong>
+            <span class="event-kpi-note">TND attendus</span>
+        </article>
+        <article class="event-kpi">
+            <span class="event-kpi-label">Alertes</span>
+            <strong class="event-kpi-value">{{ soldOutRisk }}</strong>
+            <span class="event-kpi-note">Sold out imminent</span>
+        </article>
+    </section>
+
+    <div class="event-section-title">
+        <h2>Statistiques des reservations</h2>
+        <span>{{ reservationStats.total }} reservation(s) au total</span>
+    </div>
+
+    <section class="reservation-kpis" aria-label="Statistiques reservations">
+        <article class="reservation-kpi">
+            <span class="reservation-kpi-label">Total</span>
+            <strong class="reservation-kpi-value">{{ reservationStats.total }}</strong>
+        </article>
+        <article class="reservation-kpi pending">
+            <span class="reservation-kpi-label">En attente</span>
+            <strong class="reservation-kpi-value">{{ reservationStats.pending }}</strong>
+        </article>
+        <article class="reservation-kpi accepted">
+            <span class="reservation-kpi-label">Acceptees</span>
+            <strong class="reservation-kpi-value">{{ reservationStats.accepted }}</strong>
+        </article>
+        <article class="reservation-kpi rejected">
+            <span class="reservation-kpi-label">Rejetees</span>
+            <strong class="reservation-kpi-value">{{ reservationStats.rejected }}</strong>
+        </article>
+    </section>
+
+    <div class="event-section-title">
+        <h2>Predictions par evenement</h2>
+        <span>{{ stats|length }} ligne(s)</span>
+    </div>
+
+    <section class="event-predictions" aria-label="Predictions IA par evenement">
+        {% for stat in stats %}
+            {% set capacity = stat.evenement.nbPlaces ?: 0 %}
+            {% set fillRate = capacity > 0 ? ((stat.reservations / capacity) * 100)|round : 0 %}
+            {% set fillClass = fillRate >= 90 ? 'danger' : (fillRate >= 50 ? 'warning' : '') %}
+
+            <article class="event-prediction-row">
+                <div class="event-name">
+                    <strong title="{{ stat.evenement.titre }}">{{ stat.evenement.titre }}</strong>
+                    <span class="event-badge {{ stat.ai_class }}">{{ stat.prediction }}</span>
+                </div>
+
+                <div class="event-metric">
+                    <span>Reservations</span>
+                    <strong>{{ stat.reservations }}</strong>
+                </div>
+
+                <div class="event-metric">
+                    <span>Places libres</span>
+                    <strong>{{ stat.places_restantes }}</strong>
+                </div>
+
+                <div class="event-metric">
+                    <span>Revenus</span>
+                    <strong>{{ stat.revenue|number_format(0, '.', ' ') }} TND</strong>
+                </div>
+
+                <div class="event-progress">
+                    <div class="event-metric">
+                        <span>Taux de remplissage</span>
+                        <strong>{{ fillRate }}%</strong>
+                    </div>
+                    <div class="event-progress-track" aria-hidden="true">
+                        <div class="event-progress-fill {{ fillClass }}" style="width: {{ fillRate > 100 ? 100 : fillRate }}%;"></div>
+                    </div>
+                    <div class="event-ai-note">{{ stat.recommandation }}</div>
+                </div>
+            </article>
+        {% else %}
+            <div class="event-empty">Aucun evenement trouve.</div>
+        {% endfor %}
+    </section>
+</main>
+{% endblock %}

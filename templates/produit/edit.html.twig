@@ -1,0 +1,14 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Modifier Produit{% endblock %}
+
+{% block nav %}{% endblock %}
+
+{% block body %}
+{% include 'produit/_admin_form_shell.html.twig' with {
+    page_title: 'Modifier le produit',
+    page_icon: 'fas fa-pen',
+    form_template: 'produit/_form.html.twig',
+    form_context: {'produit': produit, 'form': form, 'button_label': button_label|default('Mettre à jour')}
+} %}
+{% endblock %}

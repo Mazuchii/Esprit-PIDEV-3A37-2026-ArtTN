@@ -1,0 +1,4 @@
+<form method="post" action="{{ path('app_offer_job_delete', {'id': offer_job.id}) }}" onsubmit="return confirm('Supprimer cette offre ? Cette action est irreversible.');" style="display: inline;">
+    <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ offer_job.id) }}">
+    <button class="action-btn action-btn-delete" type="submit">Supprimer l'offre</button>
+</form>

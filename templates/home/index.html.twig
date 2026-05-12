@@ -1,0 +1,85 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Home{% endblock %}
+
+{% block nav %}
+{% include 'shared/_front_nav.html.twig' %}
+<nav class="main-navbar">
+    <a href="/" class="nav-logo">Art<span>.tn</span></a>
+    <ul class="nav-links">
+        <li class="user-dropdown">
+            <i class="fas fa-user user-icon"></i>
+            <ul class="dropdown-menu">
+                <li><a href="{{ path('app_login') }}">Connexion</a></li>
+                <li><a href="{{ path('app_register') }}">Inscription</a></li>
+            </ul>
+        </li>
+    </ul>
+</nav>
+{% endblock %}
+
+{% block body %}
+<style>
+    body {
+        background-image: url('/images/image1.jpg');
+        background-size: cover;
+        background-position: center;
+        background-repeat: no-repeat;
+        min-height: 100vh;
+        margin: 0;
+        padding: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    .welcome-text {
+        color: white;
+        font-family: 'Playfair Display', serif;
+        font-style: italic;
+        font-size: 2.5rem;
+        text-align: center;
+        text-shadow: 3px 3px 12px rgba(0,0,0,0.7);
+        max-width: 800px;
+        padding: 20px;
+        margin-top: 200px;
+    }
+    .welcome-message {
+        font-size: 3rem;
+        margin-bottom: 20px;
+    }
+    .login-button {
+        display: inline-block;
+        background: rgba(255, 255, 255, 0.9);
+        color: #4F2E14;
+        padding: 15px 30px;
+        border-radius: 10px;
+        text-decoration: none;
+        font-size: 1.2rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+        transition: all 0.3s ease;
+    }
+    .login-button:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 12px 30px rgba(0, 0, 0, 0.3);
+    }
+    @media (max-width: 768px) {
+        .welcome-text {
+            font-size: 2rem;
+            padding: 10px;
+        }
+        .login-button {
+            padding: 12px 24px;
+            font-size: 1rem;
+        }
+    }
+</style>
+<div class="welcome-text">
+    <div class="welcome-message">Bienvenue sur Art.tn</div>
+    Débloquez l'art : Connectez-vous pour une immersion culturelle exclusive
+    <br><br>
+    <a href="{{ path('app_login') }}" class="login-button">Se connecter</a>
+</div>
+{% endblock %}

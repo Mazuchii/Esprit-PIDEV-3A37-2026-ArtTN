@@ -1,0 +1,454 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Nouvelle Offre{% endblock %}
+
+{% block nav %}{% endblock %}
+
+{% block body %}
+<link rel="stylesheet" href="{{ asset('css/java-user.css') }}">
+<script>document.body.classList.add('java-dashboard-page', 'offers-dashboard-page');</script>
+{% include 'dashboard/_sidebar.html.twig' with {'active_section': 'offers'} %}
+
+<style>
+    html,
+    body {
+        min-height: 100%;
+    }
+
+    body.offers-dashboard-page {
+        padding-top: 0 !important;
+        background: #dfe9f0 !important;
+        background-image: none !important;
+        color: #10233b;
+        font-family: 'Poppins', sans-serif;
+    }
+
+    body.offers-dashboard-page::before,
+    body.offers-dashboard-page .main-navbar,
+    body.offers-dashboard-page .front-main-nav,
+    body.offers-dashboard-page [data-cart-modal-trigger] {
+        display: none !important;
+    }
+
+    body.offers-dashboard-page > .page-container {
+        max-width: none !important;
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+
+    .offer-new-shell {
+        min-height: 100vh;
+        margin-left: 323px;
+        padding: 34px 38px 46px 30px;
+        background: #dfe9f0;
+    }
+
+    .offer-new-topbar {
+        min-height: 56px;
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        margin-bottom: 18px;
+    }
+
+    .offer-new-admin {
+        display: grid;
+        grid-template-columns: auto 48px;
+        align-items: center;
+        gap: 14px;
+        text-align: right;
+    }
+
+    .offer-new-admin strong {
+        display: block;
+        color: #10233b;
+        font-size: 1.06rem;
+        font-weight: 900;
+    }
+
+    .offer-new-admin span {
+        color: #77869a;
+        font-size: 0.82rem;
+    }
+
+    .offer-new-avatar {
+        width: 48px;
+        height: 48px;
+        border-radius: 50%;
+        background: #e1b727;
+    }
+
+    .offer-new-backdrop {
+        min-height: calc(100vh - 120px);
+        display: flex;
+        align-items: flex-start;
+        justify-content: center;
+        padding-top: 8px;
+    }
+
+    .offer-window {
+        width: 534px;
+        max-width: calc(100vw - 28px);
+        overflow: hidden;
+        border: 2px solid #d8ae2a;
+        border-radius: 8px;
+        background: #ffffff;
+        box-shadow: 0 28px 60px rgba(15, 23, 42, 0.28);
+    }
+
+    .offer-window-titlebar {
+        height: 30px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 12px 0 8px;
+        border-bottom: 1px solid #e5e7eb;
+        background: #f3f4f6;
+        color: #262626;
+        font-family: Arial, sans-serif;
+        font-size: 12px;
+        line-height: 1;
+    }
+
+    .offer-window-titlebar span:first-child {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .offer-window-controls {
+        display: flex;
+        align-items: center;
+        gap: 28px;
+        font-size: 16px;
+    }
+
+    .offer-window-close {
+        border: 0;
+        background: transparent;
+        color: #2c3137;
+        font: inherit;
+        text-decoration: none;
+        cursor: pointer;
+    }
+
+    .offer-art-form {
+        padding: 28px 25px 27px;
+    }
+
+    .offer-art-heading {
+        margin: 0 0 18px;
+        padding-bottom: 17px;
+        border-bottom: 1px solid #d5d5d5;
+        color: #d19000;
+        font-size: 1rem;
+        font-weight: 900;
+    }
+
+    .offer-art-field {
+        margin-bottom: 16px;
+    }
+
+    .offer-art-field label {
+        display: block;
+        margin-bottom: 7px;
+        color: #172234;
+        font-size: 0.78rem;
+        font-weight: 900;
+    }
+
+    .offer-art-input,
+    .offer-art-textarea {
+        width: 100%;
+        border: 1px solid #d8dfe8;
+        border-radius: 8px;
+        background: #ffffff;
+        color: #172234;
+        font-size: 0.78rem;
+        font-family: Arial, sans-serif;
+        box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.04);
+    }
+
+    .offer-art-input {
+        height: 18px;
+        padding: 0 10px;
+    }
+
+    .offer-art-input:focus,
+    .offer-art-textarea:focus {
+        border-color: #d8ae2a;
+        outline: none;
+        box-shadow: 0 0 0 1px rgba(216, 174, 42, 0.28);
+    }
+
+    .offer-art-textarea {
+        min-height: 118px;
+        resize: vertical;
+        padding: 8px;
+        line-height: 1.3;
+    }
+
+    .offer-art-description {
+        min-height: 178px;
+    }
+
+    .offer-art-ai {
+        min-height: 33px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0 16px;
+        border: 0;
+        border-radius: 7px;
+        background: #d8ae2a;
+        color: #071323;
+        font-size: 0.78rem;
+        font-weight: 900;
+        cursor: pointer;
+    }
+
+    .offer-art-ai:disabled {
+        opacity: 0.72;
+        cursor: wait;
+    }
+
+    .offer-art-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 15px;
+        margin-top: 26px;
+    }
+
+    .offer-art-cancel,
+    .offer-art-save {
+        min-width: 80px;
+        min-height: 35px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 8px;
+        font-size: 0.78rem;
+        font-weight: 900;
+        text-decoration: none;
+        cursor: pointer;
+    }
+
+    .offer-art-cancel {
+        border: 1px solid #d8dfe8;
+        background: #ffffff;
+        color: #243653;
+    }
+
+    .offer-art-save {
+        border: 0;
+        background: #d8ae2a;
+        color: #071323;
+    }
+
+    .offer-art-errors {
+        margin-top: 5px;
+        color: #b42318;
+        font-size: 0.78rem;
+        font-weight: 700;
+    }
+
+    @media (max-width: 1100px) {
+        body.offers-dashboard-page .sidebar {
+            display: none !important;
+        }
+
+        .offer-new-shell {
+            margin-left: 0;
+            padding: 20px 14px 36px;
+        }
+    }
+</style>
+
+<main class="offer-new-shell">
+    <header class="offer-new-topbar">
+        <div class="offer-new-admin">
+            <div>
+                <strong>{{ app.user ? app.user.prenom|default(app.user.email) : 'Administrator' }}</strong>
+                <span>Administrator</span>
+            </div>
+            <span class="offer-new-avatar" aria-hidden="true"></span>
+        </div>
+    </header>
+
+    <div class="offer-new-backdrop">
+        <section class="offer-window" aria-labelledby="offer-new-title">
+            <div class="offer-window-titlebar">
+                <span><span aria-hidden="true">▣</span> Nouvelle Offre</span>
+                <span class="offer-window-controls" aria-hidden="true">
+                    <span>-</span>
+                    <span>□</span>
+                    <a class="offer-window-close" href="{{ path('app_offer_job_index') }}" aria-label="Fermer">&times;</a>
+                </span>
+            </div>
+
+            {{ form_start(form, {'attr': {'novalidate': 'novalidate', 'class': 'offer-art-form', 'id': 'offer-new-form'}}) }}
+                <h1 class="offer-art-heading" id="offer-new-title">Gestion de l'Offre Artistique</h1>
+
+                <div class="offer-art-field">
+                    {{ form_label(form.titre, 'Titre de la mission') }}
+                    {{ form_widget(form.titre, {'attr': {'class': 'offer-art-input', 'id': 'offer-new-titre', 'autofocus': 'autofocus'}}) }}
+                    <div class="offer-art-errors">{{ form_errors(form.titre) }}</div>
+                </div>
+
+                <div class="offer-art-field">
+                    <label for="offer-new-prompt">Prompt IA</label>
+                    <textarea class="offer-art-textarea" id="offer-new-prompt" placeholder="Ex: Genere une offre claire pour un developpeur Java backend senior avec Spring Boot, SQL, microservices, API REST, Git, tests unitaires, travail en equipe, autonomie et communication."></textarea>
+                </div>
+
+                <div class="offer-art-field">
+                    <button class="offer-art-ai" type="button" id="offer-new-ai-button" data-generate-url="{{ path('app_offer_job_generate_description') }}" data-generate-token="{{ csrf_token('offer_ai_generate') }}">Generer l'offre avec IA</button>
+                </div>
+
+                <div class="offer-art-field">
+                    {{ form_label(form.description, 'Description generee') }}
+                    {{ form_widget(form.description, {'attr': {'class': 'offer-art-textarea offer-art-description', 'id': 'offer-new-description', 'placeholder': 'Le contenu genere apparaitra ici...'}}) }}
+                    <div class="offer-art-errors">{{ form_errors(form.description) }}</div>
+                </div>
+
+                <div class="offer-art-field">
+                    {{ form_label(form.salaire, 'Salaire (DT)') }}
+                    {{ form_widget(form.salaire, {'attr': {'class': 'offer-art-input', 'id': 'offer-new-salaire', 'placeholder': 'Ex: 1500', 'min': '0', 'step': '0.01'}}) }}
+                    <div class="offer-art-errors">{{ form_errors(form.salaire) }}</div>
+                </div>
+
+                <div class="offer-art-actions">
+                    <a href="{{ path('app_offer_job_index') }}" class="offer-art-cancel">Annuler</a>
+                    <button class="offer-art-save" type="submit">Enregistrer</button>
+                </div>
+
+                {{ form_rest(form) }}
+            {{ form_end(form) }}
+        </section>
+    </div>
+</main>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const titleInput = document.getElementById('offer-new-titre');
+        const promptInput = document.getElementById('offer-new-prompt');
+        const descriptionInput = document.getElementById('offer-new-description');
+        const generateButton = document.getElementById('offer-new-ai-button');
+
+        if (!titleInput || !promptInput || !descriptionInput || !generateButton) {
+            return;
+        }
+
+        function cleanWords(value) {
+            return value
+                .split(/[,;\n]+/)
+                .map((word) => word.trim())
+                .filter((word) => word.length > 1);
+        }
+
+        function uniqueWords(words) {
+            const seen = new Set();
+            return words.filter((word) => {
+                const key = word.toLowerCase();
+                if (seen.has(key)) {
+                    return false;
+                }
+                seen.add(key);
+                return true;
+            });
+        }
+
+        function sentenceList(items, fallback) {
+            const values = uniqueWords(items).slice(0, 8);
+            if (values.length === 0) {
+                return fallback;
+            }
+            if (values.length === 1) {
+                return values[0];
+            }
+            return values.slice(0, -1).join(', ') + ' et ' + values[values.length - 1];
+        }
+
+        function detectSeniority(text) {
+            const source = text.toLowerCase();
+            if (source.includes('senior') || source.includes('experimente') || source.includes('expert')) {
+                return 'experimente';
+            }
+            if (source.includes('junior') || source.includes('debutant')) {
+                return 'junior';
+            }
+            return 'confirme';
+        }
+
+        function buildRichDescription(title, prompt) {
+            const source = (title + ' ' + prompt).trim();
+            const words = cleanWords(prompt);
+            const seniority = detectSeniority(source);
+            const technicalHints = words.filter((word) => /php|symfony|java|spring|sql|api|rest|git|figma|ux|ui|design|photoshop|illustrator|react|angular|vue|node|python|laravel|seo|marketing|vente|museographie|curation|communication|microservice|test/i.test(word));
+            const softHints = words.filter((word) => /equipe|autonomie|communication|rigueur|creativite|organisation|leadership|analyse|adaptation|initiative/i.test(word));
+            const technicalSkills = sentenceList(technicalHints, 'les outils et methodes lies au poste');
+            const softSkills = sentenceList(softHints, 'la rigueur, l autonomie, la communication et l esprit d equipe');
+            const context = prompt || 'participer au developpement et au rayonnement des projets culturels du musee';
+
+            return [
+                'Nous recherchons un profil ' + seniority + ' pour le poste de ' + title + '. Vous rejoindrez une equipe dynamique au sein de Museum Digital afin de contribuer a des projets culturels ambitieux, visibles et utiles aux visiteurs comme aux equipes internes.',
+                '',
+                'Votre mission consistera a transformer les besoins exprimes en solutions concretes, fiables et bien structurees. Vous interviendrez sur la conception, la realisation, l amelioration continue et le suivi des livrables, avec une attention particuliere portee a la qualite, aux delais et a l experience utilisateur.',
+                '',
+                'Missions principales :',
+                '- Analyser le besoin et proposer des solutions adaptees au contexte du musee.',
+                '- Produire un travail clair, maintenable et coherent avec les objectifs du projet.',
+                '- Collaborer avec les equipes metier, techniques et creatives.',
+                '- Participer aux tests, aux corrections et a l optimisation des resultats.',
+                '- Documenter les choix importants et assurer un suivi regulier de l avancement.',
+                '',
+                'Profil recherche :',
+                '- Bonne maitrise de ' + technicalSkills + '.',
+                '- Capacite a comprendre rapidement un besoin et a le traduire en actions concretes.',
+                '- Sens du detail, methode et envie de produire un travail de qualite.',
+                '- Qualites humaines attendues : ' + softSkills + '.',
+                '',
+                'Contexte du besoin : ' + context,
+                '',
+                'Nous offrons un environnement professionnel stimulant, une mission valorisante dans le domaine culturel, et la possibilite de contribuer directement a des experiences numeriques et artistiques de qualite.'
+            ].join('\n');
+        }
+
+        generateButton.addEventListener('click', async function () {
+            const title = titleInput.value.trim() || 'ce poste';
+            const prompt = promptInput.value.trim();
+            const originalText = generateButton.textContent;
+
+            generateButton.disabled = true;
+            generateButton.textContent = 'Generation en cours...';
+
+            try {
+                const response = await fetch(generateButton.dataset.generateUrl, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        title,
+                        prompt,
+                        _token: generateButton.dataset.generateToken,
+                    }),
+                });
+                const data = await response.json();
+
+                if (response.ok && data.success && data.description) {
+                    descriptionInput.value = data.description;
+                } else {
+                    descriptionInput.value = buildRichDescription(title, prompt);
+                }
+            } catch (error) {
+                descriptionInput.value = buildRichDescription(title, prompt);
+            } finally {
+                generateButton.disabled = false;
+                generateButton.textContent = originalText;
+                descriptionInput.focus();
+            }
+        });
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,25 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Modifier la candidature{% endblock %}
+
+{% block body %}
+    {% include 'demande_job/_modal_shell_style.html.twig' %}
+
+    <main class="candidate-modal-backdrop">
+        <section class="candidate-modal-window">
+            <div class="candidate-modal-titlebar">
+                <span>Modifier Candidature</span>
+                <span class="candidate-window-controls"><span>-</span><span>□</span><span>×</span></span>
+            </div>
+            <div class="candidate-modal-content">
+                <h1 class="candidate-modal-heading">Modifier Candidature</h1>
+
+                {% for message in app.flashes('error') %}
+                    <div class="candidate-modal-flash">{{ message }}</div>
+                {% endfor %}
+
+                {{ include('demande_job/_modal_form.html.twig', {'button_label': 'Enregistrer'}) }}
+            </div>
+        </section>
+    </main>
+{% endblock %}

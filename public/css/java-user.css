@@ -1,0 +1,2141 @@
+/* Museum Digital web skin adapted from the JavaFX theme */
+:root {
+    --java-navy: #1a1a2e;
+    --java-navy-2: #23243a;
+    --java-navy-3: #25314d;
+    --java-gold: #d4af37;
+    --java-gold-dark: #b8860b;
+    --java-bg: #f8f5f0;
+    --java-text: #2c3e50;
+    --java-muted: #6b7280;
+    --java-line: #d8dde8;
+    --java-danger: #e74c3c;
+    --java-green: #27ae60;
+    --java-shadow: 0 14px 34px rgba(15, 23, 42, 0.12);
+}
+
+body.java-auth-page,
+body.java-dashboard-page {
+    padding-top: 0;
+    background: var(--java-bg);
+    font-family: "Segoe UI", Poppins, Arial, sans-serif;
+}
+
+body.java-auth-page::before,
+body.java-dashboard-page::before {
+    display: none;
+}
+
+body.java-auth-page .page-container,
+body.java-dashboard-page > .page-container {
+    max-width: none;
+    padding: 0;
+}
+
+.java-auth-shell {
+    min-height: 100vh;
+    display: grid;
+    grid-template-columns: minmax(420px, 45vw) 1fr;
+    background: #fff;
+}
+
+.java-auth-visual {
+    background: var(--java-navy);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: clamp(28px, 5vw, 72px);
+}
+
+.java-auth-visual.is-cover {
+    padding: 0;
+}
+
+.java-auth-poster {
+    width: min(720px, 92%);
+    aspect-ratio: 1.35;
+    position: relative;
+    overflow: hidden;
+    border: 1px solid rgba(212, 175, 55, 0.22);
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.32);
+}
+
+.java-auth-visual.is-cover .java-auth-poster {
+    width: 100%;
+    height: 100%;
+    aspect-ratio: auto;
+    border: 0;
+    box-shadow: none;
+}
+
+.java-auth-poster img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    filter: blur(3px);
+    transform: scale(1.06);
+}
+
+.java-auth-poster::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, rgba(0, 0, 0, 0.78), transparent 52%);
+}
+
+.java-auth-caption {
+    position: absolute;
+    left: clamp(22px, 6vw, 54px);
+    right: 22px;
+    bottom: clamp(20px, 5vw, 52px);
+    z-index: 1;
+    color: #fff;
+}
+
+.java-auth-caption strong {
+    display: block;
+    color: var(--java-gold);
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: clamp(1.25rem, 2vw, 2rem);
+    font-weight: 500;
+}
+
+.java-auth-caption span {
+    font-size: clamp(0.9rem, 1.2vw, 1.15rem);
+}
+
+.java-auth-panel {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: clamp(32px, 5vw, 78px);
+    background: #fff;
+}
+
+.java-auth-panel.is-warm {
+    background: var(--java-bg);
+}
+
+.java-auth-card {
+    width: min(475px, 100%);
+}
+
+.java-auth-brand {
+    text-align: center;
+    margin-bottom: 20px;
+    color: var(--java-navy);
+    font-weight: 800;
+}
+
+.java-auth-brand i {
+    display: block;
+    color: var(--java-gold);
+    font-size: 2.3rem;
+    margin-bottom: 6px;
+}
+
+.java-lang-select {
+    width: 182px;
+    margin: 0 auto 34px;
+    border: 2px solid var(--java-gold);
+    border-radius: 9px;
+    padding: 7px 14px;
+    color: var(--java-navy);
+    font-size: 0.84rem;
+}
+
+.java-auth-title {
+    color: var(--java-text);
+    text-align: center;
+    font-size: clamp(2rem, 3vw, 2.55rem);
+    font-weight: 800;
+    margin: 0 0 32px;
+    letter-spacing: 0;
+}
+
+.java-auth-card .form-group,
+.java-profile-card .form-group,
+.java-auth-card form > div,
+.java-profile-card form > div {
+    margin-bottom: 20px;
+}
+
+.java-auth-card label,
+.java-profile-card label {
+    color: var(--java-text);
+    font-weight: 700;
+    margin-bottom: 9px;
+}
+
+.java-auth-card .form-control,
+.java-profile-card .form-control,
+.java-auth-card input[type="email"],
+.java-auth-card input[type="password"],
+.java-auth-card input[type="text"],
+.java-profile-card input[type="email"],
+.java-profile-card input[type="password"],
+.java-profile-card input[type="text"] {
+    min-height: 62px;
+    border: 1px solid #dcdde1;
+    border-radius: 13px;
+    background: #fff;
+    padding: 14px 20px;
+    color: var(--java-navy);
+    box-shadow: none;
+}
+
+.java-auth-card .form-control:focus,
+.java-profile-card .form-control:focus,
+.java-auth-card input:focus,
+.java-profile-card input:focus {
+    border-color: var(--java-gold);
+    box-shadow: 0 0 0 4px rgba(212, 175, 55, 0.16);
+    outline: none;
+}
+
+.java-auth-options {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    margin: 4px 0 58px;
+    color: var(--java-text);
+    font-size: 0.95rem;
+}
+
+.java-auth-options a,
+.java-auth-link {
+    color: var(--java-gold-dark);
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.java-check {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.java-check input {
+    width: 22px;
+    height: 22px;
+    accent-color: var(--java-gold);
+}
+
+.java-gold-button,
+.java-auth-card .btn-primary,
+.java-profile-card .btn-primary {
+    width: 100%;
+    min-height: 63px;
+    border: 0;
+    border-radius: 11px;
+    background: var(--java-gold);
+    color: var(--java-navy);
+    font-weight: 800;
+    box-shadow: none;
+    transition: background 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.java-gold-button:hover,
+.java-auth-card .btn-primary:hover,
+.java-profile-card .btn-primary:hover {
+    background: var(--java-gold-dark);
+    color: #fff;
+    transform: translateY(-1px);
+    box-shadow: 0 10px 22px rgba(184, 134, 11, 0.28);
+}
+
+.java-google-button {
+    min-height: 62px;
+    border: 1px solid #ddd;
+    border-radius: 11px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    color: var(--java-text);
+    text-decoration: none;
+    font-weight: 700;
+    margin-top: 44px;
+}
+
+.java-auth-footer {
+    text-align: center;
+    margin-top: 32px;
+    color: var(--java-muted);
+}
+
+.java-photo-zone {
+    text-align: center;
+    margin: 16px 0 24px;
+}
+
+.java-avatar-preview {
+    width: 138px;
+    height: 138px;
+    border-radius: 50%;
+    border: 4px solid var(--java-gold);
+    object-fit: cover;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--java-gold);
+    background: #fff;
+    font-size: 3rem;
+}
+
+.java-file-row input[type="file"] {
+    min-height: auto;
+    padding: 12px;
+}
+
+.java-profile-shell {
+    min-height: 100vh;
+    display: grid;
+    grid-template-columns: minmax(330px, 34vw) 1fr;
+    background: var(--java-bg);
+}
+
+.java-profile-panel {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: clamp(28px, 5vw, 68px);
+}
+
+.java-profile-card {
+    width: min(560px, 100%);
+    background: white;
+    border: 1px solid rgba(212, 175, 55, 0.18);
+    border-radius: 8px;
+    padding: clamp(26px, 4vw, 44px);
+    box-shadow: var(--java-shadow);
+}
+
+.java-back-link {
+    position: fixed;
+    top: 22px;
+    left: 22px;
+    z-index: 20;
+    color: var(--java-gold);
+    background: var(--java-navy);
+    border: 1px solid rgba(212, 175, 55, 0.5);
+    border-radius: 8px;
+    padding: 10px 13px;
+    text-decoration: none;
+}
+
+body.java-dashboard-page {
+    background: #eaf1f5;
+    color: #0f2440;
+    overflow-x: hidden;
+    overflow-y: auto;
+    min-height: 100vh;
+}
+
+body.java-dashboard-page .main-navbar {
+    display: none;
+}
+
+.java-dashboard-page .dashboard-navbar {
+    position: fixed;
+    top: 0;
+    left: 323px;
+    right: 0;
+    height: 86px;
+    background: transparent;
+    box-shadow: none;
+    padding: 18px 28px;
+    justify-content: flex-end;
+    z-index: 900;
+}
+
+.java-dashboard-page .dashboard-navbar::after {
+    content: "";
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: var(--java-gold);
+    border: 1px solid #fff;
+    box-shadow: 0 0 0 1px rgba(212, 175, 55, 0.35);
+    margin-left: 8px;
+}
+
+.java-dashboard-page .dashboard-navbar .nav-logo {
+    display: none;
+}
+
+.java-dashboard-page .dashboard-nav-links {
+    gap: 12px;
+    color: var(--java-navy);
+}
+
+.java-dashboard-page .dashboard-nav-links .nav-link {
+    color: var(--java-navy);
+    font-weight: 800;
+}
+
+.java-dashboard-page .dashboard-nav-links a {
+    color: var(--java-navy);
+    background: var(--java-gold);
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.java-dashboard-page .sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 323px;
+    height: 100vh;
+    background: linear-gradient(to bottom, #171827, #23243a);
+    padding: 42px 14px 24px;
+    box-shadow: 8px 0 22px rgba(15, 23, 42, 0.16);
+}
+
+.java-dashboard-page .sidebar-menu {
+    display: flex;
+    flex-direction: column;
+    min-height: calc(100vh - 170px);
+}
+
+.java-dashboard-page .sidebar-menu li:nth-last-child(2) {
+    margin-top: auto;
+}
+
+.java-dashboard-page .sidebar::before {
+    content: "\f19c\A MUSEUM DIGITAL";
+    white-space: pre;
+    display: block;
+    text-align: center;
+    color: white;
+    font-family: "Font Awesome 6 Free", "Segoe UI", sans-serif;
+    font-weight: 900;
+    font-size: 1.05rem;
+    line-height: 2.1;
+    margin-bottom: 44px;
+}
+
+.java-dashboard-page .sidebar::first-line {
+    color: var(--java-gold);
+    font-size: 2.15rem;
+}
+
+.java-dashboard-page .sidebar-menu a {
+    min-height: 54px;
+    border-radius: 8px;
+    border-left: 0;
+    color: #d8deec;
+    display: flex;
+    align-items: center;
+    padding: 0 18px;
+    margin: 8px 0;
+    font-weight: 800;
+}
+
+.java-dashboard-page .sidebar-menu a:hover,
+.java-dashboard-page .sidebar-menu a.active {
+    background: var(--java-gold);
+    color: #111827;
+    box-shadow: 0 10px 24px rgba(212, 175, 55, 0.28);
+}
+
+body.java-dashboard-page .sidebar,
+body:has(.java-product-dashboard) .sidebar,
+body:has(.events-dashboard-skin) .sidebar,
+body:has(.java-forum-dashboard) .sidebar {
+    position: fixed !important;
+    top: 0 !important;
+    left: 0 !important;
+    width: 323px !important;
+    height: 100vh !important;
+    padding: 48px 18px 24px !important;
+    background: #171827 !important;
+    box-shadow: none !important;
+    overflow: hidden !important;
+}
+
+body.java-dashboard-page .sidebar::before,
+body:has(.java-product-dashboard) .sidebar::before,
+body:has(.events-dashboard-skin) .sidebar::before,
+body:has(.java-forum-dashboard) .sidebar::before {
+    content: "\f19c\A MUSEUM DIGITAL" !important;
+    display: block !important;
+    white-space: pre !important;
+    margin: 0 0 44px !important;
+    color: #fff !important;
+    font-family: "Font Awesome 6 Free", "Segoe UI", Poppins, Arial, sans-serif !important;
+    font-size: 1.05rem !important;
+    font-weight: 900 !important;
+    line-height: 2.05 !important;
+    text-align: center !important;
+}
+
+body.java-dashboard-page .sidebar::first-line,
+body:has(.java-product-dashboard) .sidebar::first-line,
+body:has(.events-dashboard-skin) .sidebar::first-line,
+body:has(.java-forum-dashboard) .sidebar::first-line {
+    color: var(--java-gold) !important;
+    font-size: 2.1rem !important;
+}
+
+body.java-dashboard-page .sidebar-menu,
+body:has(.java-product-dashboard) .sidebar-menu,
+body:has(.events-dashboard-skin) .sidebar-menu,
+body:has(.java-forum-dashboard) .sidebar-menu {
+    display: flex !important;
+    flex-direction: column !important;
+    min-height: calc(100vh - 170px) !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    list-style: none !important;
+}
+
+body.java-dashboard-page .sidebar-menu li,
+body:has(.java-product-dashboard) .sidebar-menu li,
+body:has(.events-dashboard-skin) .sidebar-menu li,
+body:has(.java-forum-dashboard) .sidebar-menu li {
+    margin: 0 !important;
+    list-style: none !important;
+}
+
+body.java-dashboard-page .sidebar-menu li:nth-last-child(2),
+body:has(.java-product-dashboard) .sidebar-menu li:nth-last-child(2),
+body:has(.events-dashboard-skin) .sidebar-menu li:nth-last-child(2),
+body:has(.java-forum-dashboard) .sidebar-menu li:nth-last-child(2) {
+    margin-top: auto !important;
+}
+
+body.java-dashboard-page .sidebar-menu a,
+body:has(.java-product-dashboard) .sidebar-menu a,
+body:has(.events-dashboard-skin) .sidebar-menu a,
+body:has(.java-forum-dashboard) .sidebar-menu a {
+    min-height: 54px !important;
+    margin: 3px 0 10px !important;
+    padding: 0 18px !important;
+    display: flex !important;
+    align-items: center !important;
+    gap: 7px !important;
+    border: 0 !important;
+    border-radius: 9px !important;
+    background: transparent !important;
+    color: #eef2ff !important;
+    font-size: 0.96rem !important;
+    font-weight: 900 !important;
+    text-decoration: none !important;
+    box-shadow: none !important;
+}
+
+body.java-dashboard-page .sidebar-menu a.active,
+body.java-dashboard-page .sidebar-menu a:hover,
+body:has(.java-product-dashboard) .sidebar-menu a.active,
+body:has(.java-product-dashboard) .sidebar-menu a:hover,
+body:has(.events-dashboard-skin) .sidebar-menu a.active,
+body:has(.events-dashboard-skin) .sidebar-menu a:hover,
+body:has(.java-forum-dashboard) .sidebar-menu a.active,
+body:has(.java-forum-dashboard) .sidebar-menu a:hover {
+    background: var(--java-gold) !important;
+    color: #111827 !important;
+    box-shadow: 0 10px 22px rgba(212, 175, 55, 0.25) !important;
+}
+
+body.java-dashboard-page .sidebar-menu a i,
+body:has(.java-product-dashboard) .sidebar-menu a i,
+body:has(.events-dashboard-skin) .sidebar-menu a i,
+body:has(.java-forum-dashboard) .sidebar-menu a i {
+    display: none !important;
+}
+
+body.java-dashboard-page .sidebar-menu .dashboard-sidebar-dashboard i,
+body.java-dashboard-page .sidebar-menu .dashboard-sidebar-reservation i,
+body.java-dashboard-page .sidebar-menu .dashboard-sidebar-refresh i,
+body.java-dashboard-page .sidebar-menu .dashboard-sidebar-logout i,
+body:has(.java-product-dashboard) .sidebar-menu .dashboard-sidebar-dashboard i,
+body:has(.java-product-dashboard) .sidebar-menu .dashboard-sidebar-reservation i,
+body:has(.java-product-dashboard) .sidebar-menu .dashboard-sidebar-refresh i,
+body:has(.java-product-dashboard) .sidebar-menu .dashboard-sidebar-logout i,
+body:has(.events-dashboard-skin) .sidebar-menu .dashboard-sidebar-dashboard i,
+body:has(.events-dashboard-skin) .sidebar-menu .dashboard-sidebar-reservation i,
+body:has(.events-dashboard-skin) .sidebar-menu .dashboard-sidebar-refresh i,
+body:has(.events-dashboard-skin) .sidebar-menu .dashboard-sidebar-logout i,
+body:has(.java-forum-dashboard) .sidebar-menu .dashboard-sidebar-dashboard i,
+body:has(.java-forum-dashboard) .sidebar-menu .dashboard-sidebar-reservation i,
+body:has(.java-forum-dashboard) .sidebar-menu .dashboard-sidebar-refresh i,
+body:has(.java-forum-dashboard) .sidebar-menu .dashboard-sidebar-logout i {
+    display: inline-block !important;
+}
+
+body.java-dashboard-page .sidebar-menu .dashboard-sidebar-refresh,
+body.java-dashboard-page .sidebar-menu .dashboard-sidebar-logout,
+body:has(.java-product-dashboard) .sidebar-menu .dashboard-sidebar-refresh,
+body:has(.java-product-dashboard) .sidebar-menu .dashboard-sidebar-logout,
+body:has(.events-dashboard-skin) .sidebar-menu .dashboard-sidebar-refresh,
+body:has(.events-dashboard-skin) .sidebar-menu .dashboard-sidebar-logout,
+body:has(.java-forum-dashboard) .sidebar-menu .dashboard-sidebar-refresh,
+body:has(.java-forum-dashboard) .sidebar-menu .dashboard-sidebar-logout {
+    width: calc(100% - 40px) !important;
+    min-height: 44px !important;
+    margin: 7px auto 6px !important;
+    justify-content: center !important;
+    background: var(--java-gold) !important;
+    color: #111827 !important;
+    border-radius: 8px !important;
+    box-shadow: 0 10px 20px rgba(212, 175, 55, 0.18) !important;
+}
+
+body.java-dashboard-page .stats-container {
+    margin-left: 343px !important;
+}
+
+body.java-dashboard-page .packs-wrapper,
+body.java-dashboard-page .pack-edit-page {
+    margin-left: 343px !important;
+    margin-right: 20px !important;
+}
+
+.java-dashboard-page .dashboard-container {
+    margin: 0 0 0 323px;
+    padding: 102px 28px 28px;
+    min-height: 100vh;
+    background: #eaf1f5;
+    overflow: visible;
+    box-sizing: border-box;
+}
+
+.java-dashboard-page .dashboard-header {
+    display: none;
+}
+
+.java-user-stats {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(180px, 1fr));
+    gap: 24px;
+    margin-bottom: 20px;
+}
+
+.java-stat-card {
+    background: white;
+    border: 1px solid rgba(212, 175, 55, 0.25);
+    border-radius: 16px;
+    padding: 24px 26px;
+    min-height: 124px;
+    box-shadow: var(--java-shadow);
+    text-align: left;
+}
+
+.java-stat-card.is-danger {
+    background: #ef483d;
+    border-color: #ef483d;
+    color: white;
+}
+
+.java-disabled-card {
+    cursor: pointer;
+    font-family: inherit;
+    transition: transform 0.18s ease, box-shadow 0.18s ease, filter 0.18s ease;
+}
+
+.java-disabled-card:hover {
+    transform: translateY(-2px);
+    filter: brightness(1.02);
+    box-shadow: 0 18px 38px rgba(231, 76, 60, 0.22);
+}
+
+.java-stat-label {
+    color: var(--java-gold-dark);
+    font-weight: 900;
+    font-size: 1rem;
+    display: block;
+    margin-bottom: 4px;
+}
+
+.java-stat-card.is-danger .java-stat-label {
+    color: white;
+}
+
+.java-stat-value {
+    color: var(--java-text);
+    font-size: 2.6rem;
+    font-weight: 900;
+    line-height: 1;
+}
+
+.java-stat-card.is-danger .java-stat-value {
+    color: white;
+}
+
+.java-dashboard-page .glass-section-card {
+    background: transparent;
+    border: 0;
+    border-radius: 0;
+    padding: 0;
+    margin: 0;
+    box-shadow: none;
+    backdrop-filter: none;
+}
+
+.java-dashboard-page .management-title {
+    color: white;
+    text-align: left;
+    font-family: "Segoe UI", Poppins, Arial, sans-serif;
+    font-style: normal;
+    font-weight: 900;
+    font-size: 1.85rem;
+    margin: 26px 0 18px;
+    text-shadow: none;
+}
+
+.java-dashboard-page .table-header-flex {
+    justify-content: flex-end;
+    gap: 14px;
+    margin: 0 0 14px;
+}
+
+.java-dashboard-page .table-header-flex small {
+    display: none;
+}
+
+.java-dashboard-page .btn-new,
+.java-dashboard-page .sort-button-left,
+.java-dashboard-page .search-button,
+.java-dashboard-page .btn-admin {
+    background: var(--java-gold) !important;
+    color: #111827 !important;
+    border: 0;
+    border-radius: 8px;
+    font-weight: 900;
+    text-decoration: none;
+    box-shadow: none;
+    min-height: 50px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 0 24px;
+}
+
+.java-dashboard-page .btn-new:hover,
+.java-dashboard-page .sort-button-left:hover,
+.java-dashboard-page .search-button:hover,
+.java-dashboard-page .btn-admin:hover {
+    background: var(--java-gold-dark) !important;
+    color: white !important;
+    transform: none;
+}
+
+.java-dashboard-page .search-sort-container {
+    display: grid;
+    grid-template-columns: 1fr 250px;
+    gap: 14px;
+    margin-bottom: 20px;
+}
+
+.java-dashboard-page .sort-button-left {
+    order: 2;
+}
+
+.java-dashboard-page .search-form {
+    order: 1;
+}
+
+.java-dashboard-page .search-form {
+    min-width: 0;
+}
+
+.java-dashboard-page .search-input {
+    height: 50px;
+    border: 1px solid var(--java-line);
+    border-right: 0;
+    border-radius: 8px 0 0 8px;
+    background: white;
+}
+
+.java-dashboard-page .search-input::placeholder {
+    color: #9aa3af;
+}
+
+.java-dashboard-page .search-input:focus {
+    border-color: var(--java-gold);
+    box-shadow: 0 0 0 4px rgba(212, 175, 55, 0.12);
+}
+
+.java-dashboard-page .users-table-container {
+    background: white;
+    border: 1px solid var(--java-gold);
+    border-radius: 8px;
+    padding: 0;
+    overflow: auto;
+    box-shadow: var(--java-shadow);
+    margin-bottom: 18px;
+    max-height: 500px;
+}
+
+.java-dashboard-page .users-table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 920px;
+}
+
+.java-dashboard-page .users-table th {
+    background: var(--java-navy-3);
+    color: white;
+    padding: 18px 14px;
+    font-weight: 900;
+    border: 0;
+    position: sticky;
+    top: 0;
+    z-index: 2;
+}
+
+.java-dashboard-page .users-table td {
+    color: #09264a;
+    padding: 16px 14px;
+    border-bottom: 1px solid #eef1f5;
+    height: 58px;
+}
+
+.java-dashboard-page .users-table tbody tr:nth-child(even) td {
+    background: #fbfcfe;
+}
+
+.java-dashboard-page .users-table tbody tr:hover td {
+    background: #fff8e6;
+}
+
+.java-dashboard-page .users-table-container + h3,
+.java-dashboard-page .glass-section-card h3 {
+    color: var(--java-navy) !important;
+    font-weight: 900;
+}
+
+.java-dashboard-page .no-users {
+    margin: 0;
+    padding: 24px;
+    color: var(--java-muted);
+}
+
+.java-dashboard-page .badge,
+.java-dashboard-page .status-badge {
+    border-radius: 20px;
+    padding: 6px 12px;
+    font-weight: 900;
+}
+
+.java-user-chart-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 28px;
+    margin: 0 0 22px;
+}
+
+.java-chart-card {
+    min-height: 438px;
+    background: white;
+    border-radius: 8px;
+    box-shadow: var(--java-shadow);
+    position: relative;
+    overflow: hidden;
+}
+
+.java-pie-chart {
+    --admin-percent: 25;
+    width: 235px;
+    height: 235px;
+    border-radius: 50%;
+    background: conic-gradient(#eb5d2e 0 calc(var(--admin-percent) * 1%), #f0a11b 0 100%);
+    border: 2px solid #fff;
+    position: absolute;
+    top: 96px;
+    left: 50%;
+    transform: translateX(-50%);
+}
+
+.java-chart-label {
+    position: absolute;
+    color: #1f334f;
+    font-weight: 800;
+    font-size: 0.94rem;
+}
+
+.java-chart-label-users {
+    top: 105px;
+    left: 22%;
+}
+
+.java-chart-label-admins {
+    top: 305px;
+    right: 17%;
+}
+
+.java-chart-legend {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 34px;
+    display: flex;
+    justify-content: center;
+    gap: 130px;
+}
+
+.dot {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    display: inline-block;
+}
+
+.dot.orange {
+    background: #f0a11b;
+}
+
+.dot.orange-dark {
+    background: #eb5d2e;
+}
+
+.dot.green {
+    background: #27ae60;
+}
+
+.java-bar-chart {
+    --active-ratio: 100%;
+    position: absolute;
+    left: 50%;
+    top: 72px;
+    width: 275px;
+    height: 235px;
+    transform: translateX(-50%);
+}
+
+.java-bar-chart::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: 100%;
+    height: var(--active-ratio);
+    background: #27ae60;
+}
+
+.java-bar-axis-y {
+    position: absolute;
+    left: 48px;
+    top: 190px;
+    transform: rotate(-90deg);
+    transform-origin: left top;
+    color: var(--java-navy);
+    font-weight: 900;
+}
+
+.java-bar-axis-x {
+    position: absolute;
+    left: 50%;
+    bottom: 72px;
+    transform: translateX(-50%);
+    color: var(--java-navy);
+    font-weight: 900;
+}
+
+.java-users-panel {
+    position: relative;
+    padding: 0;
+    overflow: visible;
+    background: transparent;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    margin-bottom: 0;
+}
+
+.java-users-panel .management-title {
+    margin: 0;
+    padding: 0 0 18px;
+    color: #fff;
+    font-size: 1.75rem;
+    line-height: 1.15;
+    text-shadow: none;
+}
+
+.java-users-toolbar {
+    display: grid;
+    grid-template-columns: minmax(420px, 1fr) 250px 164px 275px;
+    gap: 12px;
+    align-items: stretch;
+    background: transparent;
+    border: 1px solid var(--java-gold);
+    border-bottom: 0;
+    border-radius: 8px 8px 0 0;
+    padding: 0 0 18px;
+    margin: 0;
+}
+
+.java-users-toolbar .btn-new,
+.java-users-toolbar .search-button {
+    border-radius: 8px;
+    margin: 0;
+}
+
+.java-users-toolbar .java-search-form {
+    display: flex;
+    min-width: 0;
+    position: relative;
+    margin: 0;
+}
+
+.java-users-toolbar .search-input {
+    width: 100%;
+    height: 50px;
+    border: 1px solid var(--java-line);
+    border-radius: 8px;
+    border-right: 1px solid var(--java-line);
+    padding: 0 18px 0 46px;
+    background: #fff;
+    box-shadow: none;
+}
+
+.java-users-toolbar .search-button {
+    width: 46px;
+    height: 50px;
+    padding: 0;
+    background: transparent !important;
+    color: #9aa3af !important;
+    position: absolute;
+    left: 0;
+    top: 0;
+    z-index: 2;
+    pointer-events: none;
+    box-shadow: none !important;
+}
+
+.java-role-filter {
+    height: 50px;
+    border: 1px solid var(--java-line);
+    border-radius: 8px;
+    background: white;
+    color: var(--java-navy);
+    padding: 0 44px 0 24px;
+    font-weight: 700;
+}
+
+.java-users-toolbar .btn-new {
+    min-height: 50px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--java-gold);
+    color: #111827;
+    box-shadow: none;
+    white-space: nowrap;
+}
+
+.java-single-users-table {
+    border-radius: 0 !important;
+    margin-bottom: 0 !important;
+    max-height: 500px !important;
+    border-left: 1px solid var(--java-gold) !important;
+    border-right: 1px solid var(--java-gold) !important;
+    border-top: 0 !important;
+    border-bottom: 0 !important;
+    box-shadow: none !important;
+}
+
+.java-single-users-table .users-table {
+    min-width: 1000px;
+    table-layout: fixed;
+}
+
+.java-single-users-table .users-table thead th {
+    background: #25314d;
+}
+
+.java-single-users-table .users-table th,
+.java-single-users-table .users-table td {
+    padding-left: 16px;
+    padding-right: 16px;
+}
+
+.java-single-users-table .users-table th:nth-child(1),
+.java-single-users-table .users-table td:nth-child(1) {
+    width: 6.2%;
+}
+
+.java-single-users-table .users-table th:nth-child(2),
+.java-single-users-table .users-table td:nth-child(2) {
+    width: 18.5%;
+}
+
+.java-single-users-table .users-table th:nth-child(3),
+.java-single-users-table .users-table td:nth-child(3) {
+    width: 27.2%;
+}
+
+.java-single-users-table .users-table th:nth-child(4),
+.java-single-users-table .users-table td:nth-child(4) {
+    width: 22.3%;
+}
+
+.java-single-users-table .users-table th:nth-child(5),
+.java-single-users-table .users-table td:nth-child(5) {
+    width: 12.3%;
+}
+
+.java-single-users-table .users-table th:nth-child(6),
+.java-single-users-table .users-table td:nth-child(6) {
+    width: 13.5%;
+}
+
+@media (max-width: 1100px) {
+    .java-users-toolbar {
+        grid-template-columns: 1fr 180px;
+    }
+
+    .java-users-toolbar .btn-new {
+        min-width: 0;
+    }
+}
+
+@media (max-width: 720px) {
+    .java-users-toolbar {
+        grid-template-columns: 1fr;
+    }
+}
+
+.java-single-users-table tr.is-selected td {
+    background: #fff8e6 !important;
+    box-shadow: inset 0 0 0 9999px rgba(212, 175, 55, 0.08);
+}
+
+.java-table-actions {
+    display: grid;
+    grid-template-columns: 214px 164px 164px 202px;
+    gap: 18px;
+    justify-content: end;
+    padding: 18px 0 0;
+    margin-left: auto;
+    max-width: none;
+    background: white;
+    border: 1px solid var(--java-gold);
+    border-top: 0;
+    border-radius: 0 0 8px 8px;
+}
+
+.java-table-actions form,
+.java-table-actions button,
+.java-table-actions a {
+    width: 100%;
+}
+
+.java-table-actions .btn-new {
+    min-height: 58px;
+    border-radius: 8px;
+    justify-content: center;
+    padding: 0 16px;
+}
+
+.java-table-actions .is-muted {
+    opacity: 0.92;
+}
+
+.java-fraud-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 10050;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    background: rgba(255, 255, 255, 0.55);
+    backdrop-filter: blur(3px);
+}
+
+.java-fraud-modal.show {
+    display: flex;
+}
+
+.java-fraud-window {
+    width: min(876px, calc(100vw - 80px));
+    max-height: calc(100vh - 90px);
+    background: #f8f5f0;
+    border: 1px solid #c5cad3;
+    border-radius: 8px;
+    box-shadow: 0 28px 72px rgba(15, 23, 42, 0.25);
+    overflow: hidden;
+}
+
+.java-fraud-titlebar {
+    height: 38px;
+    background: #f1f3f7;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 14px;
+    color: #111827;
+    border-bottom: 1px solid #e5e7eb;
+}
+
+.java-fraud-close {
+    border: 0;
+    background: transparent;
+    font-size: 1.6rem;
+    line-height: 1;
+}
+
+.java-fraud-loading,
+.java-fraud-results {
+    padding: 28px 34px 38px;
+}
+
+.java-fraud-loading {
+    min-height: 435px;
+    display: none;
+    text-align: center;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 26px;
+}
+
+.java-fraud-modal.is-loading .java-fraud-loading {
+    display: flex;
+}
+
+.java-fraud-modal.is-loading .java-fraud-results {
+    display: none;
+}
+
+.java-fraud-loading > i {
+    font-size: 4.2rem;
+    color: var(--java-navy);
+}
+
+.java-fraud-loading strong {
+    font-size: 1.45rem;
+    color: var(--java-navy);
+}
+
+.java-fraud-loading span {
+    color: #7a8794;
+}
+
+.java-fraud-loading small {
+    color: var(--java-gold-dark);
+    font-weight: 900;
+    font-size: 0.95rem;
+}
+
+.java-fraud-cancel,
+.java-fraud-footer-close {
+    border: 0;
+    border-radius: 8px;
+    background: #7f8c8d;
+    color: white;
+    min-width: 98px;
+    min-height: 43px;
+    font-weight: 800;
+    align-self: flex-end;
+}
+
+.java-fraud-results h3 {
+    color: var(--java-navy);
+    font-size: 1.45rem;
+    font-weight: 900;
+    margin: 0 0 42px;
+}
+
+.java-fraud-list {
+    max-height: 610px;
+    overflow-y: auto;
+    padding-right: 12px;
+}
+
+.java-fraud-card {
+    background: white;
+    border: 1px solid #d9dde4;
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 20px;
+}
+
+.java-fraud-card-head {
+    display: flex;
+    justify-content: space-between;
+    gap: 20px;
+    border-bottom: 2px solid #111827;
+    padding-bottom: 18px;
+}
+
+.java-fraud-card-head strong,
+.java-fraud-card-head span,
+.java-fraud-card-head em {
+    display: block;
+}
+
+.java-fraud-card-head strong {
+    color: var(--java-navy);
+    font-size: 1.15rem;
+}
+
+.java-fraud-card-head span {
+    color: #4b5563;
+    margin: 12px 0;
+}
+
+.java-fraud-card-head em {
+    color: #f39c12;
+    font-style: normal;
+    font-weight: 900;
+}
+
+.java-fraud-card-head b {
+    width: 58px;
+    height: 32px;
+    border-radius: 999px;
+    background: #f39c12;
+    color: white;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.java-fraud-flags {
+    display: grid;
+    gap: 9px;
+    padding: 12px 0 14px;
+}
+
+.java-fraud-flags strong {
+    color: #e74c3c;
+}
+
+.java-fraud-flags span {
+    color: #374151;
+}
+
+.java-fraud-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+}
+
+.java-fraud-view,
+.java-fraud-disable {
+    border: 0;
+    border-radius: 6px;
+    min-width: 91px;
+    min-height: 34px;
+    color: white;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+}
+
+.java-fraud-view {
+    background: #3498db;
+}
+
+.java-fraud-disable {
+    background: #e74c3c;
+}
+
+.java-fraud-footer-close {
+    float: right;
+    margin-top: 8px;
+}
+
+.java-fraud-empty {
+    background: white;
+    border: 1px solid #d9dde4;
+    border-radius: 12px;
+    padding: 40px;
+    color: #27ae60;
+    font-weight: 900;
+    text-align: center;
+}
+
+.java-disabled-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 10040;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    background: rgba(255, 255, 255, 0.45);
+    backdrop-filter: blur(2px);
+}
+
+.java-disabled-modal.show {
+    display: flex;
+}
+
+.java-disabled-window {
+    width: min(940px, calc(100vw - 90px));
+    min-height: 650px;
+    background: #f4f4f4;
+    border: 1px solid #bfc5cc;
+    border-radius: 8px;
+    box-shadow: 0 24px 70px rgba(15, 23, 42, 0.25);
+    overflow: hidden;
+}
+
+.java-disabled-titlebar {
+    height: 37px;
+    background: #f1f3f7;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 14px;
+    border-bottom: 1px solid #d9dde4;
+    color: #111827;
+}
+
+.java-disabled-close {
+    border: 0;
+    background: transparent;
+    font-size: 1.5rem;
+    line-height: 1;
+}
+
+.java-disabled-content {
+    padding: 28px 26px;
+}
+
+.java-disabled-content h3 {
+    margin: 0 0 40px;
+    color: #111827;
+    font-size: 1.05rem;
+    font-weight: 500;
+}
+
+.java-disabled-table-wrap {
+    height: 460px;
+    overflow: auto;
+    background: white;
+    border: 1px solid #cfd4da;
+}
+
+.java-disabled-table {
+    width: 100%;
+    min-width: 860px;
+    border-collapse: collapse;
+    font-family: "Segoe UI", Poppins, Arial, sans-serif;
+}
+
+.java-disabled-table th {
+    background: linear-gradient(#f6f6f6, #d6d6d6);
+    color: #1f2937;
+    font-weight: 900;
+    padding: 5px 8px;
+    border: 1px solid #c8c8c8;
+    height: 30px;
+}
+
+.java-disabled-table td {
+    height: 30px;
+    padding: 4px 8px;
+    border: 1px solid #e5e7eb;
+    color: #0f2440;
+    background: #fff;
+}
+
+.java-disabled-table tr:nth-child(even) td {
+    background: #f8f8f8;
+}
+
+.java-disabled-table tr.is-selected td {
+    background: #fff2c2;
+}
+
+.java-disabled-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 20px;
+}
+
+.java-reactivate-button,
+.java-disabled-footer-close {
+    min-height: 48px;
+    border-radius: 6px;
+    padding: 0 28px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+    font-weight: 700;
+}
+
+.java-reactivate-button {
+    background: #27ae60;
+    color: white;
+}
+
+.java-disabled-footer-close {
+    background: #f3f4f6;
+    color: #111827;
+    border: 2px solid #28aeea;
+}
+
+.java-dashboard-page .modal-overlay.show {
+    background: rgba(15, 23, 42, 0.55);
+}
+
+.java-dashboard-page #createAdminModal .modal-content,
+.java-dashboard-page .create-admin-form {
+    font-family: "Segoe UI", Poppins, Arial, sans-serif;
+}
+
+.java-dashboard-page #createAdminModal .modal-content {
+    border-radius: 10px;
+    border: 2px solid var(--java-gold);
+    box-shadow: 0 24px 60px rgba(15, 23, 42, 0.24);
+}
+
+.java-dashboard-page #createAdminModal .modal-header {
+    background: var(--java-gold);
+    margin: -24px -24px 24px;
+    padding: 18px 24px;
+    border-radius: 8px 8px 0 0;
+}
+
+.java-dashboard-page #createAdminModal .modal-title {
+    color: var(--java-navy);
+    font-weight: 900;
+}
+
+.java-dashboard-page #createAdminModal label {
+    color: var(--java-text);
+    font-weight: 800;
+}
+
+.java-dashboard-page #createAdminModal input {
+    width: 100%;
+    min-height: 50px;
+    border: 1px solid var(--java-line);
+    border-radius: 8px;
+    padding: 0 14px;
+}
+
+.java-dashboard-page #createAdminModal input:focus {
+    border-color: var(--java-gold);
+    box-shadow: 0 0 0 4px rgba(212, 175, 55, 0.14);
+    outline: none;
+}
+
+.java-dashboard-page .btn-primary-modal,
+.java-dashboard-page .btn-secondary-modal {
+    min-height: 48px;
+    border-radius: 8px;
+    font-weight: 900;
+}
+
+.java-dashboard-page .btn-primary-modal {
+    background: var(--java-gold);
+    color: var(--java-navy);
+}
+
+.java-dashboard-page .btn-secondary-modal {
+    background: white;
+    border: 1px solid var(--java-line);
+    color: var(--java-text);
+}
+
+body.java-auth-page:has(.java-profile-shell) {
+    background: #f3f3f3;
+    padding-top: 142px;
+    color: var(--java-navy);
+}
+
+body.java-auth-page:has(.java-profile-shell)::before {
+    content: "\f19c  MUSEUM DIGITAL                                                    \f002                                      \f07a        \f0b1";
+    display: flex;
+    align-items: center;
+    position: fixed;
+    z-index: 50;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 65px;
+    padding: 0 40px;
+    background: var(--java-navy);
+    color: white;
+    font-family: "Font Awesome 6 Free", "Segoe UI", sans-serif;
+    font-weight: 900;
+    font-size: 1.35rem;
+    white-space: pre;
+}
+
+body.java-auth-page:has(.java-profile-shell)::after {
+    content: "Accueil          Boutique          Forum          Offres d'Emploi          Evenements          Mes Candidatures                                            FR Francais        Deconnexion";
+    position: fixed;
+    z-index: 49;
+    top: 65px;
+    left: 0;
+    right: 0;
+    height: 76px;
+    display: flex;
+    align-items: center;
+    padding: 0 56px;
+    background: white;
+    border-bottom: 1px solid #e7e1d5;
+    color: #b8bdca;
+    font-weight: 800;
+    white-space: pre;
+}
+
+body.java-auth-page:has(.java-profile-shell) .java-back-link,
+body.java-auth-page:has(.java-profile-shell) .java-auth-visual,
+body.java-auth-page:has(.java-profile-shell) .java-auth-brand,
+body.java-auth-page:has(.java-profile-shell) .java-auth-title {
+    display: none;
+}
+
+.java-profile-shell {
+    min-height: calc(100vh - 142px);
+    display: block;
+    background: #f3f3f3;
+    padding: 54px 28px 28px;
+}
+
+.java-profile-shell::before {
+    content: "Gerez vos informations personnelles";
+    position: absolute;
+    top: 152px;
+    left: 28px;
+    color: white;
+    font-size: 0.95rem;
+}
+
+.java-profile-panel {
+    display: block;
+    padding: 0;
+}
+
+.java-profile-card {
+    width: 100%;
+    min-height: 760px;
+    background: white;
+    border: 0;
+    border-radius: 18px;
+    padding: 38px;
+    box-shadow: 0 14px 28px rgba(15, 23, 42, 0.14);
+    position: relative;
+}
+
+.java-profile-card form {
+    display: grid;
+    grid-template-columns: 1fr minmax(340px, 440px) 1fr;
+    row-gap: 18px;
+    align-items: center;
+    position: relative;
+    min-height: 680px;
+}
+
+.java-profile-card form > * {
+    grid-column: 2;
+}
+
+.java-profile-card .java-photo-zone {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 32px;
+    margin: 0;
+    padding-bottom: 32px;
+    border-bottom: 1px solid #eadfcb;
+}
+
+.java-profile-card .java-photo-zone::after {
+    content: "Changer la photo\A Formats: PNG, JPG, JPEG (max 5MB)";
+    white-space: pre;
+    background: linear-gradient(to bottom, var(--java-gold) 0 42px, transparent 42px);
+    color: var(--java-navy);
+    border-radius: 16px;
+    padding: 10px 20px 0;
+    min-width: 240px;
+    min-height: 78px;
+    font-weight: 900;
+    line-height: 2.8;
+}
+
+.java-profile-card .java-avatar-preview {
+    width: 138px;
+    height: 138px;
+    border-width: 4px;
+}
+
+.java-profile-card label {
+    display: none;
+}
+
+.java-profile-card .form-control,
+.java-profile-card input[type="email"],
+.java-profile-card input[type="password"],
+.java-profile-card input[type="text"] {
+    min-height: 24px;
+    height: 24px;
+    border-radius: 12px;
+    padding: 0 16px;
+}
+
+.java-profile-card .java-file-row {
+    display: none;
+}
+
+.java-profile-card fieldset,
+.java-profile-card .mb-3 {
+    margin-bottom: 0 !important;
+}
+
+.java-profile-card form > div:nth-last-of-type(2) {
+    margin-top: 100px;
+    padding-top: 86px;
+    border-top: 1px solid #eadfcb;
+}
+
+.java-profile-card .btn-primary {
+    position: absolute;
+    left: 188px;
+    bottom: 40px;
+    width: auto;
+    min-width: 145px;
+    min-height: 45px;
+    border-radius: 9px;
+    background: #27ae60;
+    color: white;
+    padding: 0 22px;
+}
+
+.java-profile-card form::after {
+    content: "Annuler";
+    position: absolute;
+    left: 66px;
+    bottom: 40px;
+    min-width: 103px;
+    height: 45px;
+    border: 1px solid #d8dde8;
+    border-radius: 9px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #4b5563;
+    font-weight: 800;
+    background: white;
+}
+
+body:has(.profile-container) {
+    background: #eaf1f5;
+    padding-top: 0;
+    font-family: "Segoe UI", Poppins, Arial, sans-serif;
+}
+
+body:has(.profile-container)::before {
+    display: none;
+}
+
+body:has(.profile-container) .main-navbar {
+    display: none;
+}
+
+body:has(.profile-container) > .page-container {
+    max-width: none;
+    padding: 0;
+}
+
+body:has(.profile-container) .profile-container {
+    min-height: 100vh;
+    margin: 0;
+    padding: 96px 28px 28px 351px;
+    background: #eaf1f5;
+}
+
+body:has(.profile-container) .profile-container::before {
+    content: "\f19c\A MUSEUM DIGITAL\A\A Dashboard\A\A Utilisateurs\A\A Produits\A\A Evenements\A\A Reservation\A\A Sponsors\A\A Gestion des Offres\A\A Candidatures\A\A Forum";
+    white-space: pre;
+    position: fixed;
+    inset: 0 auto 0 0;
+    width: 323px;
+    padding: 38px 26px;
+    background: linear-gradient(to bottom, #171827, #23243a);
+    color: #d8deec;
+    font-family: "Font Awesome 6 Free", "Segoe UI", sans-serif;
+    font-weight: 900;
+    line-height: 2.25;
+    text-align: left;
+}
+
+body:has(.profile-container) .profile-container::after {
+    content: "";
+    position: fixed;
+    top: 24px;
+    right: 34px;
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: var(--java-gold);
+    border: 1px solid white;
+}
+
+body:has(.profile-container) .profile-header {
+    display: none;
+}
+
+body:has(.profile-container) .profile-form-container {
+    max-width: 680px;
+    margin: 0 auto;
+    background: white;
+    border: 2px solid var(--java-gold);
+    border-radius: 10px;
+    padding: 0 34px 34px;
+    box-shadow: var(--java-shadow);
+}
+
+body:has(.profile-container) .profile-form-title {
+    margin: 0 -34px 28px;
+    padding: 18px 34px;
+    background: var(--java-gold);
+    border-radius: 8px 8px 0 0;
+    color: var(--java-navy);
+    font-family: "Segoe UI", Poppins, Arial, sans-serif;
+    font-style: normal;
+    font-weight: 900;
+    font-size: 1.45rem;
+}
+
+body:has(.profile-container) .profile-form-container label {
+    color: var(--java-text);
+    font-weight: 800;
+    text-transform: none;
+    letter-spacing: 0;
+}
+
+body:has(.profile-container) .profile-form-container .form-control {
+    min-height: 50px;
+    border: 1px solid var(--java-line);
+    border-radius: 8px;
+    background: white;
+}
+
+body:has(.profile-container) .profile-form-container .form-control:focus {
+    border-color: var(--java-gold);
+    box-shadow: 0 0 0 4px rgba(212, 175, 55, 0.14);
+}
+
+body:has(.profile-container) .profile-form-container .btn-primary {
+    width: auto;
+    min-width: 190px;
+    min-height: 50px;
+    background: var(--java-gold);
+    color: var(--java-navy);
+    border-radius: 8px;
+    box-shadow: none;
+    text-transform: none;
+}
+
+body:has(.profile-container) .profile-form-container .btn-secondary {
+    min-height: 50px;
+    border-radius: 8px;
+    padding: 13px 24px;
+    background: white;
+    border: 1px solid var(--java-line);
+    color: var(--java-text);
+    font-weight: 900;
+}
+
+.java-admin-form-page .dashboard-container {
+    min-height: 100vh;
+    padding: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.java-admin-form-page .dashboard-navbar,
+.java-admin-form-page .java-auth-visual {
+    display: none;
+}
+
+.java-admin-form-page .sidebar-menu li:nth-last-child(2) a,
+.java-admin-form-page .sidebar-menu li:nth-last-child(1) a {
+    background: var(--java-gold);
+    color: #111827;
+    justify-content: center;
+}
+
+.java-admin-form-page .java-profile-shell {
+    width: min(860px, 100%);
+    min-height: auto;
+    padding: 0;
+    background: transparent;
+}
+
+.java-admin-form-page .java-profile-shell::before {
+    display: none;
+}
+
+.java-admin-form-page .java-profile-panel {
+    padding: 0;
+}
+
+.java-admin-form-page .java-profile-card,
+.java-admin-card {
+    width: min(820px, 100%);
+    min-height: auto;
+    margin: 0 auto;
+    background: #faf7f1;
+    border: 1px solid rgba(15, 23, 42, 0.12);
+    border-radius: 10px;
+    padding: 54px 34px 58px;
+    box-shadow: 0 24px 55px rgba(15, 23, 42, 0.16);
+    position: relative;
+}
+
+.java-admin-form-page .java-profile-card form,
+.java-admin-form {
+    display: block;
+    width: min(440px, 100%);
+    min-height: auto;
+    margin: 0 auto;
+}
+
+.java-admin-form-page .java-profile-card .java-photo-zone {
+    display: flex;
+    border-bottom: 1px solid #eadfcb;
+    margin: 0 0 28px;
+    padding: 28px 0;
+}
+
+.java-admin-form-page .java-profile-card label,
+.java-admin-form label {
+    display: block;
+    color: var(--java-text);
+    font-weight: 800;
+    text-transform: none;
+    letter-spacing: 0;
+    margin-bottom: 8px;
+}
+
+.java-admin-form-page .java-profile-card .form-control,
+.java-admin-form .form-control {
+    width: 100%;
+    min-height: 50px;
+    height: auto;
+    border: 2px solid var(--java-line);
+    border-radius: 10px;
+    padding: 0 16px;
+    background: white;
+}
+
+.java-admin-form-page .java-profile-card .form-control:focus,
+.java-admin-form .form-control:focus {
+    border-color: var(--java-gold);
+    box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.18);
+}
+
+.java-admin-form-page .java-profile-card .java-file-row {
+    display: block;
+}
+
+.java-admin-form-page .java-profile-card form > div:nth-last-of-type(2) {
+    margin-top: 0;
+    padding-top: 0;
+    border-top: 0;
+}
+
+.java-admin-form-page .java-profile-card .btn-primary {
+    position: static;
+    width: auto;
+    min-width: 190px;
+    min-height: 50px;
+    background: var(--java-gold);
+    color: var(--java-navy);
+    border-radius: 8px;
+    padding: 0 24px;
+}
+
+.java-admin-form-page .java-profile-card form::after {
+    display: none;
+}
+
+.java-admin-card-header {
+    position: absolute;
+    top: 18px;
+    right: 22px;
+    margin: 0;
+    padding: 0;
+    background: transparent;
+    border-radius: 0;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 18px;
+}
+
+.java-admin-card-header h1 {
+    display: none;
+}
+
+.java-admin-card-header a {
+    color: var(--java-navy);
+    font-size: 0.9rem;
+    font-weight: 800;
+    text-decoration: none;
+}
+
+.java-admin-brand,
+.java-admin-form-page .java-auth-brand {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    margin: 0 auto 128px;
+    color: var(--java-navy);
+    font-weight: 900;
+    text-align: center;
+}
+
+.java-admin-brand i,
+.java-admin-form-page .java-auth-brand i {
+    color: var(--java-gold);
+    font-size: 2.1rem;
+}
+
+.java-admin-card-intro,
+.java-admin-form-page .java-auth-title,
+.java-admin-subtitle {
+    width: min(440px, 100%);
+    margin-left: auto;
+    margin-right: auto;
+    text-align: center;
+}
+
+.java-admin-card-intro {
+    margin-bottom: 18px;
+}
+
+.java-admin-card-intro h1,
+.java-admin-form-page .java-auth-title {
+    color: var(--java-navy);
+    font-size: 1.85rem;
+    line-height: 1.2;
+    font-weight: 900;
+    margin-bottom: 18px;
+}
+
+.java-admin-card-intro p,
+.java-admin-subtitle {
+    color: #7b8794;
+    font-size: 0.95rem;
+    line-height: 1.35;
+    margin-bottom: 20px;
+}
+
+.java-admin-form .mb-3 {
+    margin-bottom: 18px !important;
+}
+
+.java-admin-form-actions {
+    width: min(440px, 100%);
+    display: grid;
+    grid-template-columns: 112px 1fr;
+    align-items: center;
+    gap: 12px;
+    margin: 26px auto 0;
+}
+
+.java-admin-form-actions .mb-3 {
+    margin: 0 !important;
+}
+
+.java-admin-form-actions .btn-primary,
+.java-admin-form-actions .btn-secondary {
+    min-height: 50px;
+    border-radius: 24px;
+    padding: 0 24px;
+    font-weight: 900;
+}
+
+.java-admin-form-actions .btn-primary {
+    width: 100%;
+    background: var(--java-gold);
+    border-color: var(--java-gold);
+    color: #111827;
+    box-shadow: 0 10px 20px rgba(212, 175, 55, 0.24);
+}
+
+.java-admin-form-page .java-profile-card .btn-primary {
+    position: static;
+    width: 100%;
+    min-height: 50px;
+    margin-top: 8px;
+    border-radius: 24px;
+    background: var(--java-gold);
+    color: var(--java-navy);
+}
+
+.java-admin-form-actions .btn-primary {
+    background: var(--java-gold);
+    border: 0;
+    color: var(--java-navy);
+}
+
+.java-admin-form-actions .btn-secondary {
+    display: inline-flex;
+    align-items: center;
+    background: white;
+    border: 1px solid var(--java-line);
+    color: var(--java-text);
+}
+
+@media (max-width: 980px) {
+    .java-auth-shell,
+    .java-profile-shell {
+        grid-template-columns: 1fr;
+    }
+
+    .java-auth-visual,
+    .java-profile-shell .java-auth-visual {
+        min-height: 320px;
+    }
+
+    .java-dashboard-page .sidebar {
+        width: 240px;
+    }
+
+    .java-dashboard-page .dashboard-navbar {
+        left: 240px;
+    }
+
+    .java-dashboard-page .dashboard-container {
+        margin-left: 240px;
+    }
+
+    .java-user-stats {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 720px) {
+    .java-dashboard-page .sidebar,
+    .java-dashboard-page .dashboard-navbar {
+        position: static;
+        width: auto;
+        height: auto;
+    }
+
+    .java-dashboard-page .dashboard-container {
+        margin-left: 0;
+        padding-top: 24px;
+    }
+
+    .java-user-stats,
+    .java-dashboard-page .search-sort-container {
+        grid-template-columns: 1fr;
+    }
+}

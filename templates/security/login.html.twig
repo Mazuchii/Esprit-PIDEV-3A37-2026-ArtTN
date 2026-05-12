@@ -1,0 +1,149 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Connexion{% endblock %}
+
+{% block nav %}{% endblock %}
+
+{% block body %}
+<link rel="stylesheet" href="{{ asset('css/java-user.css') }}">
+<script>document.body.classList.add('java-auth-page');</script>
+
+<a href="{{ path('app_home') }}" class="java-back-link" title="Retour a l'accueil"><i class="fas fa-arrow-left"></i></a>
+
+<div class="java-auth-shell">
+    <section class="java-auth-visual">
+        <div class="java-auth-poster">
+            <img src="{{ asset('images/background.jpg') }}" alt="Musee Digital">
+            <div class="java-auth-caption">
+                <strong>Explorez les profondeurs de l'histoire.</strong>
+                <span>Bienvenue sur le Portail National des Musees.</span>
+            </div>
+        </div>
+    </section>
+
+    <section class="java-auth-panel">
+        <form method="post" class="java-auth-card">
+            <div class="java-lang-select">FR Francais <i class="fas fa-caret-down" style="float: right; margin-top: 3px;"></i></div>
+            <h1 class="java-auth-title">Connexion</h1>
+
+            {% if error %}
+                <div class="alert alert-danger">{{ error.messageKey|trans(error.messageData, 'security') }}</div>
+            {% endif %}
+
+            {% if app.user %}
+                <div class="alert alert-info">
+                    Vous etes connecte en tant que {{ app.user.userIdentifier }},
+                    <a href="{{ path('app_logout') }}">Deconnexion</a>
+                </div>
+            {% endif %}
+
+            <div class="form-group">
+                <label for="inputEmail" class="form-label">Email / Nom d'utilisateur</label>
+                <input type="email" value="{{ last_username }}" name="email" id="inputEmail" class="form-control" autocomplete="email" autofocus required>
+            </div>
+
+            <div class="form-group">
+                <label for="inputPassword" class="form-label">Mot de passe</label>
+                <input type="password" name="password" id="inputPassword" class="form-control" autocomplete="current-password" required>
+            </div>
+
+            <input type="hidden" name="_csrf_token" value="{{ csrf_token('authenticate') }}">
+
+            <div class="java-auth-options">
+                <label class="java-check"><input type="checkbox" name="_remember_me" checked> Se souvenir de moi</label>
+                <a href="{{ path('app_forgot_password_request') }}">Mot de passe oublie ?</a>
+            </div>
+
+            <button class="java-gold-button" type="submit">Connexion</button>
+
+            <a href="{{ path('connect_google_start') }}" class="java-google-button">
+                <i class="fab fa-google"></i>
+                Se connecter avec Google
+            </a>
+
+            <div class="java-auth-footer">
+                Vous n'avez pas de compte ?
+                <a href="{{ path('app_register') }}" class="java-auth-link">S'inscrire</a>
+            </div>
+        </form>
+    </section>
+</div>
+
+{% if banned_info is defined and banned_info %}
+<div id="banModal" class="modal-overlay" style="display: flex;">
+    <div class="modal-content">
+        <div class="modal-header" style="border-bottom: 2px solid #dc3545;">
+            <h2 class="modal-title" style="color: #dc3545;">
+                <i class="fas fa-ban"></i> Compte banni
+            </h2>
+        </div>
+
+        <div class="modal-body" style="padding: 20px 0;">
+            <div class="alert alert-danger" style="background: #f8d7da; color: #721c24; padding: 15px; border-radius: 8px; margin-bottom: 20px;">
+                <strong>Acces refuse</strong>
+            </div>
+
+            <div style="margin-bottom: 15px;">
+                <p><strong>Email :</strong> {{ banned_info.email }}</p>
+                <p><strong>Raison :</strong> {{ banned_info.reason }}</p>
+                <p><strong>Fin du bannissement :</strong> {{ banned_info.banned_until }}</p>
+                <p><strong>Temps restant :</strong> <span class="remaining-time">{{ banned_info.remaining_time }}</span></p>
+            </div>
+
+            <div class="alert alert-info" style="background: #d1ecf1; color: #0c5460; padding: 10px; border-radius: 5px; margin-top: 15px;">
+                <i class="fas fa-info-circle"></i>
+                Vous ne pourrez pas vous connecter tant que le bannissement est actif.
+            </div>
+        </div>
+
+        <div class="modal-footer" style="display: flex; justify-content: flex-end; gap: 10px; border-top: 1px solid #eee; padding-top: 20px;">
+            <a href="{{ path('app_clear_banned_session') }}" class="btn btn-secondary">Fermer</a>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.body.style.overflow = 'hidden';
+
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape') {
+            window.location.href = "{{ path('app_clear_banned_session') }}";
+        }
+    });
+</script>
+{% endif %}
+
+<style>
+.modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.7);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 10000;
+}
+
+.modal-content {
+    background: white;
+    border-radius: 15px;
+    padding: 30px;
+    max-width: 500px;
+    width: 90%;
+    max-height: 90vh;
+    overflow-y: auto;
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+}
+
+.modal-title {
+    font-size: 1.5rem;
+    font-weight: bold;
+    margin: 0;
+}
+
+.remaining-time {
+    font-weight: bold;
+    color: #dc3545;
+}
+</style>
+{% endblock %}

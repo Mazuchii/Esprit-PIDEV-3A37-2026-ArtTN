@@ -1,0 +1,335 @@
+{% extends 'base_evenement.html.twig' %}
+
+{% block body %}
+<style>
+    :root {
+        --catalog-navy: #090d28;
+        --catalog-gold: #d8b32e;
+        --catalog-bg: #f4f1ec;
+        --catalog-muted: #718287;
+        --catalog-border: #e7e2d9;
+    }
+
+    body {
+        background: var(--catalog-bg) !important;
+        color: var(--catalog-navy);
+    }
+
+    .reservation-shell {
+        min-height: 100vh;
+        padding: 34px 36px 70px;
+        display: flex;
+        justify-content: center;
+        background: var(--catalog-bg);
+    }
+
+    .reservation-panel {
+        width: 100%;
+        max-width: 1400px;
+    }
+
+    .reservation-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 18px;
+        margin-bottom: 26px;
+    }
+
+    .reservation-title-group {
+        min-width: 0;
+    }
+
+    .reservation-title {
+        color: var(--catalog-navy);
+        text-align: left;
+        margin: 0;
+        font-size: 1.9rem;
+        font-weight: 950;
+    }
+
+    .reservation-subtitle {
+        color: var(--catalog-muted);
+        text-align: left;
+        margin: 8px 0 0;
+        font-weight: 800;
+        font-size: 1.05rem;
+    }
+
+    .back-catalog {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 44px;
+        padding: 0 24px;
+        border-radius: 22px;
+        background: var(--catalog-navy);
+        color: #fff;
+        text-decoration: none;
+        font-weight: 900;
+        white-space: nowrap;
+    }
+
+    .salle-container {
+        margin: 0 0 22px;
+        padding: 26px;
+        background: #fff;
+        border: 1px solid var(--catalog-border);
+        border-radius: 16px;
+        text-align: center;
+        box-shadow: 0 8px 18px rgba(0, 0, 0, 0.10);
+        overflow-x: auto;
+    }
+
+    .ecran {
+        padding-bottom: 18px;
+        margin-bottom: 18px;
+        border-bottom: 1px solid var(--catalog-border);
+        color: var(--catalog-navy);
+        font-size: 1.05rem;
+        font-weight: 950;
+    }
+
+    .seat-map {
+        display: grid;
+        grid-template-columns: 34px repeat(10, 66px);
+        gap: 10px;
+        justify-content: center;
+        align-items: center;
+        min-width: 800px;
+    }
+
+    .seat-axis {
+        color: var(--catalog-muted);
+        font-weight: 800;
+        font-size: 0.85rem;
+    }
+
+    .seat {
+        width: 66px;
+        height: 50px;
+        border-radius: 7px;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border: none;
+        font-size: 0.9rem;
+        font-weight: 800;
+        color: #06102a;
+        transition: transform 0.2s, filter 0.2s;
+    }
+
+    .available { background: var(--catalog-gold); }
+    .available:hover { transform: translateY(-2px); filter: brightness(1.04); }
+    .vip { background: #45ad4f; color: #fff; }
+    .occupied { background: #2d95e8 !important; color: #fff; cursor: not-allowed; }
+    .selected { background: #ff920d !important; color: #fff !important; }
+
+    .legende {
+        display: flex;
+        justify-content: center;
+        gap: 30px;
+        flex-wrap: wrap;
+        margin-top: 24px;
+        color: var(--catalog-muted);
+        font-size: 0.9rem;
+    }
+
+    .legende-item { display: flex; align-items: center; gap: 8px; }
+    .dot { width: 20px; height: 20px; border-radius: 3px; display: inline-block; }
+
+    .selection-summary {
+        background: #fff;
+        border: 1px solid var(--catalog-border);
+        border-radius: 10px;
+        padding: 16px;
+        margin-bottom: 18px;
+        color: var(--catalog-muted);
+        line-height: 1.8;
+    }
+
+    .glass-input {
+        width: 100%;
+        background: #fff;
+        border: 1px solid #d9dee8;
+        color: #1f2933;
+        padding: 14px;
+        border-radius: 10px;
+        outline: none;
+    }
+
+    .form-label {
+        color: var(--catalog-navy);
+        font-size: 0.78rem;
+        font-weight: 800;
+        text-transform: uppercase;
+        margin-bottom: 8px;
+        display: block;
+    }
+
+    .reservation-submit {
+        width: 100%;
+        background: var(--catalog-gold);
+        color: #06102a;
+        border: none;
+        padding: 18px;
+        border-radius: 12px;
+        font-weight: 800;
+        cursor: pointer;
+        text-transform: uppercase;
+        box-shadow: 0 6px 14px rgba(9, 13, 40, 0.14);
+    }
+
+    @media (max-width: 760px) {
+        .reservation-shell {
+            padding: 22px 16px 50px;
+        }
+
+        .reservation-header {
+            align-items: flex-start;
+            flex-direction: column;
+        }
+    }
+</style>
+
+<div class="reservation-shell">
+    <div class="reservation-panel">
+        <div class="reservation-header">
+            <div class="reservation-title-group">
+                <h2 class="reservation-title">Selectionnez vos places</h2>
+                <p class="reservation-subtitle">{{ evenement.titre }}</p>
+            </div>
+            <a href="{{ path('app_evenement_front') }}" class="back-catalog">Retour catalogue</a>
+        </div>
+
+        {{ form_start(form, {'attr': {'novalidate': 'novalidate', 'id': 'reservation-form'}}) }}
+            {% if form.vars.errors|length > 0 %}
+                <div style="background: #f8d7da; color: #721c24; padding: 15px; border-radius: 12px; margin-bottom: 20px; border: 1px solid #f5c6cb;">
+                    <strong>Erreur(s) dans le formulaire :</strong>
+                    <ul style="margin: 10px 0 0 20px;">
+                        {% for error in form.vars.errors %}
+                            <li>{{ error.message }}</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            {% endif %}
+
+            <div class="salle-container">
+                <div class="ecran">Scene / Ecran</div>
+
+                <div class="seat-map">
+                    <div></div>
+                    {% for column in 1..10 %}
+                        <div class="seat-axis">{{ column }}</div>
+                    {% endfor %}
+
+                    {% set row_labels = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'] %}
+                    {% for row_sieges in sieges|batch(10) %}
+                        <div class="seat-axis">{{ row_labels[loop.index0] }}</div>
+                        {% for siege in row_sieges %}
+                            <div class="seat {{ siege.isOccupied ? 'occupied' : 'available' }} {{ siege.isVIP ? 'vip' : '' }}"
+                                 data-id="{{ siege.id }}"
+                                 data-price="{{ evenement.prix + (siege.isVIP ? 10 : 0) }}">
+                                {{ siege.reference }}
+                            </div>
+                        {% endfor %}
+                    {% endfor %}
+                </div>
+
+                <div class="legende">
+                    <div class="legende-item"><span class="dot" style="background: #d7b532;"></span> Standard</div>
+                    <div class="legende-item"><span class="dot" style="background: #45ad4f;"></span> VIP (+10 DT)</div>
+                    <div class="legende-item"><span class="dot" style="background: #2d95e8;"></span> Reserve</div>
+                    <div class="legende-item"><span class="dot" style="background: #ff920d;"></span> Selectionne</div>
+                </div>
+            </div>
+
+            <input type="hidden" name="selected_sieges_ids" id="selected_sieges_ids">
+
+            <div class="selection-summary">
+                Sieges : <span id="selected-seat-labels">Aucun</span><br>
+                Places : <strong id="display-count">0</strong> |
+                Total : <strong id="display-total">0</strong> TND
+                <span id="promo-discount" style="display: none;">(-10% code promo)</span>
+            </div>
+
+            <div style="margin-bottom: 25px; display: none;">
+                {{ form_widget(form.nbPlaces) }}
+                {{ form_widget(form.name) }}
+                {{ form_widget(form.surname) }}
+                {{ form_widget(form.mail) }}
+                {{ form_widget(form.tel) }}
+            </div>
+
+            <div style="margin-bottom: 25px;">
+                <label class="form-label">Code promo</label>
+                {{ form_widget(form.informations, {'attr': {'class': 'glass-input', 'placeholder': 'ArtTn'}}) }}
+            </div>
+
+            <button type="submit" class="reservation-submit">Confirmer la reservation</button>
+        {{ form_end(form) }}
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const seats = document.querySelectorAll('.seat.available');
+        const inputIds = document.getElementById('selected_sieges_ids');
+        const countDisplay = document.getElementById('display-count');
+        const totalDisplay = document.getElementById('display-total');
+        const selectedSeatLabels = document.getElementById('selected-seat-labels');
+        const promoInput = document.querySelector('input[name*="[informations]"]');
+        const promoDiscount = document.getElementById('promo-discount');
+        const realNbPlacesInput = document.querySelector('input[name*="[nbPlaces]"]');
+        let selectedSeats = [];
+
+        function updateSummary() {
+            const ids = selectedSeats.map(s => s.id);
+            inputIds.value = ids.join(',');
+            selectedSeatLabels.innerText = ids.length ? ids.join(', ') : 'Aucun';
+            countDisplay.innerText = selectedSeats.length;
+            if (realNbPlacesInput) realNbPlacesInput.value = selectedSeats.length;
+
+            let total = selectedSeats.reduce((sum, s) => sum + s.price, 0);
+            const hasPromo = promoInput && promoInput.value.trim().toLowerCase() === 'arttn';
+            if (hasPromo) {
+                total *= 0.9;
+            }
+
+            totalDisplay.innerText = total.toFixed(2);
+            if (promoDiscount) {
+                promoDiscount.style.display = hasPromo && selectedSeats.length > 0 ? 'inline' : 'none';
+            }
+        }
+
+        seats.forEach(seat => {
+            seat.addEventListener('click', () => {
+                const id = seat.getAttribute('data-id');
+                const price = parseFloat(seat.getAttribute('data-price'));
+
+                if (seat.classList.contains('selected')) {
+                    seat.classList.remove('selected');
+                    selectedSeats = selectedSeats.filter(s => s.id !== id);
+                } else {
+                    seat.classList.add('selected');
+                    selectedSeats.push({ id: id, price: price });
+                }
+
+                updateSummary();
+            });
+        });
+
+        if (promoInput) {
+            promoInput.addEventListener('input', updateSummary);
+        }
+
+        document.getElementById('reservation-form').addEventListener('submit', function(e) {
+            if (selectedSeats.length === 0) {
+                e.preventDefault();
+                alert('Veuillez selectionner au moins un siege.');
+            }
+        });
+    });
+</script>
+{% endblock %}
